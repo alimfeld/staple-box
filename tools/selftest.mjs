@@ -29,6 +29,7 @@ has(card('Enchant land', { t: 'Enchantment — Aura' }), 'r5-station');
 has(card('This creature connives.', { k: ['Connive'] }), 'r1-counter');
 has(card('Proliferate.', { k: ['Proliferate'] }), 'r1-counter');
 has(card('Eternalize {5}{G}{G}', { k: ['Eternalize'] }), 'r1-token');
+has(card('Mobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)', { k: ['Mobilize'] }), 'r1-token');
 has(card('You may play a land card from your graveyard.'), 'r5-landplay');
 has(card('Reveal the top card of your library. If it\'s a land card, put it onto the battlefield.'), 'r5-landplay');
 has(card('You may play lands from the top of your library.'), 'r5-landplay');
