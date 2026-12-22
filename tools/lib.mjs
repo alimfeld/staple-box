@@ -251,6 +251,22 @@ export function loadCache() {
   return { stats, cards, byName, byId, tags: tagsFile?.cards || {}, tagsLoaded: !!tagsFile, generatedAt: cardsFile.generatedAt };
 }
 
+// Earlier printing wins: release date, non-promo, non-variation, regular art, collector number, set.
+export function earlierPrinting(a, b) {
+  const da = a.released_at || '9999';
+  const db = b.released_at || '9999';
+  if (da !== db) return da < db;
+  if (!!a.promo !== !!b.promo) return !a.promo;
+  if (!!a.variation !== !!b.variation) return !a.variation;
+  const fancy = (x) => x.border_color === 'borderless' || (x.frame_effects || []).includes('showcase');
+  if (fancy(a) !== fancy(b)) return !fancy(a);
+  const na = Number(a.collector_number);
+  const nb = Number(b.collector_number);
+  if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na < nb;
+  if ((a.collector_number || '') !== (b.collector_number || '')) return (a.collector_number || '') < (b.collector_number || '');
+  return (a.set || '') < (b.set || '');
+}
+
 export function stapleInfo(card, stats) {
   const count = stats.counts?.[card.o] ?? 0;
   const total = stats.activeCubes || 0;

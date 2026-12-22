@@ -7,7 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import {
-  PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, oracleTagMap,
+  PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, oracleTagMap, earlierPrinting,
 } from './lib.mjs';
 import { ORACLE_TAG_CHECKS } from './rules.mjs';
 
@@ -123,7 +123,7 @@ async function main() {
       if (Number.isFinite(e)) { c.elo = Math.round(e * 100) / 100; eloCount++; }
     }
 
-    // Cheapest paper non-foil USD printing for cards we cache.
+    // First paper English non-foil printing for cards we cache.
     const neededIds = new Set(kept.map((c) => c.o));
     const best = new Map();
     const setsByOracle = new Map();
@@ -135,28 +135,26 @@ async function main() {
         if (!s) setsByOracle.set(c.oracle_id, (s = new Set()));
         s.add(c.set);
       }
-      if (c.digital || !(c.games || []).includes('paper')) return;
+      if (c.digital || c.lang !== 'en' || !(c.games || []).includes('paper')) return;
       const nonfoil = Array.isArray(c.finishes) ? c.finishes.includes('nonfoil') : c.nonfoil !== false;
       if (!nonfoil) return;
-      const usd = c.prices?.usd == null || c.prices.usd === '' ? Infinity : Number(c.prices.usd);
-      if (!Number.isFinite(usd) && best.has(c.oracle_id)) return;
       const cand = {
-        s: c.set || '',
-        c: c.collector_number || '',
-        r: c.rarity || '',
-        a: c.artist || '',
-        ...(Number.isFinite(usd) ? { u: usd } : {}),
+        set: c.set || '',
+        collector_number: c.collector_number || '',
+        rarity: c.rarity || '',
+        artist: c.artist || '',
+        released_at: c.released_at || '',
+        promo: !!c.promo,
+        variation: !!c.variation,
+        border_color: c.border_color || '',
+        frame_effects: c.frame_effects || [],
       };
       const prev = best.get(c.oracle_id);
-      const better = !prev ||
-        (Number.isFinite(usd) && (!Number.isFinite(prev.u ?? Infinity) || usd < prev.u)) ||
-        (usd === (prev.u ?? Infinity) && (c.released_at || '9999') < (prev.released_at || '9999')) ||
-        (usd === (prev.u ?? Infinity) && (c.released_at || '') === (prev.released_at || '') && c.lang === 'en' && prev.lang !== 'en');
-      if (better) best.set(c.oracle_id, { ...cand, released_at: c.released_at || '', lang: c.lang || '' });
+      if (!prev || earlierPrinting(cand, prev)) best.set(c.oracle_id, cand);
     });
     for (const c of kept) {
       const p = best.get(c.o);
-      if (p) c.pr = { s: p.s, c: p.c, r: p.r, a: p.a, ...(p.u != null ? { u: p.u } : {}) };
+      if (p) c.pr = { s: p.set, c: p.collector_number, r: p.rarity, a: p.artist };
       const s = setsByOracle.get(c.o);
       if (s) c.sets = s.size;
     }

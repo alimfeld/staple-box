@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify, themeTags } from './rules.mjs';
-import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap } from './lib.mjs';
+import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap, earlierPrinting } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -122,5 +122,13 @@ const tagRecords = [
   { id: 't3', parent_ids: ['t2'], taggings: [{ oracle_id: 'b', weight: 'strong' }] },
 ];
 assert.deepEqual(oracleTagMap(tagRoots, tagRecords, new Set(['a', 'b', 'c', 'd'])), { a: ['tutor'], b: ['tutor'] });
+
+const pr = (x) => ({ released_at: '2024-01-01', promo: false, variation: false, border_color: 'black', frame_effects: [], collector_number: '1', set: 's', ...x });
+assert.ok(earlierPrinting(pr({ released_at: '1993-08-05', collector_number: '286', set: 'lea' }), pr({ released_at: '2019-07-12', collector_number: '337', set: 'm20' })));
+assert.ok(!earlierPrinting(pr({ promo: true }), pr({})));
+assert.ok(earlierPrinting(pr({ collector_number: '33' }), pr({ collector_number: '331' })));
+assert.ok(earlierPrinting(pr({ collector_number: '2' }), pr({ collector_number: '10' })));
+assert.ok(earlierPrinting(pr({}), pr({ border_color: 'borderless' })));
+assert.ok(earlierPrinting(pr({}), pr({ frame_effects: ['showcase'] })));
 
 console.log('selftest OK');

@@ -218,8 +218,13 @@ if (write) {
     console.error('\nRefusing to write while conflicts remain. Resolve overrides or run check after refresh.');
     process.exit(1);
   }
+  const syncPrinting = (row) => {
+    const pr = cache.byName.get(norm(row.name))?.pr;
+    if (!pr?.s || !pr?.c) return row;
+    return { ...row, Set: pr.s, 'Collector Number': pr.c, Rarity: pr.r || row.Rarity, Artist: pr.a || row.Artist };
+  };
   const cutNames = new Set(cuts.map((e) => norm(e.card?.n || e.row?.name)));
-  const keptMain = baselineRows.filter((r) => !cutNames.has(norm(r.name)));
+  const keptMain = baselineRows.filter((r) => !cutNames.has(norm(r.name))).map(syncPrinting);
   const selectedNames = new Set(selected.map((e) => norm(e.card?.n || e.row?.name)));
   const newRows = adds.filter((e) => selectedNames.has(norm(e.card.n))).map((e) => newRowFromCard(e.card, csv.header));
   // Preserve existing order; insert each new row after the last row of the same group.
@@ -235,6 +240,7 @@ if (write) {
     if (idx === -1) idx = result.length - 1;
     result.splice(idx + 1, 0, r);
   }
-  writeCsv({ header: csv.header, rows: [...result, ...fixedRows] }, PATHS.csv);
-  console.log(`\nWrote ${PATHS.csv} (${result.length} mainboard + ${fixedRows.length} station rows).`);
+  const fixedSynced = fixedRows.map(syncPrinting);
+  writeCsv({ header: csv.header, rows: [...result, ...fixedSynced] }, PATHS.csv);
+  console.log(`\nWrote ${PATHS.csv} (${result.length} mainboard + ${fixedSynced.length} station rows).`);
 }
