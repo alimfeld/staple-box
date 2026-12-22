@@ -2,9 +2,9 @@
 import {
   PATHS, loadConfig, loadOverrides, loadCache, readCsv, writeCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, groupOfRow, groupOfCard, groupLabel,
-  expectedGroups, norm, formatPct, newRowFromCard,
+  expectedGroups, norm, formatPct, newRowFromCard, isCreature,
 } from './lib.mjs';
-import { classify } from './rules.mjs';
+import { classify, COLORS } from './rules.mjs';
 
 const args = process.argv.slice(2);
 const write = args.includes('--write') || args.includes('--apply');
@@ -143,6 +143,51 @@ for (const g of Object.keys(expected)) {
     counts[g] = (counts[g] || 0) + 1;
     adds.push({ ...next, reason });
   }
+}
+
+// Structure: global creature target and per-color creature range, via within-group swaps.
+const structure = config.structure;
+const creaturesIn = (g) => selected.filter((e) => e.group === g && isCreature(e.card)).length;
+const totalCreatures = () => selected.filter((e) => isCreature(e.card)).length;
+const cutVictim = (g, type) => selected
+  .filter((e) => e.group === g && !protectedNames(e) && isCreature(e.card) === (type === 'creature'))
+  .sort(cutCmp)[0];
+const addCandidate = (g, type) => (candidateByGroup[g] || [])
+  .find((c) => !selected.some((e) => norm(e.card?.n || e.row?.name) === norm(c.card.n)) && isCreature(c.card) === (type === 'creature'));
+function swap(g, cutType, addType, reason) {
+  const victim = cutVictim(g, cutType);
+  if (!victim) return `no ${cutType} to cut`;
+  const add = addCandidate(g, addType);
+  if (!add) return `no legal ${addType} staple to add`;
+  selected.splice(selected.indexOf(victim), 1);
+  cuts.push({ ...victim, reason });
+  selected.push({ ...add, reason });
+  adds.push({ ...add, reason });
+  return null;
+}
+for (const g of COLORS) {
+  while (creaturesIn(g) > structure.perColorCreatureMax) {
+    const err = swap(g, 'creature', 'spell', `structure: ${g} creatures ${creaturesIn(g)} > ${structure.perColorCreatureMax}`);
+    if (err) { planErrors.push(`structure ${groupLabel(g)}: ${err}`); break; }
+  }
+  while (creaturesIn(g) < structure.perColorCreatureMin) {
+    const err = swap(g, 'spell', 'creature', `structure: ${g} creatures ${creaturesIn(g)} < ${structure.perColorCreatureMin}`);
+    if (err) { planErrors.push(`structure ${groupLabel(g)}: ${err}`); break; }
+  }
+}
+const swapGroups = Object.keys(expected);
+const cutGroups = (type, keep) => swapGroups
+  .filter((g) => keep(g) && cutVictim(g, type) && addCandidate(g, type === 'creature' ? 'spell' : 'creature'))
+  .sort((a, b) => cutCmp(cutVictim(a, type), cutVictim(b, type)));
+while (totalCreatures() > structure.creaturesMax) {
+  const g = cutGroups('creature', (g) => !COLORS.includes(g) || creaturesIn(g) > structure.perColorCreatureMin)[0];
+  const err = g ? swap(g, 'creature', 'spell', `structure: creatures ${totalCreatures()} > ${structure.creaturesMax}`) : 'no swap available';
+  if (err) { planErrors.push(`structure: ${err}`); break; }
+}
+while (totalCreatures() < structure.creaturesMin) {
+  const g = cutGroups('spell', (g) => !COLORS.includes(g) || creaturesIn(g) < structure.perColorCreatureMax)[0];
+  const err = g ? swap(g, 'spell', 'creature', `structure: creatures ${totalCreatures()} < ${structure.creaturesMin}`) : 'no swap available';
+  if (err) { planErrors.push(`structure: ${err}`); break; }
 }
 
 // Report.

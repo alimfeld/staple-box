@@ -6,11 +6,11 @@ The Staple Box is a 180-card singleton Battle Box for two players: one shared sp
 
 ## Pool structure
 
-The 180-card library is 27 white, 27 blue, 27 black, 27 red, and 27 green monocolor cards, 30 multicolor cards (three for each two-color pair), and 15 colorless cards (artifacts and colorless spells). No lands are in the library; the station entries stay outside it.
+The 180-card library is 27 white, 27 blue, 27 black, 27 red, and 27 green monocolor cards, 30 multicolor cards (three for each two-color pair), and 15 colorless cards (artifacts and colorless spells). The library holds about half creatures (86–94 creatures, the rest noncreature cards), with each monocolor section containing 10–16 creatures. No lands are in the library; the station entries stay outside it.
 
 ## How the pool was chosen
 
-Every card had to pass the rules and guiding principles below, have an ordinary paper printing, and be a staple of active public cubes (2% or more of cubes of 180–720 cards updated within the last two years). The remaining cards were ranked by how many active cubes play them, preferring flexible modal and multi-role cards, and the best of each color, each two-color pair, and the colorless pool were taken until the quotas above were filled.
+Every card had to pass the rules and guiding principles below, have an ordinary paper printing, and be a staple of active public cubes (2% or more of cubes of 180–720 cards updated within the last two years). The remaining cards were ranked by how many active cubes play them, preferring flexible modal and multi-role cards, and the best of each color, each two-color pair, and the colorless pool were taken until the quotas above were filled, including the 86–94 creature range and the 10–16 creature range per color.
 
 ## Rules
 
@@ -22,7 +22,7 @@ Every card had to pass the rules and guiding principles below, have an ordinary 
 
 ## Guiding principles
 
-1. **Be versatile.** No single-minded hate or dead draws: a hate card needs a body or a fallback mode. Favor modal spells and two-job cards; minimize vanilla creatures unless they are icons. No parasitic build-arounds.
+1. **Be versatile.** No single-minded hate or dead draws: a hate card needs a body or a fallback mode. Favor modal spells and two-job cards; minimize vanilla creatures unless they are icons. No parasitic build-arounds: a card that needs specific other cards to be worth a slot (a particular type or strategy payoff, or a condition that is often false) is out.
 2. **No card decides the game.** Flat power: no card more than about one tier above the pool's average; no card wins the game on its own; no extra turns.
 3. **Keep card advantage modest.** No card may net draw 2+ cards, and no repeatable draw-1 engines. Cantrips (draw 1), looting and rummaging are fine.
 4. **No walls.** Avoid creatures with defender; they tend to stall the game.

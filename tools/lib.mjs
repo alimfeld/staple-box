@@ -1,7 +1,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COLORS, PAIRS, cardMv } from './rules.mjs';
+import { COLORS, PAIRS, cardMv, cardType } from './rules.mjs';
+
+export const BALANCE = { eloSpreadMax: 150, eloOutlierDelta: 200 };
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const PATHS = {
@@ -48,6 +50,29 @@ export function oracleTagMap(roots, tagRecords, oracleIds) {
 }
 
 export const norm = (s) => String(s || '').trim().toLowerCase();
+
+export const isCreature = (card) => /\bcreature\b/i.test(cardType(card));
+
+export function structureCounts(cards) {
+  const creatures = cards.filter(isCreature);
+  const perColor = Object.fromEntries(COLORS.map((c) => [c, creatures.filter((x) => groupOfCard(x) === c).length]));
+  return { total: cards.length, creatures: creatures.length, spells: cards.length - creatures.length, perColor };
+}
+
+export function eloSummary(cards) {
+  const elos = cards.map((c) => c.elo).filter(Number.isFinite).sort((a, b) => a - b);
+  const mid = Math.floor(elos.length / 2);
+  const median = elos.length ? (elos.length % 2 ? elos[mid] : (elos[mid - 1] + elos[mid]) / 2) : null;
+  const perColor = {};
+  for (const c of COLORS) {
+    const vals = cards.filter((x) => groupOfCard(x) === c).map((x) => x.elo).filter(Number.isFinite);
+    if (vals.length) perColor[c] = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  }
+  const vals = Object.values(perColor);
+  const spread = vals.length ? Math.max(...vals) - Math.min(...vals) : 0;
+  const outliers = median == null ? [] : cards.filter((c) => Number.isFinite(c.elo) && c.elo > median + BALANCE.eloOutlierDelta).sort((a, b) => b.elo - a.elo);
+  return { median, perColor, spread, outliers };
+}
 
 export function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -121,6 +146,8 @@ export function validateConfig(c) {
   if (Number.isInteger(c.multicolor) && Number.isInteger(c.multicolorPerPairMax) && c.multicolor > c.multicolorPerPairMax * PAIRS.length) {
     errs.push(`multicolor ${c.multicolor} exceeds multicolorPerPairMax ${c.multicolorPerPairMax} x ${PAIRS.length} pairs`);
   }
+  if (!c.structure || !Number.isInteger(c.structure.creaturesMin) || !Number.isInteger(c.structure.creaturesMax) || c.structure.creaturesMin < 0 || c.structure.creaturesMax < c.structure.creaturesMin || (Number.isInteger(c.total) && c.structure.creaturesMax > c.total)) errs.push('structure creature range invalid');
+  if (!c.structure || !Number.isInteger(c.structure.perColorCreatureMin) || !Number.isInteger(c.structure.perColorCreatureMax) || c.structure.perColorCreatureMin < 0 || c.structure.perColorCreatureMax < c.structure.perColorCreatureMin) errs.push('structure per-color creature range invalid');
   if (!(c.stapleThresholdPct > 0)) errs.push('stapleThresholdPct must be > 0');
   if (!c.cube || !(c.cube.minCards >= 1) || !(c.cube.maxCards >= c.cube.minCards) || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
   if (!c.station || !Array.isArray(c.station.basics) || !Array.isArray(c.station.duals)) errs.push('station basics/duals arrays required');

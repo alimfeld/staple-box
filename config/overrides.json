@@ -1,42 +1,12 @@
 [
   {
-    "card": "Crucible of Worlds",
-    "action": "exclude",
-    "reason": "Dead draw in this box: no lands in the library or graveyards, and station lands never move."
-  },
-  {
-    "card": "Nadu, Winged Wisdom",
-    "action": "exclude",
-    "reason": "Power outlier and repeatable card-advantage engine (guidelines 2 and 3)."
-  },
-  {
-    "card": "Territorial Kavu",
-    "action": "exclude",
-    "reason": "Power outlier in this box: every station always has all five basic land types, so Domain makes it a 2-mana 5/5."
-  },
-  {
-    "card": "Phlage, Titan of Fire's Fury",
-    "action": "exclude",
-    "reason": "Power outlier above the pool's average (guideline 2)."
-  },
-  {
-    "card": "Fact or Fiction",
-    "action": "exclude",
-    "reason": "Can net draw 2+ cards via the chosen pile (guideline 3)."
-  },
-  {
-    "card": "Mystic Confluence",
-    "action": "exclude",
-    "reason": "Can choose its draw mode multiple times and net draw 2+ cards (guideline 3)."
-  },
-  {
-    "card": "Smuggler's Copter",
-    "action": "exclude",
-    "reason": "Power outlier above the pool's average (guideline 2)."
-  },
-  {
     "card": "Cogwork Librarian",
     "action": "exclude",
     "reason": "Draft-matters text does nothing in a Battle Box."
+  },
+  {
+    "card": "Oath of Druids",
+    "action": "exclude",
+    "reason": "Build-around: dead without an opponent holding more creatures and a creature in the library (guideline 1)."
   }
 ]

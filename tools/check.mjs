@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process';
 import {
   PATHS, ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, fixedStationRows, groupOfRow,
-  expectedGroups, groupLabel, norm, formatPct,
+  expectedGroups, groupLabel, norm, formatPct, structureCounts, eloSummary, BALANCE,
 } from './lib.mjs';
-import { classify, cardType, themeTags, ORACLE_TAG_CHECKS } from './rules.mjs';
+import { classify, cardType, themeTags, ORACLE_TAG_CHECKS, COLORS } from './rules.mjs';
 
 // Soft sanity thresholds (percentages of the mainboard unless noted).
 const CHECKS = {
@@ -118,6 +118,25 @@ for (const row of main) {
   if (row.Color && !/^[WUBRG]{1,2}$/.test(row.Color)) warnings.push(`CSV row invalid Color for ${row.name}: ${row.Color}`);
 }
 
+// Pool structure (enforced) and power balance (advisory).
+const mainCards = main.map((row) => cache.byName.get(norm(row.name))).filter(Boolean);
+const sc = structureCounts(mainCards);
+if (sc.creatures < config.structure.creaturesMin || sc.creatures > config.structure.creaturesMax) errors.push(`structure: ${sc.creatures} creatures outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
+for (const c of COLORS) {
+  const n = sc.perColor[c];
+  if (n < config.structure.perColorCreatureMin || n > config.structure.perColorCreatureMax) {
+    errors.push(`structure: ${c} has ${n} creatures, outside ${config.structure.perColorCreatureMin}-${config.structure.perColorCreatureMax}`);
+  }
+}
+const elo = eloSummary(mainCards);
+if (elo.spread > BALANCE.eloSpreadMax) {
+  const byColor = Object.entries(elo.perColor).sort((a, b) => b[1] - a[1]);
+  warnings.push(`balance: per-color average Elo spread ${elo.spread} > ${BALANCE.eloSpreadMax} (${byColor.map(([c, v]) => `${c} ${v}`).join(', ')})`);
+}
+for (const card of elo.outliers) {
+  warnings.push(`balance: power outlier ${card.n} (Elo ${Math.round(card.elo)} > median ${Math.round(elo.median)} + ${BALANCE.eloOutlierDelta})`);
+}
+
 // Descriptive stats for the qualitative principles.
 const countRole = (r) => classes.filter((c) => c.roles.includes(r)).length;
 const curve = {};
@@ -187,6 +206,8 @@ console.log(`mainboard: ${main.length} / ${config.total} | ${breakdown} | avg MV
 console.log(`staple snapshot: ${cache.stats.activeCubes} active cubes, ${cache.stats.thresholdPct}% floor (${cache.stats.minCubeCount} cubes), export ${cache.stats.exportAt || cache.stats.cubeDataLastModified || '?'}`);
 console.log(`stats: removal ${countRole('removal')} | sweepers ${countRole('sweeper')} | counterspells ${countRole('counterspell')} | modal ${countRole('modal')} | multirole ${countRole('multirole')} | flex ${countRole('flex')} | draw2+ ${countRole('draw2')} | engines ${countRole('engine')} | 3-pip ${classes.filter((c) => c.pips === 3).length} | 4+ pips ${classes.filter((c) => c.pips >= 4).length}`);
 console.log(`curve: ${Object.entries(curve).sort((a, b) => +a[0] - +b[0]).map(([k, v]) => `${k}:${v}`).join(' ')}`);
+console.log(`structure: ${sc.creatures} creatures / ${sc.spells} spells | per-color creatures ${COLORS.map((c) => `${c} ${sc.perColor[c]}`).join(' ')}`);
+console.log(`power: median Elo ${Math.round(elo.median)} | per-color avg ${Object.entries(elo.perColor).map(([c, v]) => `${c} ${v}`).join(' ')} | spread ${elo.spread}`);
 console.log(`themes: ${themeSummary.join(' | ')}`);
 console.log(`overrides waived: ${waivedLog.length}`);
 for (const line of waivedLog) console.log(`  allowed: ${line}`);

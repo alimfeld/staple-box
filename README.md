@@ -10,8 +10,9 @@ In short: rank every card by cube popularity, throw out anything that breaks the
 
 1. **Popularity.** A card's staple share is the percentage of active public Cube Cobra cubes (180–720 cards, updated within two years) that play it; the floor is 2%. `refresh.mjs` computes this from Cube Cobra's public export.
 2. **Hard filters.** A card must pass the rules and guiding principles in `cube/primer.md`, have a paper English non-foil printing (Scryfall), be at most two colors, and not be excluded in `config/overrides.json`. Overrides can waive a rule or the staple floor (`allow`), pin a card in (`include`), or ban it (`exclude`), always with a reason.
-3. **Quotas.** Cards in the list that fail a filter or exceed a quota group are cut (least popular, least flexible first); under-filled groups are topped up from the legal staple pool (most popular, most flexible first). `node tools/plan.mjs` proposes the cuts and additions; `--write` applies them.
-4. **Audit.** `node tools/check.mjs` verifies the list against the rules, quotas, staple floor and station entries, and warns on soft composition targets (creature, removal, curve and theme coverage). Checks are read-only and do not influence selection; warnings flag where to edit overrides or quotas by hand.
+3. **Structure.** The pool has 86–94 creatures (about half) and 10–16 creatures in each monocolor section (creature = any card with the Creature type). These targets live in `config/config.json` (`structure`), are stated in `cube/primer.md`, and are enforced by both tools: `plan.mjs` swaps cards within a group to hit them (refusing to write on conflicts) and `check.mjs` errors if the list drifts. Cards in the list that fail a filter or exceed a quota group are cut (least popular, least flexible first); under-filled groups are topped up from the legal staple pool (most popular, most flexible first). `node tools/plan.mjs` proposes the cuts and additions; `--write` applies them.
+4. **Balance (advisory).** `check.mjs` warns when the per-color average Elo spread exceeds 150 or a card sits more than 200 Elo above the pool median. These are warnings only — they never cut or add cards; use `config/overrides.json` if you decide to act.
+5. **Audit.** `node tools/check.mjs` verifies the list against the rules, quotas, structure, staple floor and station entries, and warns on soft composition targets (creature, removal, curve and theme coverage). Checks are read-only and do not influence selection; warnings flag where to edit overrides or quotas by hand.
 
 ## Repository layout
 
@@ -22,14 +23,14 @@ In short: rank every card by cube popularity, throw out anything that breaks the
 │   ├── primer.md              # standalone Cube Cobra overview (rules, guidelines, setup, pool structure)
 │   └── cubecobra-import.csv   # 180 mainboard cards + fixed station entries
 ├── config/
-│   ├── config.json            # quotas, staple floor, active-cube filters, station entries
+│   ├── config.json            # quotas, creature structure, staple floor, active-cube filters, station entries
 │   └── overrides.json         # per-card allow/include/exclude challenges with reasons
 └── tools/
     ├── lib.mjs                # shared paths, CSV, config, overrides, cache helpers
     ├── rules.mjs              # hard rules, unambiguous principles, descriptive stats
     ├── refresh.mjs            # rebuild .cache from Cube Cobra + Scryfall
-    ├── check.mjs              # audit the CSV against the list definition
-    ├── plan.mjs               # propose cuts/additions; --write applies them
+    ├── check.mjs              # audit the CSV against the list definition; structure errors, balance warnings
+    ├── plan.mjs               # propose cuts/additions to hit quotas and structure; --write applies them
     ├── why.mjs                # explain a single card
     ├── gallery.mjs            # build static card gallery cube/gallery.html
     └── selftest.mjs           # assert-based rule/grouping checks
@@ -57,7 +58,7 @@ node tools/selftest.mjs         # run rule/grouping self-checks
 
 ## Card ratings (gallery)
 
-Every library card in `cube/gallery.html` shows four ratings plus any per-card flags:
+Every library card in `cube/gallery.html` shows the four ratings, the descriptive roles/pips/theme tags, and any per-card flags (including a Power outlier badge):
 
 - **Staple** — share of active public cubes (the list's 2% staple floor), shown as a raw percentage.
 - **Vers** — 1–5 versatility heuristic from `classify()` roles: `1 + any functional role + up to 2 extra distinct functional roles + modal/flex`, capped at 5.

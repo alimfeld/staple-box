@@ -10,6 +10,12 @@
   "multicolor": 30,
   "multicolorPerPairMax": 3,
   "colorless": 15,
+  "structure": {
+    "creaturesMin": 86,
+    "creaturesMax": 94,
+    "perColorCreatureMin": 10,
+    "perColorCreatureMax": 16
+  },
   "stapleThresholdPct": 2,
   "cube": {
     "minCards": 180,

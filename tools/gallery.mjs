@@ -3,9 +3,9 @@
 import { writeFileSync } from 'node:fs';
 import {
   ROOT, readCsv, loadCache, loadOverrides, overridesFor, resolveFlags,
-  stapleInfo, mainboardRows, groupOfCard, norm,
+  stapleInfo, mainboardRows, groupOfCard, norm, structureCounts, eloSummary, BALANCE,
 } from './lib.mjs';
-import { classify, ORACLE_TAG_CHECKS } from './rules.mjs';
+import { classify, ORACLE_TAG_CHECKS, themeTags } from './rules.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
@@ -35,7 +35,7 @@ function subtypeOf(type, colors) {
   return types[types.length - 1] || 'Unknown';
 }
 
-function cardInfo(card) {
+function cardInfo(card, outlier) {
   const cls = classify(card);
   const cardOverrides = overridesFor(overrides, card.n);
   const { active, waived } = resolveFlags(cls, cardOverrides);
@@ -49,11 +49,17 @@ function cardInfo(card) {
     const t = tagCheckBySlug.get(slug);
     if (t) flags.push({ kind: 'oracle', text: `Oracle: ${t.label}`, title: `${t.rule} ${t.slug}` });
   }
+  if (outlier) flags.push({ kind: 'balance', text: `Power outlier (Elo ${Math.round(card.elo)})`, title: `Above pool median + ${BALANCE.eloOutlierDelta}` });
   const si = stapleInfo(card, cache.stats);
   return {
     cls,
     activeCount: active.length,
     flags,
+    roles: cls.roles,
+    pips: cls.pips,
+    lockedChoice: cls.lockedChoice,
+    tags: [...themeTags(card)],
+    staple: { count: si.count, total: si.total },
     ratings: {
       staple: Number(si.pct.toFixed(2)),
       vers: cls.versatility,
@@ -62,6 +68,10 @@ function cardInfo(card) {
     },
   };
 }
+
+const mainCards = mainboardRows(rows).map((r) => cache.byName.get(norm(r.name))).filter(Boolean);
+const outlierIds = new Set(eloSummary(mainCards).outliers.map((c) => c.o));
+const summary = { ...structureCounts(mainCards), elo: eloSummary(mainCards) };
 
 const cards = rows.map((r) => {
   const cached = cache.byName.get(norm(r.name));
@@ -75,7 +85,7 @@ const cards = rows.map((r) => {
   const subgroup = subtypeOf(type, colors);
   const set = (r.Set || '').trim();
   const num = (r['Collector Number'] || '').trim();
-  const info = cached && r.board === 'mainboard' ? cardInfo(cached) : null;
+  const info = cached && r.board === 'mainboard' ? cardInfo(cached, outlierIds.has(cached.o)) : null;
   return {
     name: r.name,
     category,
@@ -90,6 +100,11 @@ const cards = rows.map((r) => {
     image: set && num ? `https://api.scryfall.com/cards/${encodeURIComponent(set)}/${encodeURIComponent(num)}?format=image&version=normal` : '',
     ratings: info?.ratings || null,
     flags: info?.flags || [],
+    roles: info?.roles || [],
+    pips: info?.pips ?? null,
+    lockedChoice: info?.lockedChoice || false,
+    tags: info?.tags || [],
+    staple: info?.staple || null,
   };
 });
 
@@ -103,7 +118,7 @@ for (const card of cache.cards) {
   if (overridesFor(overrides, card.n).some((o) => o.action === 'exclude')) continue;
   if (!card.pr?.s || !card.pr?.c) continue;
   if (groupOfCard(card).startsWith('X:')) continue;
-  const info = cardInfo(card);
+  const info = cardInfo(card, false);
   if (!info.activeCount) continue;
   const { staple, vers, elo } = info.ratings;
   if (staple < 10 || vers < 3 || elo == null || elo < 1275 || elo > 1533) continue;
@@ -121,7 +136,7 @@ for (const x of candidates) {
   x.score = (normStaple(x.info.ratings.staple) + normVers(x.info.ratings.vers) + normElo(x.info.ratings.elo)) / 3;
 }
 candidates.sort((a, b) => b.score - a.score || b.info.ratings.staple - a.info.ratings.staple || a.card.n.localeCompare(b.card.n));
-const blocked = candidates.slice(0, 30).map(({ card, info }) => {
+const blocked = candidates.slice(0, 30).map(({ card, info, score }) => {
   const pr = card.pr || {};
   return {
     name: card.n,
@@ -133,6 +148,12 @@ const blocked = candidates.slice(0, 30).map(({ card, info }) => {
     image: `https://api.scryfall.com/cards/${encodeURIComponent(pr.s)}/${encodeURIComponent(pr.c)}?format=image&version=normal`,
     ratings: info.ratings,
     flags: info.flags,
+    roles: info.roles,
+    pips: info.pips,
+    lockedChoice: info.lockedChoice,
+    tags: info.tags,
+    staple: info.staple,
+    score: Number(score.toFixed(2)),
   };
 });
 
@@ -170,6 +191,9 @@ const html = `<!doctype html>
   .flag.active { border-color: #c0392b; color: #e74c3c; }
   .flag.waived { border-color: #27ae60; color: #2ecc71; }
   .flag.oracle { border-color: #b8860b; color: #d4a017; }
+  .flag.balance { border-color: #c0392b; color: #e74c3c; }
+  .flag.role { border-color: #4a6fa5; color: #7fa8d8; }
+  .flag.theme { border-color: #7d5ba6; color: #b18ee0; }
   .miss { padding: 12px; color: var(--muted); }
   .empty { padding: 20px 0; color: var(--muted); }
 </style>
@@ -179,7 +203,8 @@ const html = `<!doctype html>
   <h1>The Staple Box — Card Gallery</h1>
   <input id="q" type="search" placeholder="Search name, type, set…" aria-label="Search cards">
   <nav class="tabs" id="tabs" aria-label="Filter by color category"></nav>
-  <div class="legend">Staple = share of active cubes · Vers = 1–5 flexibility · Power = Cube Cobra Elo (1200 baseline, 1300 typical staple, 1500+ strong) · Sets = distinct paper English sets</div>
+  <div class="legend">Staple = share of active cubes · Vers = 1–5 flexibility · Power = Cube Cobra Elo (1200 baseline, 1300 typical staple, 1500+ strong) · Sets = distinct paper English sets · Roles and theme tags are descriptive heuristics · Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}</div>
+  <div class="legend">${summary.total} cards · ${summary.creatures} creatures / ${summary.spells} spells · per-color creatures ${Object.entries(summary.perColor).map(([c, n]) => `${c} ${n}`).join(' ')} · median Elo ${Math.round(summary.elo.median)} · per-color avg Elo ${Object.entries(summary.elo.perColor).map(([c, v]) => `${c} ${v}`).join(' ')} · spread ${summary.elo.spread}</div>
 </header>
 <main id="root"></main>
 <script>
@@ -260,11 +285,26 @@ function renderCard(c, grid) {
   meta.appendChild(el('div', 'sub', c.type));
   if (c.ratings) {
     const ratings = el('div', 'ratings');
-    ratings.appendChild(el('span', 'rating', 'Staple ' + c.ratings.staple.toFixed(2) + '%'));
+    const staple = el('span', 'rating', 'Staple ' + c.ratings.staple.toFixed(2) + '%');
+    if (c.staple) staple.title = c.staple.count + ' / ' + c.staple.total + ' active cubes';
+    ratings.appendChild(staple);
     ratings.appendChild(el('span', 'rating', 'Vers ' + c.ratings.vers + '/5'));
     ratings.appendChild(el('span', 'rating', 'Power ' + (c.ratings.elo == null ? '—' : c.ratings.elo)));
     ratings.appendChild(el('span', 'rating', 'Sets ' + (c.ratings.sets == null ? '—' : c.ratings.sets)));
+    if (c.score != null) ratings.appendChild(el('span', 'rating', 'Gem ' + c.score.toFixed(2)));
     meta.appendChild(ratings);
+  }
+  if (c.roles && c.roles.length) {
+    const roles = el('div', 'flags');
+    for (const r of c.roles) roles.appendChild(el('span', 'flag role', r));
+    if (c.pips) roles.appendChild(el('span', 'flag role', 'max pips ' + c.pips));
+    if (c.lockedChoice) roles.appendChild(el('span', 'flag role', 'locked choice'));
+    meta.appendChild(roles);
+  }
+  if (c.tags && c.tags.length) {
+    const tags = el('div', 'flags');
+    for (const t of c.tags) tags.appendChild(el('span', 'flag theme', t));
+    meta.appendChild(tags);
   }
   if (c.flags && c.flags.length) {
     const flags = el('div', 'flags');

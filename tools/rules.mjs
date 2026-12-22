@@ -78,6 +78,7 @@ function drawInfo(card) {
     if (/\bdraws?\s+cards?\s+equal to\b|\bdraws?\s+that many cards?\b|\bdraws?\s+(?:a number of cards equal to|x cards?)\b/i.test(clause)) {
       draws += 2;
     }
+    if (/\bput\s+(?:one|a|the chosen)\s+pile\b[^.;\n]*\binto your hand\b/i.test(clause)) draws += 2;
     if (!draws) continue;
     let discards = 0;
     for (const m of clause.matchAll(/\bdiscards?\s+(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+cards?\b/gi)) {
@@ -87,6 +88,10 @@ function drawInfo(card) {
     maxNet = Math.max(maxNet, draws - discards);
   }
   let engine = false;
+  // A modal spell that may repeat a mode can draw twice when it has a draw mode.
+  if (/\bchoose the same mode more than once\b/i.test(text) && /\bdraw a card\b/i.test(text)) {
+    maxNet = Math.max(maxNet, 2);
+  }
   for (const line of text.split('\n')) {
     if (!/\bdraw a card\b/i.test(line)) continue;
     if (/\bdiscards?\b/i.test(line)) continue; // looting and rummaging are fine
@@ -116,9 +121,9 @@ function hasCounters(text) {
   );
 }
 
-const COUNTER_KEYWORDS = /\b(?:undying|persist|infect|toxic|poisonous|wither|graft|modular|sunburst|fabricate|evolve|adapt|bolster|support|outlast|scavenge|unleash|monstrosity|tribute|bloodthirst|renown|mentor|training|backup|riot|devour|amass|incubate|vanishing|fading)\b/i;
+const COUNTER_KEYWORDS = /\b(?:undying|persist|infect|toxic|poisonous|wither|graft|modular|sunburst|fabricate|evolve|adapt|bolster|support|outlast|scavenge|unleash|monstrosity|tribute|bloodthirst|renown|mentor|training|backup|riot|devour|amass|incubate|vanishing|fading|connive|proliferate)\b/i;
 
-const TOKEN_KEYWORDS = /\b(?:living weapon|investigate|incubate|amass|for mirrodin!)\b/i;
+const TOKEN_KEYWORDS = /\b(?:living weapon|investigate|incubate|amass|for mirrodin!|eternalize|embalm|afterlife)\b/i;
 
 const GY_ORDER = /\b(?:top|bottom|second from the top)\b[^.;\n]{0,80}\bgraveyard\b|\bfrom the (?:top|bottom) of\b[^.;\n]{0,50}\bgraveyard\b|\bgraveyard\b[^.;\n]{0,30}\border\b/i;
 
@@ -189,10 +194,10 @@ export function classify(card) {
   }
 
   // Rule 5: mana only from station lands; station lands untouchable; max 3 pips of one color.
-  if (/\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text)) {
+  if (/\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text)) {
     add('r5-mana', 'R5', 'adds mana');
   }
-  if (/\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bland(?: card)?\b[^.;\n]{0,100}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i.test(text)) {
+  if (/\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bplay\s+any\s+number\s+of\s+lands?\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bland(?: card)?\b[^.;\n]{0,100}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i.test(text)) {
     add('r5-landplay', 'R5', 'adds land plays or moves a land onto the battlefield');
   }
   let station = false;
@@ -212,6 +217,7 @@ export function classify(card) {
     if (!/\bnonland\b/i.test(m[0])) station = true;
   }
   if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreature\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
+  if (/\benchant\s+(?:a\s+|an\s+)?(?:basic\s+)?land\b/i.test(text)) station = true;
   if (station) add('r5-station', 'R5', 'targets or changes a station land');
 
   if (/\bcosts?\b[^.;\n]{0,60}\bmore to (?:cast|activate)\b/i.test(text)) {
