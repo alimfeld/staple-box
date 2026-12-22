@@ -132,8 +132,9 @@ async function main() {
       if (!neededIds.has(c.oracle_id)) return;
       if (!c.digital && c.lang === 'en' && c.set && (c.games || []).includes('paper')) {
         let s = setsByOracle.get(c.oracle_id);
-        if (!s) setsByOracle.set(c.oracle_id, (s = new Set()));
-        s.add(c.set);
+        if (!s) setsByOracle.set(c.oracle_id, (s = { all: new Set(), regular: new Set() }));
+        s.all.add(c.set);
+        if (c.set_type !== 'promo') s.regular.add(c.set);
       }
       if (c.digital || c.lang !== 'en' || !(c.games || []).includes('paper')) return;
       const nonfoil = Array.isArray(c.finishes) ? c.finishes.includes('nonfoil') : c.nonfoil !== false;
@@ -157,7 +158,8 @@ async function main() {
       const p = best.get(c.o);
       if (p) c.pr = { s: p.set, c: p.collector_number, r: p.rarity, a: p.artist };
       const s = setsByOracle.get(c.o);
-      if (s) c.sets = s.size;
+      // Promo sets (e.g. pdsk) are the same set as their parent; fall back to promo-only cards.
+      if (s) c.sets = (s.regular.size ? s.regular : s.all).size;
     }
 
     const sortedCounts = Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
