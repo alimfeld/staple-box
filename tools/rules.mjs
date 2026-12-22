@@ -434,9 +434,8 @@ export function classify(card, signals = null) {
   const pips = maxPips(card);
   if (pips >= 4) add('r5-pips', 'R5', `requires ${pips} pips of one color`);
 
-  // Format setup: no lands in the shared library; pool cards need at least two paper English sets.
+  // Format setup: no lands in the shared library.
   if (/\bland\b/i.test(cardType(card))) add('setup-land', 'setup', 'land in the library');
-  if (!(Number.isFinite(card.sets) && card.sets >= 2)) add('r6-sets', 'R6', 'printed in fewer than two paper English sets');
 
   // Guiding principles with unambiguous clauses.
   if (hasSig('extra-turn') || /\bextra turn\b/i.test(text)) add('p2-extra-turn', 'P2', 'takes an extra turn');
