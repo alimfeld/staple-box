@@ -6,7 +6,7 @@ import {
   stapleInfo, mainboardRows, groupOfCard, norm, structureCounts, eloSummary, BALANCE,
   loadConfig, expectedGroups, isCreature,
 } from './lib.mjs';
-import { classify, ORACLE_TAG_CHECKS, themeTags } from './rules.mjs';
+import { classify, ORACLE_TAG_CHECKS, themeTags, nearDuplicateClusters } from './rules.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
@@ -185,11 +185,28 @@ function blockedDisplay(x) {
   };
 }
 
+// Near-duplicate cap: keep only the best-ranked non-exempt card per functional cluster.
+const clusterMap = new Map();
+nearDuplicateClusters(cache.cards, cache.functionalTags).forEach((members, i) => {
+  for (const m of members) clusterMap.set(m.o, i);
+});
+const duplicateExempt = (card) => overridesFor(overrides, card.n).some((o) => o.action === 'allow' && o.rule === 'duplicate');
+function uniqueByCluster(items) {
+  const seen = new Set();
+  return items.filter((x) => {
+    const cid = clusterMap.get(x.card.o);
+    if (cid === undefined || duplicateExempt(x.card)) return true;
+    if (seen.has(cid)) return false;
+    seen.add(cid);
+    return true;
+  });
+}
+
 // All qualifying gems (unchanged bars, no cap); per color: qualifiers plus top blocked up to the mainboard quota.
-const gemsAll = blockedPool.filter((x) => isGem(x.info.ratings)).map(blockedDisplay);
+const gemsAll = uniqueByCluster(blockedPool).filter((x) => isGem(x.info.ratings)).map(blockedDisplay);
 const gemsByCategory = {};
 for (const cat of GEMS_CATEGORIES.slice(1)) {
-  const inCat = blockedPool.filter((x) => !x.land && x.category === cat);
+  const inCat = uniqueByCluster(blockedPool.filter((x) => !x.land && x.category === cat));
   const qualifiers = inCat.filter((x) => isGem(x.info.ratings));
   const next = inCat.filter((x) => !isGem(x.info.ratings)).slice(0, Math.max(0, (CATEGORY_QUOTA[cat] || 0) - qualifiers.length));
   gemsByCategory[cat] = { gems: qualifiers.map(blockedDisplay), next: next.map(blockedDisplay) };
@@ -216,6 +233,7 @@ for (const x of blockedPool) {
   (byGroup[x.group] ||= []).push(x);
 }
 for (const list of Object.values(byGroup)) list.sort(addCmp);
+for (const g of Object.keys(byGroup)) byGroup[g] = uniqueByCluster(byGroup[g]);
 const picked = [];
 for (const [g, target] of Object.entries(expected)) picked.push(...(byGroup[g] || []).slice(0, target));
 const pickedSet = new Set(picked);

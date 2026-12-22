@@ -5,7 +5,7 @@ import {
   resolveFlags, stapleInfo, mainboardRows, fixedStationRows, groupOfRow,
   expectedGroups, groupLabel, norm, formatPct, structureCounts, eloSummary, BALANCE,
 } from './lib.mjs';
-import { classify, cardType, themeTags, ORACLE_TAG_CHECKS, COLORS } from './rules.mjs';
+import { classify, cardType, themeTags, ORACLE_TAG_CHECKS, COLORS, nearDuplicateClusters } from './rules.mjs';
 
 // Soft sanity thresholds (percentages of the mainboard unless noted).
 const CHECKS = {
@@ -76,7 +76,7 @@ for (const o of overrides) {
   overridesByCard.get(key).push(o);
   const card = cache.byName.get(key);
   if (!card) warnings.push(`override card not in cache: ${o.card}`);
-  else if (o.action === 'allow' && o.rule !== 'staple' && !classify(card).flags.some((f) => f.id === o.rule || f.rule === o.rule)) {
+  else if (o.action === 'allow' && o.rule !== 'staple' && o.rule !== 'duplicate' && !classify(card).flags.some((f) => f.id === o.rule || f.rule === o.rule)) {
     warnings.push(`stale allow override: ${card.n} no longer has rule ${o.rule}`);
   }
 }
@@ -120,6 +120,11 @@ for (const row of main) {
 
 // Pool structure (enforced) and power balance (advisory).
 const mainCards = main.map((row) => cache.byName.get(norm(row.name))).filter(Boolean);
+const duplicateExempt = (card) => overridesFor(overrides, card.n).some((o) => o.action === 'allow' && o.rule === 'duplicate');
+for (const members of nearDuplicateClusters(mainCards, cache.functionalTags)) {
+  const active = members.filter((c) => !duplicateExempt(c));
+  if (active.length > 1) warnings.push(`near-duplicates: ${active.map((c) => c.n).join(', ')}`);
+}
 const sc = structureCounts(mainCards);
 if (sc.creatures < config.structure.creaturesMin || sc.creatures > config.structure.creaturesMax) errors.push(`structure: ${sc.creatures} creatures outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
 for (const c of COLORS) {

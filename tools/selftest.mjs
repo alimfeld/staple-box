@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
-import { classify, themeTags } from './rules.mjs';
-import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap, earlierPrinting } from './lib.mjs';
+import { classify, themeTags, nearDuplicateClusters } from './rules.mjs';
+import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap, exactTagMap, earlierPrinting } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -131,5 +131,47 @@ assert.ok(earlierPrinting(pr({ collector_number: '33' }), pr({ collector_number:
 assert.ok(earlierPrinting(pr({ collector_number: '2' }), pr({ collector_number: '10' })));
 assert.ok(earlierPrinting(pr({}), pr({ border_color: 'borderless' })));
 assert.ok(earlierPrinting(pr({}), pr({ frame_effects: ['showcase'] })));
+
+const near = (name, x, extra = {}) => ({ o: name, n: name, m: '{2}{W}{W}', v: 4, t: 'Sorcery', x, k: [], l: 'normal', c: ['W'], i: ['W'], ...extra });
+const clusterNames = (cards) => nearDuplicateClusters(cards).map((cs) => cs.map((c) => c.n).sort());
+assert.deepEqual(clusterNames([
+  near('Wrath of God', "Destroy all creatures. They can't be regenerated."),
+  near('Day of Judgment', 'Destroy all creatures.'),
+  near('Damnation', "Destroy all creatures. They can't be regenerated.", { m: '{2}{B}{B}', c: ['B'], i: ['B'] }),
+]), [['Day of Judgment', 'Wrath of God']]);
+assert.deepEqual(clusterNames([
+  near('Lightning Bolt', 'Lightning Bolt deals 3 damage to any target.', { t: 'Instant', m: '{R}', v: 1, c: ['R'], i: ['R'] }),
+  near('Shock', 'Shock deals 2 damage to any target.', { t: 'Instant', m: '{R}', v: 1, c: ['R'], i: ['R'] }),
+  near('Lightning Strike', 'Lightning Strike deals 3 damage to any target.', { t: 'Instant', m: '{1}{R}', v: 2, c: ['R'], i: ['R'] }),
+  near('Searing Spear', 'Searing Spear deals 3 damage to any target.', { t: 'Instant', m: '{1}{R}', v: 2, c: ['R'], i: ['R'] }),
+]), [['Lightning Bolt', 'Shock'], ['Lightning Strike', 'Searing Spear']]);
+assert.deepEqual(clusterNames([
+  near('Opt', 'Scry 1.\nDraw a card.', { t: 'Instant', m: '{U}', v: 1, c: ['U'], i: ['U'], k: ['Scry'] }),
+  near('Serum Visions', 'Draw a card. Scry 2.', { t: 'Sorcery', m: '{U}', v: 1, c: ['U'], i: ['U'], k: ['Scry'] }),
+]), [['Opt', 'Serum Visions']]);
+assert.deepEqual(clusterNames([
+  near('Llanowar Elves', '{T}: Add {G}.', { t: 'Creature — Elf Druid', p: '1', u: '1', m: '{G}', v: 1, c: ['G'], i: ['G'] }),
+  near('Fyndhorn Elves', '{T}: Add {G}.', { t: 'Creature — Elf Druid', p: '1', u: '1', m: '{G}', v: 1, c: ['G'], i: ['G'] }),
+  near("Avacyn's Pilgrim", '{T}: Add {W}.', { t: 'Creature — Human Monk', p: '1', u: '1', m: '{G}', v: 1, c: ['G'], i: ['G'] }),
+]), [['Fyndhorn Elves', 'Llanowar Elves']]);
+assert.deepEqual(clusterNames([
+  near('Vanilla A', '', { t: 'Creature — Human', p: '2', u: '1', m: '{W}', v: 1, c: ['W'], i: ['W'] }),
+  near('Vanilla B', '', { t: 'Creature — Human', p: '2', u: '2', m: '{W}', v: 1, c: ['W'], i: ['W'] }),
+]), []);
+
+const tagClusterNames = (cards) => nearDuplicateClusters(cards, { 'Old Banish': ['banish'], 'New Banish': ['banish'] }).map((cs) => cs.map((c) => c.n).sort());
+assert.deepEqual(tagClusterNames([
+  near('Old Banish', 'When this enchantment enters, exile another target nonland permanent.\nWhen this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner\'s control.'),
+  near('New Banish', 'When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.'),
+  near('Extra Ability', 'When this enchantment enters, exile target nonland permanent until this enchantment leaves the battlefield.\nChannel — {1}, Discard this card: Draw a card.'),
+]), [['New Banish', 'Old Banish']]);
+assert.deepEqual(exactTagMap(
+  [{ id: 't1', slug: 'banish' }],
+  [
+    { id: 't1', parent_ids: [], child_ids: ['t2'], taggings: [{ oracle_id: 'a', weight: 'strong' }] },
+    { id: 't2', parent_ids: ['t1'], taggings: [{ oracle_id: 'b', weight: 'strong' }] },
+  ],
+  new Set(['a', 'b']),
+), { a: ['banish'] });
 
 console.log('selftest OK');

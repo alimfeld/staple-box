@@ -8,5 +8,10 @@
     "card": "Oath of Druids",
     "action": "exclude",
     "reason": "Build-around: dead without an opponent holding more creatures and a creature in the library (guideline 1)."
+  },
+  {
+    "card": "Lightning Strike",
+    "action": "exclude",
+    "reason": "Strictly worse than Lightning Bolt (same effect for one more mana); Bolt already fills the role."
   }
 ]
