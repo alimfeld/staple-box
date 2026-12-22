@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs';
 import {
   ROOT, readCsv, loadCache, loadOverrides, overridesFor, resolveFlags,
   stapleInfo, mainboardRows, groupOfCard, norm, structureCounts, eloSummary, BALANCE,
+  loadConfig, expectedGroups, isCreature,
 } from './lib.mjs';
 import { classify, ORACLE_TAG_CHECKS, themeTags } from './rules.mjs';
 
@@ -11,6 +12,8 @@ const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
 const cache = loadCache();
 const overrides = loadOverrides();
+const config = loadConfig();
+const expected = expectedGroups(config);
 
 const WUBRG = ['W', 'U', 'B', 'R', 'G'];
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
@@ -20,6 +23,14 @@ const GUILD_MAP = { WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: '
 const SHARD_MAP = { WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur' };
 const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless', 'Lands'];
 const BLOCKED_TAB = 'Rule-Blocked Gems';
+const MISSED_TAB = 'Missed 180';
+const GEM_BARS = { stapleMin: 10, versMin: 3, eloMin: 1275, eloMax: 1533 };
+const GEMS_CATEGORIES = ['All', ...CATEGORIES.filter((c) => c !== 'Lands')];
+const CATEGORY_QUOTA = {
+  White: config.colors.W, Blue: config.colors.U, Black: config.colors.B,
+  Red: config.colors.R, Green: config.colors.G,
+  Multicolored: config.multicolor, Colorless: config.colorless,
+};
 const tagCheckBySlug = new Map(ORACLE_TAG_CHECKS.map((t) => [t.slug, t]));
 
 function subtypeOf(type, colors) {
@@ -108,10 +119,10 @@ const cards = rows.map((r) => {
   };
 });
 
-// High staple / versatile / fair-power cards that are otherwise eligible but carry active rule or guideline flags.
+// Rule-blocked cards: otherwise-eligible staples carrying active rule or guideline flags.
 const mainNames = new Set(mainboardRows(rows).map((r) => norm(r.name)));
 const stationNames = new Set(rows.filter((r) => r.board !== 'mainboard').map((r) => norm(r.name)));
-const candidates = [];
+const blockedPool = [];
 for (const card of cache.cards) {
   const key = norm(card.n);
   if (mainNames.has(key) || stationNames.has(key)) continue;
@@ -120,42 +131,138 @@ for (const card of cache.cards) {
   if (groupOfCard(card).startsWith('X:')) continue;
   const info = cardInfo(card, false);
   if (!info.activeCount) continue;
-  const { staple, vers, elo } = info.ratings;
-  if (staple < 10 || vers < 3 || elo == null || elo < 1275 || elo > 1533) continue;
-  candidates.push({ card, info });
+  const colors = WUBRG.filter((c) => (card.i?.length ? card.i : card.c || []).includes(c));
+  const type = card.t || '';
+  const category = /\bLand\b/i.test(type) ? 'Lands'
+    : !colors.length ? 'Colorless'
+    : colors.length === 1 ? COLOR_NAMES[colors[0]]
+    : 'Multicolored';
+  blockedPool.push({
+    card, info, category,
+    subgroup: subtypeOf(type, colors),
+    group: groupOfCard(card),
+    creature: isCreature(card),
+    land: /\bLand\b/i.test(type),
+  });
 }
 const minmax = (values) => {
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   return (v) => (hi === lo ? 0 : (v - lo) / (hi - lo));
 };
-const normStaple = minmax(candidates.map((x) => x.info.ratings.staple));
-const normVers = minmax(candidates.map((x) => x.info.ratings.vers));
-const normElo = minmax(candidates.map((x) => x.info.ratings.elo));
-for (const x of candidates) {
+const normStaple = minmax(blockedPool.map((x) => x.info.ratings.staple));
+const normVers = minmax(blockedPool.map((x) => x.info.ratings.vers));
+const normElo = minmax(blockedPool.map((x) => x.info.ratings.elo));
+for (const x of blockedPool) {
   x.score = (normStaple(x.info.ratings.staple) + normVers(x.info.ratings.vers) + normElo(x.info.ratings.elo)) / 3;
 }
-candidates.sort((a, b) => b.score - a.score || b.info.ratings.staple - a.info.ratings.staple || a.card.n.localeCompare(b.card.n));
-const blocked = candidates.slice(0, 30).map(({ card, info, score }) => {
-  const pr = card.pr || {};
+blockedPool.sort((a, b) => b.score - a.score || b.info.ratings.staple - a.info.ratings.staple || a.card.n.localeCompare(b.card.n));
+const isGem = (ratings) =>
+  ratings.staple >= GEM_BARS.stapleMin && ratings.vers >= GEM_BARS.versMin &&
+  ratings.elo != null && ratings.elo >= GEM_BARS.eloMin && ratings.elo <= GEM_BARS.eloMax;
+
+function blockedDisplay(x) {
+  const pr = x.card.pr || {};
+  const colors = x.card.i?.length ? x.card.i : (x.card.c || []);
   return {
-    name: card.n,
-    type: card.t || '',
-    color: (card.i || card.c || []).join('') || 'C',
-    cmc: info.cls.mv,
+    name: x.card.n,
+    type: x.card.t || '',
+    category: x.category,
+    subgroup: x.subgroup,
+    color: colors.join('') || 'C',
+    cmc: x.info.cls.mv,
     rarity: pr.r || '',
     print: `${pr.s} ${pr.c}`,
     image: `https://api.scryfall.com/cards/${encodeURIComponent(pr.s)}/${encodeURIComponent(pr.c)}?format=image&version=normal`,
-    ratings: info.ratings,
-    flags: info.flags,
-    roles: info.roles,
-    pips: info.pips,
-    lockedChoice: info.lockedChoice,
-    tags: info.tags,
-    staple: info.staple,
-    score: Number(score.toFixed(2)),
+    ratings: x.info.ratings,
+    flags: x.info.flags,
+    roles: x.info.roles,
+    pips: x.info.pips,
+    lockedChoice: x.info.lockedChoice,
+    tags: x.info.tags,
+    staple: x.info.staple,
+    score: Number(x.score.toFixed(2)),
   };
-});
+}
+
+// All qualifying gems (unchanged bars, no cap); per color: qualifiers plus top blocked up to the mainboard quota.
+const gemsAll = blockedPool.filter((x) => isGem(x.info.ratings)).map(blockedDisplay);
+const gemsByCategory = {};
+for (const cat of GEMS_CATEGORIES.slice(1)) {
+  const inCat = blockedPool.filter((x) => !x.land && x.category === cat);
+  const qualifiers = inCat.filter((x) => isGem(x.info.ratings));
+  const next = inCat.filter((x) => !isGem(x.info.ratings)).slice(0, Math.max(0, (CATEGORY_QUOTA[cat] || 0) - qualifiers.length));
+  gemsByCategory[cat] = { gems: qualifiers.map(blockedDisplay), next: next.map(blockedDisplay) };
+}
+
+// Missed 180: rule-blocked nonland cards filling the mainboard split with the same ranking and creature structure as plan.mjs.
+const supportScore = (cls) => {
+  const r = new Set(cls.roles);
+  return (r.has('multirole') ? 2 : 0) + (r.has('modal') ? 1 : 0) + (r.has('flex') ? 1 : 0);
+};
+const addCmp = (a, b) =>
+  b.info.staple.count - a.info.staple.count ||
+  supportScore(b.info.cls) - supportScore(a.info.cls) ||
+  Math.abs(a.info.cls.mv - 3) - Math.abs(b.info.cls.mv - 3) ||
+  a.card.n.localeCompare(b.card.n);
+const cutCmp = (a, b) =>
+  a.info.staple.count - b.info.staple.count ||
+  supportScore(a.info.cls) - supportScore(b.info.cls) ||
+  Math.abs(a.info.cls.mv - 3) - Math.abs(b.info.cls.mv - 3) ||
+  a.card.n.localeCompare(b.card.n);
+const byGroup = {};
+for (const x of blockedPool) {
+  if (x.land || !(x.group in expected)) continue;
+  (byGroup[x.group] ||= []).push(x);
+}
+for (const list of Object.values(byGroup)) list.sort(addCmp);
+const picked = [];
+for (const [g, target] of Object.entries(expected)) picked.push(...(byGroup[g] || []).slice(0, target));
+const pickedSet = new Set(picked);
+const inGroup = (g) => picked.filter((x) => x.group === g);
+const creaturesIn = (g) => inGroup(g).filter((x) => x.creature).length;
+const totalCreatures = () => picked.filter((x) => x.creature).length;
+const cutVictim = (g, creature) => inGroup(g).filter((x) => x.creature === creature).sort(cutCmp)[0];
+const addCandidate = (g, creature) => (byGroup[g] || []).find((x) => !pickedSet.has(x) && x.creature === creature);
+function swap(g, cutType, addType) {
+  const victim = cutVictim(g, cutType === 'creature');
+  const add = addCandidate(g, addType === 'creature');
+  if (!victim || !add) return false;
+  picked.splice(picked.indexOf(victim), 1);
+  pickedSet.delete(victim);
+  picked.push(add);
+  pickedSet.add(add);
+  return true;
+}
+for (const g of WUBRG) {
+  while (creaturesIn(g) > config.structure.perColorCreatureMax) { if (!swap(g, 'creature', 'spell')) break; }
+  while (creaturesIn(g) < config.structure.perColorCreatureMin) { if (!swap(g, 'spell', 'creature')) break; }
+}
+const swapGroups = Object.keys(expected);
+const groupsToAdjust = (creature, keep) => swapGroups
+  .filter((g) => keep(g) && cutVictim(g, creature) && addCandidate(g, !creature))
+  .sort((a, b) => cutCmp(cutVictim(a, creature), cutVictim(b, creature)));
+while (totalCreatures() > config.structure.creaturesMax) {
+  const g = groupsToAdjust(true, (g) => !WUBRG.includes(g) || creaturesIn(g) > config.structure.perColorCreatureMin)[0];
+  if (!g || !swap(g, 'creature', 'spell')) break;
+}
+while (totalCreatures() < config.structure.creaturesMin) {
+  const g = groupsToAdjust(false, (g) => !WUBRG.includes(g) || creaturesIn(g) < config.structure.perColorCreatureMax)[0];
+  if (!g || !swap(g, 'spell', 'creature')) break;
+}
+for (const [g, target] of Object.entries(expected)) {
+  if (inGroup(g).length !== target) throw new Error(`Missed 180: group ${g} has ${inGroup(g).length}, expected ${target}`);
+}
+if (totalCreatures() < config.structure.creaturesMin || totalCreatures() > config.structure.creaturesMax) {
+  throw new Error(`Missed 180: creatures ${totalCreatures()} outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
+}
+for (const g of WUBRG) {
+  const n = creaturesIn(g);
+  if (n < config.structure.perColorCreatureMin || n > config.structure.perColorCreatureMax) {
+    throw new Error(`Missed 180: ${g} creatures ${n} outside ${config.structure.perColorCreatureMin}-${config.structure.perColorCreatureMax}`);
+  }
+}
+const missed = picked.map(blockedDisplay);
 
 const html = `<!doctype html>
 <html lang="en">
@@ -172,6 +279,7 @@ const html = `<!doctype html>
   h1 { margin: 0; font-size: 16px; margin-right: auto; }
   input[type=search] { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); min-width: 200px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; width: 100%; }
+  .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
   .tab { border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
   .tab.active { border-color: currentColor; font-weight: 600; }
   .legend { width: 100%; color: var(--muted); font-size: 12px; }
@@ -209,14 +317,19 @@ const html = `<!doctype html>
 <main id="root"></main>
 <script>
 const CARDS = ${JSON.stringify(cards).replace(/</g, '\\u003c')};
-const BLOCKED = ${JSON.stringify(blocked).replace(/</g, '\\u003c')};
+const GEMS_ALL = ${JSON.stringify(gemsAll).replace(/</g, '\\u003c')};
+const GEMS_BY_CATEGORY = ${JSON.stringify(gemsByCategory).replace(/</g, '\\u003c')};
+const MISSED = ${JSON.stringify(missed).replace(/</g, '\\u003c')};
+const GEMS_CATEGORIES = ${JSON.stringify(GEMS_CATEGORIES)};
+const GEM_BARS = ${JSON.stringify(GEM_BARS)};
 const CATEGORIES = ${JSON.stringify(CATEGORIES)};
 const CARD_TYPES = ${JSON.stringify(CARD_TYPES)};
 const GUILDS = ${JSON.stringify(Object.values(GUILD_MAP))};
 const SHARDS = ${JSON.stringify(Object.values(SHARD_MAP))};
 const BLOCKED_TAB = ${JSON.stringify(BLOCKED_TAB)};
-const TABS = [['All', 'All'], ...CATEGORIES.map((c) => [c, c]), [BLOCKED_TAB, BLOCKED_TAB]];
-const state = { q: '', category: 'All' };
+const MISSED_TAB = ${JSON.stringify(MISSED_TAB)};
+const TABS = [['All', 'All'], ...CATEGORIES.map((c) => [c, c]), [BLOCKED_TAB, BLOCKED_TAB], [MISSED_TAB, MISSED_TAB]];
+const state = { q: '', category: 'All', gemsCategory: 'All' };
 const root = document.getElementById('root');
 const tabs = document.getElementById('tabs');
 
@@ -250,8 +363,57 @@ function subgroupRank(c) {
 }
 
 function countFor(cat) {
-  if (cat === BLOCKED_TAB) return BLOCKED.filter(textMatch).length;
+  if (cat === BLOCKED_TAB) return GEMS_ALL.filter(textMatch).length;
+  if (cat === MISSED_TAB) return MISSED.filter(textMatch).length;
   return CARDS.filter((c) => (cat === 'All' || c.category === cat) && textMatch(c)).length;
+}
+
+function gemsCount(cat) {
+  if (cat === 'All') return GEMS_ALL.filter(textMatch).length;
+  const g = GEMS_BY_CATEGORY[cat];
+  return [...g.gems, ...g.next].filter(textMatch).length;
+}
+
+function renderBlocked() {
+  const subnav = el('nav', 'subtabs');
+  for (const cat of GEMS_CATEGORIES) {
+    const b = el('button', 'tab' + (state.gemsCategory === cat ? ' active' : ''), cat + ' (' + gemsCount(cat) + ')');
+    b.type = 'button';
+    b.onclick = () => { state.gemsCategory = cat; render(); };
+    subnav.appendChild(b);
+  }
+  root.appendChild(subnav);
+  if (state.gemsCategory === 'All') {
+    const list = GEMS_ALL.filter(textMatch);
+    if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
+    const sec = el('section');
+    sec.appendChild(el('h2', null, BLOCKED_TAB + ' — ' + list.length));
+    sec.appendChild(el('h3', null, 'High staple, versatile, fair power, blocked by rule flags'));
+    const grid = el('div', 'grid');
+    for (const c of list) renderCard(c, grid);
+    sec.appendChild(grid);
+    root.appendChild(sec);
+    return;
+  }
+  const g = GEMS_BY_CATEGORY[state.gemsCategory];
+  const gems = g.gems.filter(textMatch);
+  const next = g.next.filter(textMatch);
+  if (!gems.length && !next.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
+  const sec = el('section');
+  sec.appendChild(el('h2', null, BLOCKED_TAB + ' — ' + state.gemsCategory));
+  if (gems.length) {
+    sec.appendChild(el('h3', null, 'Gems — ' + gems.length + ' (staple ≥ ' + GEM_BARS.stapleMin + '%, Vers ≥ ' + GEM_BARS.versMin + ', Elo ' + GEM_BARS.eloMin + '–' + GEM_BARS.eloMax + ')'));
+    const grid = el('div', 'grid');
+    for (const c of gems) renderCard(c, grid);
+    sec.appendChild(grid);
+  }
+  if (next.length) {
+    sec.appendChild(el('h3', null, 'Next best — ' + next.length + ' (top blocked by Gem score)'));
+    const grid = el('div', 'grid');
+    for (const c of next) renderCard(c, grid);
+    sec.appendChild(grid);
+  }
+  root.appendChild(sec);
 }
 
 function renderTabs() {
@@ -322,19 +484,9 @@ function renderCard(c, grid) {
 function render() {
   renderTabs();
   root.textContent = '';
-  if (state.category === BLOCKED_TAB) {
-    const list = BLOCKED.filter(textMatch);
-    if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
-    const sec = el('section');
-    sec.appendChild(el('h2', null, BLOCKED_TAB + ' — ' + list.length));
-    sec.appendChild(el('h3', null, 'High staple, versatile, fair power, blocked by rule flags'));
-    const grid = el('div', 'grid');
-    for (const c of list) renderCard(c, grid);
-    sec.appendChild(grid);
-    root.appendChild(sec);
-    return;
-  }
-  const list = CARDS.filter((c) => categoryMatch(c) && textMatch(c)).slice().sort((a, b) =>
+  if (state.category === BLOCKED_TAB) { renderBlocked(); return; }
+  const isMissed = state.category === MISSED_TAB;
+  const list = (isMissed ? MISSED : CARDS).filter((c) => (isMissed || categoryMatch(c)) && textMatch(c)).slice().sort((a, b) =>
     CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
     subgroupRank(a) - subgroupRank(b) ||
     a.subgroup.localeCompare(b.subgroup) ||
@@ -367,4 +519,4 @@ render();
 `;
 
 writeFileSync(out, html);
-console.log(`wrote ${out} (${cards.length} cards, ${blocked.length} rule-blocked gems)`);
+console.log(`wrote ${out} (${cards.length} cards, ${gemsAll.length} rule-blocked gems, ${missed.length} missed cards)`);

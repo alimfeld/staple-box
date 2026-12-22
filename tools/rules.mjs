@@ -187,7 +187,7 @@ export function classify(card) {
   }
 
   // Rule 4: libraries change only at the top; no search/shuffle/scry/surveil/tuck/reorder/put into library.
-  if (/\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b/i.test(text)) add('r4-search', 'R4', 'searches or shuffles a library');
+  if (/\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b|\b(?!cycling\b)\w*cycling\b/i.test(allText)) add('r4-search', 'R4', 'searches or shuffles a library');
   if (/\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
       /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text)) {
     add('r4-top', 'R4', 'scries, surveils, tucks, reorders, or puts a card into a library');

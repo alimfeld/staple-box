@@ -21,6 +21,8 @@ has(card('Reveal the top five cards of your library. An opponent separates those
 has(card('Choose three. You may choose the same mode more than once.\n• Draw a card.\n• Return target creature to its owner\'s hand.'), 'p3-draw2');
 has(card('At the beginning of your upkeep, draw a card.'), 'p3-engine');
 has(card('Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.'), 'r4-search');
+has(card('Plainscycling {1} ({1}, Discard this card: Search your library for a Plains card, reveal it, put it into your hand, then shuffle.)', { k: ['Plainscycling'] }), 'r4-search');
+not(card('Cycling {2} ({2}, Discard this card: Draw a card.)', { k: ['Cycling'] }), 'r4-search');
 has(card('You may play any number of lands on each of your turns.'), 'r5-landplay');
 has(card('Whenever enchanted land is tapped for mana, its controller adds an additional {G}.'), 'r5-mana');
 has(card('Enchant land', { t: 'Enchantment — Aura' }), 'r5-station');
