@@ -8,7 +8,7 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 // Advisory Scryfall Oracle Tag roots (stable UUIDs; slugs may drift). Expanded through the tag hierarchy in refresh.
 export const ORACLE_TAG_CHECKS = [
   { id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn', rule: 'P2', label: 'grants extra turns' },
-  { id: '333eca4b-cd56-41b5-b250-b3a711e501c1', slug: 'burst-draw', rule: 'P3', label: 'can net draw 2+ cards' },
+  { id: '333eca4b-cd56-41b5-b250-b3a711e501c1', slug: 'burst-draw', rule: 'P3', label: 'can draw 3+ cards at once' },
   { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor', rule: 'R4', label: 'searches a library' },
   { id: '5de06c91-5a7b-42ab-8f55-9d1fbb68cfa7', slug: 'dice-roll', rule: 'R1', label: 'rolls dice' },
   { id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics', rule: 'R1', label: 'uses poison counters' },
@@ -256,33 +256,70 @@ export function maxPips(card) {
 
 function drawInfo(card) {
   const text = stripReminder(cardTexts(card).join('\n'));
-  const clauses = text.split(/[.\n•;]/);
-  let maxNet = 0;
+  const lines = text.split('\n');
+  const num = '(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d+)';
+  const drawRe = new RegExp(`\\bdraws?\\s+${num}\\s+cards?\\b`, 'gi');
+  const discardRe = new RegExp(`\\bdiscards?\\s+${num}\\s+cards?\\b`, 'gi');
+  const variableDraw = /\bdraws?\s+(?:cards?\s+equal to|that many cards?|(?:a number of cards equal to|half x cards?|x cards?))\b|\bdraws?\b[^.;\n]{0,40}\bfor each\b/i;
+  const variableDiscard = /\bdiscards?\s+(?:cards?\s+equal to|that many cards?|(?:half x cards?|x cards?))\b|\bdiscards?\b[^.;\n]{0,40}\bfor each\b/i;
+  const cappedDraw = new RegExp(`\\bdiscards?\\s+up to\\s+${num}\\s+cards?[\\s\\S]{0,120}\\bdraws?\\s+that many cards?`, 'i');
+  const pileDraw = /\b(?:reveals?|looks? at) the top ([a-z]+|\d+) cards?\b[\s\S]*\bseparat(?:es|e)\b[\s\S]*\bpiles?\b[\s\S]*\bput one pile\b[\s\S]*\binto your hand\b/i;
+  const putBack = new RegExp(`\\bputs?\\s+${num}\\s+cards?\\s+from\\s+your\\s+hand\\b[^.;\n]*\\b(?:on top of|into) your library\\b`, 'gi');
+  const drawEffectSentence = (sentences, i) => {
+    let sentence = sentences[i];
+    if (i + 1 < sentences.length && /^\s*(?:then\b|if you do\b|that player\b)/i.test(sentences[i + 1]) && /\bdiscards?\b/i.test(sentences[i + 1])) {
+      sentence += ` ${sentences[i + 1]}`;
+    }
+    return sentence;
+  };
+  // Discard costs paid elsewhere on the card still reduce the net hand gain.
+  let costDiscards = 0;
+  for (const line of lines) {
+    if (!/\badditional cost\b/i.test(line)) continue;
+    for (const m of line.matchAll(discardRe)) costDiscards += numValue(m[1]);
+  }
+  let maxLineNet = 0;
   let maxRaw = 0;
-  for (const clause of clauses) {
-    let draws = 0;
-    for (const m of clause.matchAll(/\bdraws?\s+(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+cards?\b/gi)) {
-      draws += numValue(m[1]);
+  let unboundedDraw = false;
+  let reduced = costDiscards > 0;
+  for (const line of lines) {
+    const pile = line.match(pileDraw);
+    if (pile) {
+      const draws = Math.ceil(numValue(pile[1]) / 2);
+      maxRaw = Math.max(maxRaw, draws);
+      maxLineNet = Math.max(maxLineNet, draws);
     }
-    // Variable or "equal to" draws can be 2+.
-    if (/\bdraws?\s+cards?\s+equal to\b|\bdraws?\s+that many cards?\b|\bdraws?\s+(?:a number of cards equal to|x cards?)\b/i.test(clause)) {
-      draws += 2;
+    const sentences = line.split(/(?<=\.)\s+/);
+    for (let i = 0; i < sentences.length; i++) {
+      const sentence = drawEffectSentence(sentences, i);
+      let draws = 0;
+      for (const m of sentence.matchAll(drawRe)) draws += numValue(m[1]);
+      const capped = sentence.match(cappedDraw);
+      if (capped) draws = Math.max(draws, numValue(capped[1]));
+      const variable = !capped && variableDraw.test(sentence);
+      const variableOut = !capped && variableDiscard.test(sentence);
+      if (variable && !variableOut) {
+        unboundedDraw = true;
+        draws = Math.max(draws, 3);
+      }
+      if (!draws) continue;
+      let discards = 0;
+      for (const m of sentence.matchAll(discardRe)) discards += numValue(m[1]);
+      if (variableOut) discards = Math.max(discards, variable ? draws : 3);
+      for (const m of sentence.matchAll(putBack)) discards += numValue(m[1]);
+      if (capped || discards > 0) reduced = true;
+      maxRaw = Math.max(maxRaw, draws);
+      maxLineNet = Math.max(maxLineNet, draws - discards);
     }
-    if (/\bput\s+(?:one|a|the chosen)\s+pile\b[^.;\n]*\binto your hand\b/i.test(clause)) draws += 2;
-    if (!draws) continue;
-    let discards = 0;
-    for (const m of clause.matchAll(/\bdiscards?\s+(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+cards?\b/gi)) {
-      discards += numValue(m[1]);
-    }
-    maxRaw = Math.max(maxRaw, draws);
-    maxNet = Math.max(maxNet, draws - discards);
   }
+  let maxNet = unboundedDraw ? 3 : Math.max(0, maxLineNet - costDiscards);
   let engine = false;
-  // A modal spell that may repeat a mode can draw twice when it has a draw mode.
-  if (/\bchoose the same mode more than once\b/i.test(text) && /\bdraw a card\b/i.test(text)) {
-    maxNet = Math.max(maxNet, 2);
+  // A modal spell that may repeat a mode can multiply its draw mode.
+  if (/\bchoose the same mode more than once\b/i.test(text)) {
+    const choose = text.match(new RegExp(`\\bchoose\\s+(?:up to\\s+)?${num}\\b`, 'i'));
+    if (choose && maxLineNet > 0) maxNet = Math.max(maxNet, numValue(choose[1]) * maxLineNet - costDiscards);
   }
-  for (const line of text.split('\n')) {
+  for (const line of lines) {
     if (/\breveal the top card of (?:your|their|target player's) library and put that card into (?:your|their) hand\b/i.test(line)) engine = true;
     if (!/\bdraw a card\b/i.test(line)) continue;
     if (/\bdiscards?\b/i.test(line)) continue; // looting and rummaging are fine
@@ -297,7 +334,7 @@ function drawInfo(card) {
       if (!selfRemoved) engine = true;
     }
   }
-  return { maxNet, maxRaw, engine };
+  return { maxNet, maxRaw, engine, reduced };
 }
 
 const COUNTER_SPELL = /\bcounters?\s+(?:target|that|this|it|them)(?:\s+[\w'-]+){0,4}\s+(?:spell|ability)\b|\bcountered\b|\bcountering\b/gi;
@@ -441,8 +478,9 @@ export function classify(card, signals = null) {
   if (hasSig('extra-turn') || /\bextra turn\b/i.test(text)) add('p2-extra-turn', 'P2', 'takes an extra turn');
   const draw = drawInfo(card);
   const draw2 = hasSig('burst') || draw.maxNet >= 2;
+  const draw3 = draw.maxNet >= 3 || (hasSig('burst') && draw.maxNet > 0 && !draw.reduced);
   const drawEngine = hasSig('engine') || draw.engine;
-  if (draw2) add('p3-draw2', 'P3', 'can net draw 2+ cards');
+  if (draw3) add('p3-draw3', 'P3', 'can net draw 3+ cards');
   if (drawEngine) add('p3-engine', 'P3', 'repeatable draw-1 engine');
 
   // Descriptive stats (not pass/fail).

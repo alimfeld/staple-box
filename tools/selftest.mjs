@@ -18,10 +18,20 @@ not(card('Return target nonland permanent card from your graveyard to your hand.
 not(card('Creatures you control get +1/+1 as long as you control a Forest.'), 'r1-land-card');
 not(card('Counter target spell.'), 'r1-counter');
 has(card('Put a +1/+1 counter on target creature.'), 'r1-counter');
-not(card('Draw two cards, then discard two cards.'), 'p3-draw2');
-has(card('Draw two cards.'), 'p3-draw2');
-has(card('Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.'), 'p3-draw2');
-has(card('Choose three. You may choose the same mode more than once.\n• Draw a card.\n• Return target creature to its owner\'s hand.'), 'p3-draw2');
+not(card('Draw two cards, then discard two cards.'), 'p3-draw3');
+not(card('Draw two cards.'), 'p3-draw3');
+has(card('Draw three cards.'), 'p3-draw3');
+not(card('Draw three cards, then discard a card.'), 'p3-draw3');
+not(card('As an additional cost to cast this spell, discard two cards.\nDraw three cards.'), 'p3-draw3');
+not(card('Discard up to two cards, then draw that many cards.'), 'p3-draw3');
+has(card('Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.'), 'p3-draw3');
+not(card('Reveal the top three cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other on the bottom of your library in any order.'), 'p3-draw3');
+has(card('Target player draws X cards.'), 'p3-draw3');
+has(card('Draw cards equal to the greatest power among creatures you control.'), 'p3-draw3');
+has(card('Draw a card for each creature you control.'), 'p3-draw3');
+has(card('Choose three. You may choose the same mode more than once.\n• Draw a card.\n• Return target creature to its owner\'s hand.'), 'p3-draw3');
+not(card('Draw X cards, then discard X cards.'), 'p3-draw3');
+not(card('Draw three cards. Then discard two cards.'), 'p3-draw3');
 has(card('At the beginning of your upkeep, draw a card.'), 'p3-engine');
 has(card('At the beginning of your upkeep, reveal the top card of your library and put that card into your hand. You lose life equal to its mana value.'), 'p3-engine');
 not(card('Whenever this creature attacks, defending player reveals the top card of their library. If it\'s a land card, that player puts it into their hand.'), 'p3-engine');
@@ -101,6 +111,8 @@ assert.ok(classify(card('Life text'), ['station']).flags.some((f) => f.id === 'r
 assert.ok(!classify(card('Destroy target creature.'), []).roles.includes('removal'));
 assert.ok(classify(card('Destroy target creature.')).roles.includes('removal'));
 assert.ok(classify(card(''), ['modal']).modal);
+assert.ok(classify(card('When this creature enters, draw a card.'), ['burst']).flags.some((f) => f.id === 'p3-draw3'));
+assert.ok(!classify(card('Draw three cards. Then discard two cards.'), ['burst']).flags.some((f) => f.id === 'p3-draw3'));
 assert.ok(themeTags(card(''), ['graveyard-hate']).has('graveyard-hate'));
 const sigTags = tagGroupMap(
   [{ name: 'removal', roots: [{ id: 't1', slug: 'spot-removal' }] }],
