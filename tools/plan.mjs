@@ -2,9 +2,9 @@
 import {
   PATHS, loadConfig, loadOverrides, loadCache, readCsv, writeCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, groupOfRow, groupOfCard, groupLabel,
-  expectedGroups, norm, formatPct, newRowFromCard, isCreature,
+  expectedGroups, norm, formatPct, newRowFromCard, isCreature, classifyCard,
 } from './lib.mjs';
-import { classify, COLORS, nearDuplicateClusters } from './rules.mjs';
+import { COLORS, nearDuplicateClusters } from './rules.mjs';
 
 const args = process.argv.slice(2);
 const write = args.includes('--write') || args.includes('--apply');
@@ -31,7 +31,7 @@ const duplicateExempt = (name) => overridesFor(overrides, name).some((o) => o.ac
 
 function entryForRow(row) {
   const card = cache.byName.get(norm(row.name));
-  const cls = card ? classify(card) : null;
+  const cls = card ? classifyCard(cache, card) : null;
   const o = overridesFor(overrides, row.name);
   const active = card ? resolveFlags(cls, o).active : [];
   const si = card ? stapleInfo(card, cache.stats) : null;
@@ -39,7 +39,7 @@ function entryForRow(row) {
 }
 
 function isLegal(card) {
-  const cls = classify(card);
+  const cls = classifyCard(cache, card);
   const { active } = resolveFlags(cls, overridesFor(overrides, card.n));
   return active.length === 0 && (stapleInfo(card, cache.stats).ok || stapleAllowedFor(card)) && card.pr?.s && card.pr?.c;
 }
@@ -96,7 +96,7 @@ for (const o of overrides.filter((x) => x.action === 'include')) {
   if (isExcluded(card.n)) { planErrors.push(`include/exclude conflict for ${card.n}`); continue; }
   if (!isLegal(card)) { planErrors.push(`include override: ${card.n} is not legal/stapled for the pool`); continue; }
   if (groupOfCard(card).startsWith('X:')) { planErrors.push(`include override: ${card.n} has more than two colors`); continue; }
-  adds.push({ row: null, card, cls: classify(card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: true, dupExempt: duplicateExempt(card.n), reason: 'include override' });
+  adds.push({ row: null, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: true, dupExempt: duplicateExempt(card.n), reason: 'include override' });
 }
 
 const selected = [...entries, ...adds];
@@ -162,7 +162,7 @@ for (const card of cache.cards) {
   if (!isLegal(card)) continue;
   const g = groupOfCard(card);
   if (!(g in expected)) continue;
-  candidates.push({ row: null, card, cls: classify(card), si: stapleInfo(card, cache.stats), group: g, forcedAdd: false, dupExempt: duplicateExempt(card.n), reason: '' });
+  candidates.push({ row: null, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: g, forcedAdd: false, dupExempt: duplicateExempt(card.n), reason: '' });
 }
 const candidateByGroup = {};
 for (const c of candidates) (candidateByGroup[c.group] ||= []).push(c);

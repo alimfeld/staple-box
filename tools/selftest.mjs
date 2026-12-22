@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify, themeTags, nearDuplicateClusters } from './rules.mjs';
-import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap, exactTagMap, earlierPrinting } from './lib.mjs';
+import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -80,6 +80,30 @@ not(card('Untap target nonland permanent.'), 'r5-station');
 has(card('', { t: 'Land' }), 'setup-land');
 not(card('Scry 1', { t: 'Creature — Human Wizard' }), 'setup-land');
 
+// Keyword priority fixes.
+has(card('', { t: 'Artifact — Equipment', k: ['For Mirrodin!', 'Equip'] }), 'r1-token');
+has(card('Its controller manifests the top card of their library.', { k: ['Manifest'] }), 'r2-face');
+has(card('X', { k: ['Plainscycling'] }), 'r4-search');
+not(card('', { t: 'Creature — Eldrazi', k: ['Battle Cannon'] }), 'r1-type');
+not(card('Creatures with defender can attack.', {}), 'p4-wall');
+assert.equal(classify(card('Choose two target creature cards in your graveyard. Return them to your hand.')).modal, false);
+
+// Signals: keywords first, then tags, regex only as fallback.
+assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
+assert.ok(!classify(card('Destroy target creature.'), []).roles.includes('removal'));
+assert.ok(classify(card('Destroy target creature.')).roles.includes('removal'));
+assert.ok(classify(card(''), ['modal']).modal);
+assert.ok(themeTags(card(''), ['graveyard-hate']).has('graveyard-hate'));
+const sigTags = tagGroupMap(
+  [{ name: 'removal', roots: [{ id: 't1', slug: 'spot-removal' }] }],
+  [
+    { id: 't1', parent_ids: [], taggings: [{ oracle_id: 'a', weight: 'strong' }] },
+    { id: 't2', parent_ids: ['t1'], taggings: [{ oracle_id: 'b', weight: 'median' }, { oracle_id: 'c', weight: 'weak' }] },
+  ],
+  new Set(['a', 'b', 'c', 'z']),
+);
+assert.deepEqual(sigTags, { a: ['removal'], b: ['removal'] });
+
 const dualTags = themeTags(card('Destroy target artifact or enchantment.'));
 assert.ok(dualTags.has('artifact-dedicated') && dualTags.has('enchantment-dedicated'));
 const touchTags = themeTags(card('When this enchantment enters, exile up to one target artifact or creature until this enchantment leaves the battlefield.'));
@@ -142,17 +166,22 @@ assert.deepEqual(clusterNames([
   near('Wrath of God', "Destroy all creatures. They can't be regenerated."),
   near('Day of Judgment', 'Destroy all creatures.'),
   near('Damnation', "Destroy all creatures. They can't be regenerated.", { m: '{2}{B}{B}', c: ['B'], i: ['B'] }),
-]), [['Day of Judgment', 'Wrath of God']]);
+]), []);
+assert.deepEqual(clusterNames([
+  near('Wrath of God', "Destroy all creatures. They can't be regenerated."),
+  near('Clone Wipe', "Destroy all creatures. They can't be regenerated."),
+]), [['Clone Wipe', 'Wrath of God']]);
 assert.deepEqual(clusterNames([
   near('Lightning Bolt', 'Lightning Bolt deals 3 damage to any target.', { t: 'Instant', m: '{R}', v: 1, c: ['R'], i: ['R'] }),
   near('Shock', 'Shock deals 2 damage to any target.', { t: 'Instant', m: '{R}', v: 1, c: ['R'], i: ['R'] }),
+  near('Tarfire', 'Tarfire deals 2 damage to any target.', { t: 'Instant', m: '{R}', v: 1, c: ['R'], i: ['R'] }),
   near('Lightning Strike', 'Lightning Strike deals 3 damage to any target.', { t: 'Instant', m: '{1}{R}', v: 2, c: ['R'], i: ['R'] }),
   near('Searing Spear', 'Searing Spear deals 3 damage to any target.', { t: 'Instant', m: '{1}{R}', v: 2, c: ['R'], i: ['R'] }),
-]), [['Lightning Bolt', 'Shock'], ['Lightning Strike', 'Searing Spear']]);
+]), [['Shock', 'Tarfire'], ['Lightning Strike', 'Searing Spear']]);
 assert.deepEqual(clusterNames([
   near('Opt', 'Scry 1.\nDraw a card.', { t: 'Instant', m: '{U}', v: 1, c: ['U'], i: ['U'], k: ['Scry'] }),
   near('Serum Visions', 'Draw a card. Scry 2.', { t: 'Sorcery', m: '{U}', v: 1, c: ['U'], i: ['U'], k: ['Scry'] }),
-]), [['Opt', 'Serum Visions']]);
+]), []);
 assert.deepEqual(clusterNames([
   near('Llanowar Elves', '{T}: Add {G}.', { t: 'Creature — Elf Druid', p: '1', u: '1', m: '{G}', v: 1, c: ['G'], i: ['G'] }),
   near('Fyndhorn Elves', '{T}: Add {G}.', { t: 'Creature — Elf Druid', p: '1', u: '1', m: '{G}', v: 1, c: ['G'], i: ['G'] }),

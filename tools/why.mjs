@@ -1,9 +1,9 @@
 // Explain one card: presence, staple share, rule flags, overrides, and candidate eligibility.
 import {
   loadConfig, loadOverrides, loadCache, readCsv, overridesFor, resolveFlags,
-  stapleInfo, norm, formatPct, mainboardRows, groupOfCard, groupLabel, expectedGroups,
+  stapleInfo, norm, formatPct, mainboardRows, groupOfCard, groupLabel, expectedGroups, classifyCard,
 } from './lib.mjs';
-import { classify, nearDuplicateClusters } from './rules.mjs';
+import { nearDuplicateClusters } from './rules.mjs';
 
 const query = process.argv.slice(2).join(' ').trim();
 if (!query) { console.error('usage: node tools/why.mjs <card name>'); process.exit(2); }
@@ -25,7 +25,7 @@ if (!row || row.board === 'mainboard') {
   if (!card) {
     console.log('Card data: not in the cached staple set (not currently in the list and not at the staple floor; run refresh after adding it).');
   } else {
-    const cls = classify(card);
+    const cls = classifyCard(cache, card);
     console.log(`Type: ${card.t} | Mana: ${card.m || '—'} | MV ${cls.mv}${card.p || card.u ? ` | ${card.p}/${card.u}` : ''}`);
     console.log(`Color identity: ${(card.i || []).join('') || 'colorless'} | Group: ${groupLabel(groupOfCard(card))}`);
     if (card.x) console.log(`Text: ${card.x.replace(/\n/g, ' / ')}`);
@@ -37,6 +37,8 @@ if (!row || row.board === 'mainboard') {
     console.log(`Flags: ${cls.flags.length ? cls.flags.map((f) => `${f.id} [${f.rule}] ${f.label}`).join('; ') : 'none'}`);
     const tagHits = cache.tags[card.o] || [];
     console.log(`Oracle tags: ${tagHits.length ? tagHits.join(', ') : 'none'}`);
+    const sigs = cache.tagsLoaded ? (cache.signals[card.o] || []) : null;
+    console.log(`Signals: ${sigs === null ? 'tag cache missing (regex fallback)' : (sigs.join(', ') || 'none')}`);
     if (waived.length) console.log(`Waived by allow overrides: ${waived.map((f) => f.id).join(', ')}`);
     console.log(`Active flags: ${active.length ? active.map((f) => f.id).join(', ') : 'none'}`);
     const roles = cls.roles.filter((r) => !['creature', 'instant', 'sorcery', 'artifact', 'enchantment', 'land'].includes(r));

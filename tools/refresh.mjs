@@ -7,9 +7,9 @@ import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import {
-  PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, oracleTagMap, exactTagMap, earlierPrinting,
+  PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting,
 } from './lib.mjs';
-import { ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES } from './rules.mjs';
+import { ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, TAG_SIGNAL_GROUPS } from './rules.mjs';
 
 const UA = 'staple-box-tool/1.0';
 const CUBE = 'https://cubecobra-public.s3.amazonaws.com/export/';
@@ -177,6 +177,7 @@ async function main() {
     await forEachJsonlGz(tagBuf, (line) => tagRecords.push(JSON.parse(line)));
     const tagCards = oracleTagMap(ORACLE_TAG_CHECKS, tagRecords, neededIds);
     const functionalCards = exactTagMap(FUNCTIONAL_TAG_FAMILIES, tagRecords, neededIds);
+    const signalCards = tagGroupMap(TAG_SIGNAL_GROUPS, tagRecords, neededIds);
     writeJson(PATHS.tags, {
       generatedAt,
       sourceUpdatedAt: tagBulk.updated_at || null,
@@ -184,6 +185,7 @@ async function main() {
       cards: tagCards,
       functionalRoots: FUNCTIONAL_TAG_FAMILIES,
       functional: functionalCards,
+      signals: signalCards,
     });
     console.log(`cache: ${PATHS.staple}`);
     console.log(`cache: ${PATHS.cards} (${kept.length} cards, ${eloCount} with Elo)`);

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COLORS, PAIRS, cardMv, cardType } from './rules.mjs';
+import { COLORS, PAIRS, cardMv, cardType, classify } from './rules.mjs';
 
 export const BALANCE = { eloSpreadMax: 150, eloOutlierDelta: 200 };
 
@@ -16,37 +16,39 @@ export const PATHS = {
   tags: `${ROOT}.cache/tags.json`,
 };
 
-// Map oracle_id -> configured root tag slugs, expanding roots through the tag hierarchy. Weak taggings skipped.
-export function oracleTagMap(roots, tagRecords, oracleIds) {
+// Map oracle_id -> group names, expanding each group's roots through the tag hierarchy. Weak taggings skipped.
+export function tagGroupMap(groups, tagRecords, oracleIds) {
   const children = new Map();
-  for (const t of tagRecords) for (const p of t.parent_ids || []) {
-    if (!children.has(p)) children.set(p, []);
-    children.get(p).push(t.id);
+  const byId = new Map();
+  for (const t of tagRecords) {
+    byId.set(t.id, t);
+    for (const p of t.parent_ids || []) {
+      if (!children.has(p)) children.set(p, []);
+      children.get(p).push(t.id);
+    }
   }
-  const rootOf = new Map();
-  for (const r of roots) {
-    const stack = [r.id];
+  const out = {};
+  for (const group of groups) {
+    const stack = group.roots.map((r) => r.id);
     const seen = new Set();
     while (stack.length) {
       const id = stack.pop();
       if (seen.has(id)) continue;
       seen.add(id);
-      if (!rootOf.has(id)) rootOf.set(id, []);
-      if (!rootOf.get(id).includes(r.slug)) rootOf.get(id).push(r.slug);
+      for (const g of byId.get(id)?.taggings || []) {
+        if (!g.oracle_id || g.weight === 'weak' || !oracleIds.has(g.oracle_id)) continue;
+        const list = (out[g.oracle_id] ??= []);
+        if (!list.includes(group.name)) list.push(group.name);
+      }
       for (const k of children.get(id) || []) stack.push(k);
     }
   }
-  const out = {};
-  for (const t of tagRecords) {
-    const slugs = rootOf.get(t.id);
-    if (!slugs) continue;
-    for (const g of t.taggings || []) {
-      if (!g.oracle_id || g.weight === 'weak' || !oracleIds.has(g.oracle_id)) continue;
-      const list = (out[g.oracle_id] ??= []);
-      for (const s of slugs) if (!list.includes(s)) list.push(s);
-    }
-  }
   return out;
+}
+
+// Map oracle_id -> configured root tag slugs, expanding roots through the tag hierarchy.
+export function oracleTagMap(roots, tagRecords, oracleIds) {
+  return tagGroupMap(roots.map((r) => ({ name: r.slug, roots: [r] })), tagRecords, oracleIds);
 }
 
 // Exact-tag map: grouped oracle_id -> configured slugs, no parent/child hierarchy expansion. Weak taggings skipped.
@@ -264,7 +266,20 @@ export function loadCache() {
   const byName = new Map();
   const byId = new Map();
   for (const c of cards) { byName.set(norm(c.n), c); byId.set(c.o, c); }
-  return { stats, cards, byName, byId, tags: tagsFile?.cards || {}, functionalTags: tagsFile?.functional || {}, tagsLoaded: !!tagsFile, generatedAt: cardsFile.generatedAt };
+  return {
+    stats, cards, byName, byId,
+    tags: tagsFile?.cards || {}, functionalTags: tagsFile?.functional || {}, signals: tagsFile?.signals || {},
+    tagsLoaded: !!tagsFile, generatedAt: cardsFile.generatedAt,
+  };
+}
+
+// Signal group names for a card, or null when the tag cache is unavailable (triggers regex fallbacks).
+export function cardSignals(cache, card) {
+  return cache.tagsLoaded ? (cache.signals[card.o] || []) : null;
+}
+
+export function classifyCard(cache, card) {
+  return classify(card, cardSignals(cache, card));
 }
 
 // Earlier printing wins: release date, non-promo, non-variation, regular art, collector number, set.

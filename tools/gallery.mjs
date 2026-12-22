@@ -4,9 +4,9 @@ import { writeFileSync } from 'node:fs';
 import {
   ROOT, readCsv, loadCache, loadOverrides, overridesFor, resolveFlags,
   stapleInfo, mainboardRows, groupOfCard, norm, structureCounts, eloSummary, BALANCE,
-  loadConfig, expectedGroups, isCreature,
+  loadConfig, expectedGroups, isCreature, classifyCard, cardSignals,
 } from './lib.mjs';
-import { classify, ORACLE_TAG_CHECKS, themeTags, nearDuplicateClusters } from './rules.mjs';
+import { ORACLE_TAG_CHECKS, themeTags, nearDuplicateClusters } from './rules.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
@@ -47,7 +47,7 @@ function subtypeOf(type, colors) {
 }
 
 function cardInfo(card, outlier) {
-  const cls = classify(card);
+  const cls = classifyCard(cache, card);
   const cardOverrides = overridesFor(overrides, card.n);
   const { active, waived } = resolveFlags(cls, cardOverrides);
   const flags = [];
@@ -69,7 +69,7 @@ function cardInfo(card, outlier) {
     roles: cls.roles,
     pips: cls.pips,
     lockedChoice: cls.lockedChoice,
-    tags: [...themeTags(card)],
+    tags: [...themeTags(card, cardSignals(cache, card))],
     staple: { count: si.count, total: si.total },
     ratings: {
       staple: Number(si.pct.toFixed(2)),

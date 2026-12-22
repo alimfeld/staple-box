@@ -4,8 +4,9 @@ import {
   PATHS, ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, fixedStationRows, groupOfRow,
   expectedGroups, groupLabel, groupOfCard, norm, formatPct, structureCounts, eloSummary, BALANCE,
+  classifyCard, cardSignals,
 } from './lib.mjs';
-import { classify, cardType, themeTags, ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, COLORS, nearDuplicateClusters } from './rules.mjs';
+import { cardType, themeTags, ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, COLORS, nearDuplicateClusters } from './rules.mjs';
 
 // Soft sanity thresholds (percentages of the mainboard unless noted).
 const CHECKS = {
@@ -77,7 +78,7 @@ for (const o of overrides) {
   overridesByCard.get(key).push(o);
   const card = cache.byName.get(key);
   if (!card) warnings.push(`override card not in cache: ${o.card}`);
-  else if (o.action === 'allow' && o.rule !== 'staple' && o.rule !== 'duplicate' && !classify(card).flags.some((f) => f.id === o.rule || f.rule === o.rule)) {
+  else if (o.action === 'allow' && o.rule !== 'staple' && o.rule !== 'duplicate' && !classifyCard(cache, card).flags.some((f) => f.id === o.rule || f.rule === o.rule)) {
     warnings.push(`stale allow override: ${card.n} no longer has rule ${o.rule}`);
   }
 }
@@ -95,9 +96,9 @@ let creatureCount = 0;
 for (const row of main) {
   const card = cache.byName.get(norm(row.name));
   if (!card) { errors.push(`${row.name}: missing from card cache (run refresh)`); continue; }
-  const cls = classify(card);
+  const cls = classifyCard(cache, card);
   classes.push(cls);
-  cardTags.push(themeTags(card));
+  cardTags.push(themeTags(card, cardSignals(cache, card)));
   if (/\bcreature\b/i.test(cardType(card))) creatureCount++;
   const cardOverrides = overridesFor(overrides, card.n);
   const { active, waived } = resolveFlags(cls, cardOverrides);
