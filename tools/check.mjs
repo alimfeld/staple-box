@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process';
 import {
   PATHS, ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, fixedStationRows, groupOfRow,
-  expectedGroups, groupLabel, norm, formatPct, structureCounts, eloSummary, BALANCE,
+  expectedGroups, groupLabel, groupOfCard, norm, formatPct, structureCounts, eloSummary, BALANCE,
 } from './lib.mjs';
-import { classify, cardType, themeTags, ORACLE_TAG_CHECKS, COLORS, nearDuplicateClusters } from './rules.mjs';
+import { classify, cardType, themeTags, ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, COLORS, nearDuplicateClusters } from './rules.mjs';
 
 // Soft sanity thresholds (percentages of the mainboard unless noted).
 const CHECKS = {
@@ -17,6 +17,7 @@ const CHECKS = {
   curveBucketMax: 35,
   avgMv: [2.3, 3.2],
   expensiveMax: 20,
+  functionalFamilyMax: 2,
 };
 const strict = process.argv.includes('--strict');
 
@@ -124,6 +125,20 @@ const duplicateExempt = (card) => overridesFor(overrides, card.n).some((o) => o.
 for (const members of nearDuplicateClusters(mainCards, cache.functionalTags)) {
   const active = members.filter((c) => !duplicateExempt(c));
   if (active.length > 1) warnings.push(`near-duplicates: ${active.map((c) => c.n).join(', ')}`);
+}
+const familyCounts = {};
+for (const card of mainCards) {
+  for (const tag of cache.functionalTags[card.o] || []) {
+    if (!FUNCTIONAL_TAG_FAMILIES.some((t) => t.slug === tag)) continue;
+    const key = `${tag}|${groupOfCard(card)}`;
+    familyCounts[key] = (familyCounts[key] || 0) + 1;
+  }
+}
+for (const [key, n] of Object.entries(familyCounts)) {
+  if (n > CHECKS.functionalFamilyMax) {
+    const [tag, g] = key.split('|');
+    warnings.push(`functional family ${tag}: ${n} cards in ${groupLabel(g)} (> ${CHECKS.functionalFamilyMax})`);
+  }
 }
 const sc = structureCounts(mainCards);
 if (sc.creatures < config.structure.creaturesMin || sc.creatures > config.structure.creaturesMax) errors.push(`structure: ${sc.creatures} creatures outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
