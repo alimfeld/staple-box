@@ -48,10 +48,11 @@ node tools/selftest.mjs         # run rule/grouping self-checks
 
 ## Card ratings (gallery)
 
-Every library card in `cube/gallery.html` shows three ratings plus any per-card flags:
+Every library card in `cube/gallery.html` shows four ratings plus any per-card flags:
 
 - **Staple** — share of active public cubes (the list's 2% staple floor), shown as a raw percentage.
 - **Vers** — 1–5 versatility heuristic from `classify()` roles: `1 + any functional role + up to 2 extra distinct functional roles + modal/flex`, capped at 5.
 - **Power** — Cube Cobra Elo from `export/simpleCardDict.json`, shown raw (1200 baseline, 1300 typical staple, 1500+ strong).
+- **Sets** — number of distinct paper English sets the card was printed in (Scryfall `default_cards`), shown raw.
 
 The **Rule-Blocked Gems** tab lists up to 30 otherwise-eligible cards that pass the popularity (≥10%), versatility (≥3) and power (Elo 1275–1533) bars but carry active rule or guideline flags, ranked by an equal-weight normalized composite of the three ratings.

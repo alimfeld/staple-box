@@ -29,6 +29,7 @@ if (!row || row.board === 'mainboard') {
     if (card.faces?.length) console.log(`Faces: ${card.faces.map((f) => f.x).join(' // ').replace(/\n/g, ' / ')}`);
     const si = stapleInfo(card, cache.stats);
     console.log(`Staple: ${formatPct(si.pct)} (${si.count}/${si.total} active cubes; floor ${si.threshold}% = ${si.minCount} cubes) ${si.ok ? 'OK' : 'BELOW FLOOR'}`);
+    if (Number.isFinite(card.sets)) console.log(`Sets: ${card.sets} paper English sets`);
     const { active, waived } = resolveFlags(cls, cardOverrides);
     console.log(`Flags: ${cls.flags.length ? cls.flags.map((f) => `${f.id} [${f.rule}] ${f.label}`).join('; ') : 'none'}`);
     const tagHits = cache.tags[card.o] || [];

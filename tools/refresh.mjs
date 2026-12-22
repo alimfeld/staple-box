@@ -126,9 +126,16 @@ async function main() {
     // Cheapest paper non-foil USD printing for cards we cache.
     const neededIds = new Set(kept.map((c) => c.o));
     const best = new Map();
+    const setsByOracle = new Map();
     await forEachJsonlGz(defBuf, (line) => {
       const c = JSON.parse(line);
-      if (!neededIds.has(c.oracle_id) || c.digital || !(c.games || []).includes('paper')) return;
+      if (!neededIds.has(c.oracle_id)) return;
+      if (!c.digital && c.lang === 'en' && c.set && (c.games || []).includes('paper')) {
+        let s = setsByOracle.get(c.oracle_id);
+        if (!s) setsByOracle.set(c.oracle_id, (s = new Set()));
+        s.add(c.set);
+      }
+      if (c.digital || !(c.games || []).includes('paper')) return;
       const nonfoil = Array.isArray(c.finishes) ? c.finishes.includes('nonfoil') : c.nonfoil !== false;
       if (!nonfoil) return;
       const usd = c.prices?.usd == null || c.prices.usd === '' ? Infinity : Number(c.prices.usd);
@@ -150,6 +157,8 @@ async function main() {
     for (const c of kept) {
       const p = best.get(c.o);
       if (p) c.pr = { s: p.s, c: p.c, r: p.r, a: p.a, ...(p.u != null ? { u: p.u } : {}) };
+      const s = setsByOracle.get(c.o);
+      if (s) c.sets = s.size;
     }
 
     const sortedCounts = Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));

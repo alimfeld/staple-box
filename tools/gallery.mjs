@@ -58,6 +58,7 @@ function cardInfo(card) {
       staple: Number(si.pct.toFixed(2)),
       vers: cls.versatility,
       elo: Number.isFinite(card.elo) ? Math.round(card.elo) : null,
+      sets: Number.isFinite(card.sets) ? card.sets : null,
     },
   };
 }
@@ -178,7 +179,7 @@ const html = `<!doctype html>
   <h1>The Staple Box — Card Gallery</h1>
   <input id="q" type="search" placeholder="Search name, type, set…" aria-label="Search cards">
   <nav class="tabs" id="tabs" aria-label="Filter by color category"></nav>
-  <div class="legend">Staple = share of active cubes · Vers = 1–5 flexibility · Power = Cube Cobra Elo (1200 baseline, 1300 typical staple, 1500+ strong)</div>
+  <div class="legend">Staple = share of active cubes · Vers = 1–5 flexibility · Power = Cube Cobra Elo (1200 baseline, 1300 typical staple, 1500+ strong) · Sets = distinct paper English sets</div>
 </header>
 <main id="root"></main>
 <script>
@@ -262,6 +263,7 @@ function renderCard(c, grid) {
     ratings.appendChild(el('span', 'rating', 'Staple ' + c.ratings.staple.toFixed(2) + '%'));
     ratings.appendChild(el('span', 'rating', 'Vers ' + c.ratings.vers + '/5'));
     ratings.appendChild(el('span', 'rating', 'Power ' + (c.ratings.elo == null ? '—' : c.ratings.elo)));
+    ratings.appendChild(el('span', 'rating', 'Sets ' + (c.ratings.sets == null ? '—' : c.ratings.sets)));
     meta.appendChild(ratings);
   }
   if (c.flags && c.flags.length) {
