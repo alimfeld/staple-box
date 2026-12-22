@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { classify, themeTags, nearDuplicateClusters } from './rules.mjs';
 import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting } from './lib.mjs';
 
-const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
+const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], sets: 2, ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
 const has = (c, id) => assert.ok(ids(c).includes(id), `expected ${id} on ${JSON.stringify(c.x)}; got ${ids(c)}`);
 const not = (c, id) => assert.ok(!ids(c).includes(id), `did not expect ${id} on ${JSON.stringify(c.x)}; got ${ids(c)}`);
@@ -88,6 +88,9 @@ not(card('Return target creature to its owner\'s hand.'), 'r5-station');
 has(card('Untap all permanents you control.'), 'r5-station');
 not(card('Untap target nonland permanent.'), 'r5-station');
 has(card('', { t: 'Land' }), 'setup-land');
+has(card('Lightning Bolt deals 3 damage to any target.', { sets: 1 }), 'r6-sets');
+not(card('Lightning Bolt deals 3 damage to any target.', { sets: 2 }), 'r6-sets');
+has(card('Lightning Bolt deals 3 damage to any target.', { sets: undefined }), 'r6-sets');
 not(card('Scry 1', { t: 'Creature — Human Wizard' }), 'setup-land');
 
 // Keyword priority fixes.
