@@ -1,0 +1,16 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node / tool artifacts
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Generated local cache and temp files
+.cache/
+*.tmp
+*.jsonl
+*.gz

@@ -1,0 +1,23 @@
+# The Staple Box
+
+The Staple Box is a 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple: it appears in at least 2% of active public Cube Cobra cubes (cubes of 180–720 cards updated within the last two years).
+
+**Setup.** Each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Shuffle the shared library once. Opening hand 4, no mulligans, 20 life, max hand size 7, no sideboard. Play one station land per turn; it enters directly and never leaves. A card belongs to whoever most recently took it from the shared library; graveyards are separate. No lands in the library. Otherwise normal Magic rules apply.
+
+## Pool structure
+
+The 180-card library is 32 white, 32 blue, 32 black, 32 red, and 32 green monocolor cards, 10 gold cards (one for each two-color pair), and 10 colorless cards (artifacts and colorless spells). No lands are in the library; the station entries stay outside it.
+
+## Rules
+
+1. **Cards are the only components.** No card may create or require tokens, counters, energy, poison, dice, coins, markers or any other accessory. Planeswalkers, sagas, battles and suspend are out because they need counters. No card may reference anything excluded by these rules (reminder text does not count; inert wording such as "nontoken" is fine).
+2. **Play as printed, no sleeves.** No double-faced or flip cards, and nothing turns a card face down or over. Split and aftermath cards are fine.
+3. **State lives on the cards.** Every game state must be readable from the cards: zones, tapped status, text, attachments, graveyard and exile contents. Linked exile, "for as long as" effects, and clones/copy effects are fine. No face-down cards, chosen names/types/colors, class levels, phasing, monarch/initiative/dungeons/day-night, companions, "for the rest of the game" or graveyard-order tracking. Memory must end at a named event, phase, step or turn.
+4. **Libraries change only at the top.** Drawing, milling, looking at, revealing and taking from the top in existing order are fine. No searching, shuffling, scrying, surveilling, tucking, reordering, or otherwise putting a card into a library.
+5. **Mana comes only from the station.** No card may add mana beyond tapping station lands or grant extra land plays. Station lands are untouchable: never targeted, destroyed, bounced, animated, untapped or moved; effects may check their printed land types. No card may require 4+ pips of one color; hybrid, Phyrexian and `{2/B}` pips count as no color. Affinity, delve, emerge and cost reduction are fine within that limit.
+
+## Guiding principles
+
+1. **Be versatile.** No single-minded hate or dead draws: a hate card needs a body or a fallback mode. Favor modal spells and two-job cards; minimize vanilla creatures unless they are icons. No parasitic build-arounds.
+2. **No card decides the game.** Flat power: no card more than about one tier above the pool's average; no card wins the game on its own; no extra turns.
+3. **Keep card advantage modest.** No card may net draw 2+ cards, and no repeatable draw-1 engines. Cantrips (draw 1), looting and rummaging are fine.

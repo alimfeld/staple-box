@@ -1,0 +1,13 @@
+{
+  "total": 180,
+  "colors": { "W": 32, "U": 32, "B": 32, "R": 32, "G": 32 },
+  "gold": 10,
+  "goldPerPairMax": 1,
+  "colorless": 10,
+  "stapleThresholdPct": 2,
+  "cube": { "minCards": 180, "maxCards": 720, "maxAgeYears": 2 },
+  "station": {
+    "basics": ["Plains", "Island", "Swamp", "Mountain", "Forest"],
+    "duals": ["Coastal Tower", "Salt Marsh", "Urborg Volcano", "Shivan Oasis", "Elfhame Palace"]
+  }
+}

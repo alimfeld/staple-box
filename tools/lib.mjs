@@ -1,0 +1,240 @@
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { COLORS, PAIRS, cardMv } from './rules.mjs';
+
+export const ROOT = fileURLToPath(new URL('../', import.meta.url));
+export const PATHS = {
+  csv: `${ROOT}cube/cubecobra-import.csv`,
+  primer: `${ROOT}cube/primer.md`,
+  config: `${ROOT}config/config.json`,
+  overrides: `${ROOT}config/overrides.json`,
+  staple: `${ROOT}.cache/staple-stats.json`,
+  cards: `${ROOT}.cache/cards.json`,
+};
+
+export const norm = (s) => String(s || '').trim().toLowerCase();
+
+export function readJson(path) {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+export function writeJson(path, value) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify(value, null, 2) + '\n');
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+      } else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(field); field = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some((x) => x !== '')) rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  if (field !== '' || row.length) { row.push(field); if (row.some((x) => x !== '')) rows.push(row); }
+  return rows;
+}
+
+function csvField(v) {
+  const s = String(v ?? '');
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export function readCsv(path = PATHS.csv) {
+  const table = parseCsv(readFileSync(path, 'utf8'));
+  const header = table[0];
+  const rows = table.slice(1).map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
+  return { header, rows };
+}
+
+export function writeCsv({ header, rows }, path = PATHS.csv) {
+  const lines = [header.map(csvField).join(',')];
+  for (const r of rows) lines.push(header.map((h) => csvField(r[h] ?? '')).join(','));
+  writeFileSync(path, lines.join('\n') + '\n');
+}
+
+export function loadConfig() {
+  const config = readJson(PATHS.config);
+  const errs = validateConfig(config);
+  if (errs.length) throw new Error(`config/config.json: ${errs.join('; ')}`);
+  return config;
+}
+
+export function validateConfig(c) {
+  const errs = [];
+  if (!Number.isInteger(c.total) || c.total < 1) errs.push('total must be a positive integer');
+  if (!c.colors || COLORS.some((x) => !Number.isInteger(c.colors[x]) || c.colors[x] < 0)) errs.push('colors must have non-negative integer counts for W,U,B,R,G');
+  if (!Number.isInteger(c.gold) || c.gold < 0) errs.push('gold must be a non-negative integer');
+  if (!Number.isInteger(c.goldPerPairMax) || c.goldPerPairMax < 0) errs.push('goldPerPairMax must be a non-negative integer');
+  if (!Number.isInteger(c.colorless) || c.colorless < 0) errs.push('colorless must be a non-negative integer');
+  if (c.colors && Number.isInteger(c.gold) && Number.isInteger(c.colorless)) {
+    const sum = COLORS.reduce((n, x) => n + (c.colors[x] || 0), 0) + c.gold + c.colorless;
+    if (Number.isInteger(c.total) && sum !== c.total) errs.push(`quota sum ${sum} != total ${c.total}`);
+  }
+  if (Number.isInteger(c.gold) && Number.isInteger(c.goldPerPairMax) && c.gold > c.goldPerPairMax * PAIRS.length) {
+    errs.push(`gold ${c.gold} exceeds goldPerPairMax ${c.goldPerPairMax} x ${PAIRS.length} pairs`);
+  }
+  if (!(c.stapleThresholdPct > 0)) errs.push('stapleThresholdPct must be > 0');
+  if (!c.cube || !(c.cube.minCards >= 1) || !(c.cube.maxCards >= c.cube.minCards) || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
+  if (!c.station || !Array.isArray(c.station.basics) || !Array.isArray(c.station.duals)) errs.push('station basics/duals arrays required');
+  return errs;
+}
+
+export function pairKey(a, b) {
+  const hit = PAIRS.find((p) => p.includes(a) && p.includes(b));
+  return hit || [a, b].sort((x, y) => COLORS.indexOf(x) - COLORS.indexOf(y)).join('');
+}
+
+export function pairKeyFromList(cols) {
+  if (cols.length === 2) return pairKey(cols[0], cols[1]);
+  return [...cols].sort((x, y) => COLORS.indexOf(x) - COLORS.indexOf(y)).join('');
+}
+
+export function goldTargets(config) {
+  const targets = Object.fromEntries(PAIRS.map((p) => [p, 0]));
+  let left = config.gold;
+  let progressed = true;
+  while (left > 0 && progressed) {
+    progressed = false;
+    for (const p of PAIRS) {
+      if (left <= 0) break;
+      if (targets[p] < config.goldPerPairMax) { targets[p]++; left--; progressed = true; }
+    }
+  }
+  return targets;
+}
+
+export function groupOfColors(cols) {
+  if (!cols.length) return 'C';
+  if (cols.length === 1) return cols[0];
+  if (cols.length === 2) return `G:${pairKeyFromList(cols)}`;
+  return `M:${pairKeyFromList(cols)}`;
+}
+
+export function groupOfCard(card) {
+  const identity = Array.isArray(card.i) ? card.i : (card.c || []);
+  return groupOfColors(COLORS.filter((c) => identity.includes(c)));
+}
+
+export function groupOfRow(row, cardIndex) {
+  const card = cardIndex?.byName.get(norm(row.name));
+  if (card) return groupOfCard(card);
+  const raw = (row.Color || '').split('').filter((ch) => COLORS.includes(ch));
+  return groupOfColors(raw);
+}
+
+export function groupLabel(g) {
+  if (g === 'C') return 'colorless';
+  if (g.startsWith('G:')) return `gold ${g.slice(2)}`;
+  if (g.startsWith('M:')) return `multicolor ${g.slice(2)}`;
+  return g;
+}
+
+export function expectedGroups(config) {
+  const out = {};
+  for (const c of COLORS) out[c] = config.colors[c];
+  for (const [p, n] of Object.entries(goldTargets(config))) out[`G:${p}`] = n;
+  out.C = config.colorless;
+  return out;
+}
+
+export function loadOverrides() {
+  const raw = readJson(PATHS.overrides);
+  if (!Array.isArray(raw)) throw new Error('config/overrides.json must be a JSON array');
+  const out = [];
+  raw.forEach((o, i) => {
+    if (!o || typeof o.card !== 'string' || !['allow', 'include', 'exclude'].includes(o.action) || typeof o.reason !== 'string' || !o.reason.trim()) {
+      throw new Error(`config/overrides.json entry ${i + 1}: requires card, action allow|include|exclude, reason`);
+    }
+    if (o.action === 'allow' && !o.rule) throw new Error(`config/overrides.json entry ${i + 1}: allow needs rule`);
+    out.push({ ...o, card: o.card.trim() });
+  });
+  return out;
+}
+
+export function overridesFor(overrides, name) {
+  return overrides.filter((o) => norm(o.card) === norm(name));
+}
+
+export function resolveFlags(cls, overrides) {
+  const allow = new Set(overridesFor(overrides, cls.name).filter((o) => o.action === 'allow').map((o) => o.rule));
+  const active = [];
+  const waived = [];
+  for (const f of cls.flags) (allow.has(f.id) || allow.has(f.rule) ? waived : active).push(f);
+  return { active, waived };
+}
+
+export function loadCache() {
+  if (!existsSync(PATHS.staple) || !existsSync(PATHS.cards)) {
+    throw new Error('cache missing: run `node tools/refresh.mjs` first');
+  }
+  const stats = readJson(PATHS.staple);
+  const cardsFile = readJson(PATHS.cards);
+  const cards = cardsFile.cards || [];
+  const byName = new Map();
+  const byId = new Map();
+  for (const c of cards) { byName.set(norm(c.n), c); byId.set(c.o, c); }
+  return { stats, cards, byName, byId, generatedAt: cardsFile.generatedAt };
+}
+
+export function stapleInfo(card, stats) {
+  const count = stats.counts?.[card.o] ?? 0;
+  const total = stats.activeCubes || 0;
+  const pct = total ? (count / total) * 100 : 0;
+  const threshold = stats.thresholdPct ?? 2;
+  return { count, total, pct, ok: total > 0 && pct + 1e-9 >= threshold, threshold, minCount: stats.minCubeCount ?? Math.ceil((total * threshold) / 100) };
+}
+
+export function formatPct(pct) {
+  return `${pct.toFixed(2)}%`;
+}
+
+export function mainboardRows(rows) {
+  return rows.filter((r) => r.board === 'mainboard');
+}
+
+export function fixedStationRows(rows) {
+  return rows.filter((r) => r.board !== 'mainboard');
+}
+
+export function newRowFromCard(card, header) {
+  const base = Object.fromEntries(header.map((h) => [h, '']));
+  const pr = card.pr || {};
+  return {
+    ...base,
+    name: card.n,
+    CMC: String(cardMv(card)),
+    Type: card.t || '',
+    Color: (card.i || card.c || []).join(''),
+    Set: pr.s || '',
+    'Collector Number': pr.c || '',
+    Rarity: pr.r || '',
+    'Color Category': (card.i || card.c || []).length ? '' : 'Colorless',
+    status: 'Not Owned',
+    Finish: 'Non-foil',
+    board: 'mainboard',
+    maybeboard: 'false',
+    'image URL': '',
+    'image Back URL': '',
+    tags: '',
+    Notes: '',
+    'MTGO ID': '',
+    Custom: 'false',
+    Voucher: 'false',
+    Artist: pr.a || '',
+    'Voucher Cards': '',
+  };
+}

@@ -1,0 +1,237 @@
+// Hard rules, unambiguous principles, and descriptive stats for the Staple Box.
+
+export const COLORS = ['W', 'U', 'B', 'R', 'G'];
+export const PAIRS = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'GU'];
+
+export const stripReminder = (s = '') => s.replace(/\([^()]*\)/g, ' ').replace(/\([^()]*\)/g, ' ');
+
+const costValue = (cost = '') => (cost.match(/\{[^}]+\}/g) || []).reduce((n, sym) => {
+  const p = sym.slice(1, -1);
+  const d = p.match(/^\d+$/);
+  return n + (d ? +d[0] : p.toUpperCase() === 'X' ? 0 : 1);
+}, 0);
+
+export function cardMv(card) {
+  if (card.faces?.length) return Math.min(...card.faces.map((f) => costValue(f.m)));
+  return Number(card.v) || 0;
+}
+
+export function cardTexts(card) {
+  if (card.faces?.length) return card.faces.map((f) => f.x || '');
+  return [card.x || ''];
+}
+
+export function cardType(card) {
+  return [card.t || '', ...(card.faces || []).map((f) => f.t || '')].join(' ');
+}
+
+const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const numValue = (w) => NUM[w.toLowerCase()] ?? (Number(w) || 0);
+
+function purePips(cost = '') {
+  const pips = { W: 0, U: 0, B: 0, R: 0, G: 0 };
+  for (const sym of (cost.match(/\{[^}\n]+\}/g) || [])) {
+    const parts = sym.slice(1, -1).split('/').map((p) => p.trim().toUpperCase());
+    if (parts.length === 1 && COLORS.includes(parts[0])) pips[parts[0]]++;
+  }
+  return pips;
+}
+
+export function maxPips(card) {
+  let max = 0;
+  const costs = card.faces?.length ? card.faces.map((f) => f.m || '') : [card.m || ''];
+  for (const cost of costs) max = Math.max(max, ...Object.values(purePips(cost)));
+  for (const raw of cardTexts(card)) {
+    const text = stripReminder(raw);
+    for (const seq of (text.match(/(?:\{[^}\n]+\}\s*){2,}/g) || [])) {
+      max = Math.max(max, ...Object.values(purePips(seq)));
+    }
+  }
+  return max;
+}
+
+function drawInfo(card) {
+  const text = stripReminder(cardTexts(card).join('\n'));
+  const clauses = text.split(/[.\n•;]/);
+  let maxNet = 0;
+  let maxRaw = 0;
+  for (const clause of clauses) {
+    let draws = 0;
+    for (const m of clause.matchAll(/\bdraws?\s+(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+cards?\b/gi)) {
+      draws += numValue(m[1]);
+    }
+    // Variable or "equal to" draws can be 2+.
+    if (/\bdraws?\s+cards?\s+equal to\b|\bdraws?\s+that many cards?\b|\bdraws?\s+(?:a number of cards equal to|x cards?)\b/i.test(clause)) {
+      draws += 2;
+    }
+    if (!draws) continue;
+    let discards = 0;
+    for (const m of clause.matchAll(/\bdiscards?\s+(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+cards?\b/gi)) {
+      discards += numValue(m[1]);
+    }
+    maxRaw = Math.max(maxRaw, draws);
+    maxNet = Math.max(maxNet, draws - discards);
+  }
+  let engine = false;
+  for (const line of text.split('\n')) {
+    if (!/\bdraw a card\b/i.test(line)) continue;
+    if (/\bdiscards?\b/i.test(line)) continue; // looting and rummaging are fine
+    if (/\bdraws?\s+an additional card\b/i.test(line)) engine = true;
+    if (/\bwhenever\b[^,]*,[^]*\bdraw a card\b/i.test(line)) engine = true;
+    if (/\bat the beginning of\b[^,]*,[^]*\bdraw a card\b/i.test(line)) engine = true;
+    const colon = line.indexOf(':');
+    if (colon >= 0 && /\bdraw a card\b/i.test(line.slice(colon + 1))) {
+      const cost = line.slice(0, colon);
+      const esc = String(card.n || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const selfRemoved = new RegExp(`(?:sacrifice|exile)\\s+(?:this\\b|~\\b|${esc}\\b)`, 'i').test(cost);
+      if (!selfRemoved) engine = true;
+    }
+  }
+  return { maxNet, maxRaw, engine };
+}
+
+const COUNTER_SPELL = /\bcounters?\s+(?:target|that|this|it|them)(?:\s+[\w'-]+){0,4}\s+(?:spell|ability)\b|\bcountered\b|\bcountering\b/gi;
+
+function hasCounters(text) {
+  const s = text.replace(COUNTER_SPELL, ' ');
+  return (
+    /\+\d+\/\+\d+ counter|-\d+\/-\d+ counter/i.test(s) ||
+    /\bcounters?\s+(?:on|placed|are put|is put|remain on|with)\b/i.test(s) ||
+    /\b(?:put|remove|enter|enters|get|gets|gain|gains|create|creates|add|adds|move|moves)\b[^.;\n]{0,50}\bcounters?\b/i.test(s) ||
+    /\bwith\s+(?:a|an|one|two|three|four|\d+|x)\b[^.;\n]{0,30}\bcounters?\b/i.test(s)
+  );
+}
+
+const COUNTER_KEYWORDS = /\b(?:undying|persist|infect|toxic|poisonous|wither|graft|modular|sunburst|fabricate|evolve|adapt|bolster|support|outlast|scavenge|unleash|monstrosity|tribute|bloodthirst|renown|mentor|training|backup|riot|devour|amass|incubate|vanishing|fading)\b/i;
+
+const GY_ORDER = /\b(?:top|bottom|second from the top)\b[^.;\n]{0,80}\bgraveyard\b|\bfrom the (?:top|bottom) of\b[^.;\n]{0,50}\bgraveyard\b|\bgraveyard\b[^.;\n]{0,30}\border\b/i;
+
+export function classify(card) {
+  const flags = [];
+  const seen = new Set();
+  const add = (id, rule, label) => {
+    if (!seen.has(id)) { seen.add(id); flags.push({ id, rule, label }); }
+  };
+
+  const rawText = cardTexts(card).join('\n');
+  const text = stripReminder(rawText).replace(/\bnon-?tokens?\b/gi, 'creatures');
+  const type = cardType(card).toLowerCase();
+  const kw = (card.k || []).map((k) => String(k).toLowerCase());
+  const kwText = kw.join(' ');
+  const layout = (card.l || '').toLowerCase();
+  const allText = `${text}\n${kwText}`;
+
+  // Rule 1: only cards as components.
+  if (/\btokens?\b/i.test(text)) add('r1-token', 'R1', 'creates or references tokens');
+  if (hasCounters(text) || COUNTER_KEYWORDS.test(kwText)) add('r1-counter', 'R1', 'uses counters');
+  if (/\{E\}|\benergy\b/i.test(text)) add('r1-energy', 'R1', 'uses energy');
+  if (/\bpoison(?:ed|ous)?\b|\btoxic\b|\binfect\b/i.test(allText)) add('r1-poison', 'R1', 'uses poison');
+  if (/\bcoin\b|\bdice\b|\bd\d+\b|\broll\s+(?:a|one|two|three|\d+)\s+(?:d\d+|six-sided die|die)\b/i.test(text)) add('r1-dice', 'R1', 'flips coins or rolls dice');
+  if (/\b(?:stickers?|attractions?|contraptions?|emblems?|markers?|tickets?|planechase|scheme|vanguard)\b/i.test(text)) add('r1-marker', 'R1', 'needs another accessory');
+  const excludedTypeRef = /\b(?:planeswalkers?|sagas?|rooms?)\b|\bbattles?\b(?! cry)/i;
+  if (excludedTypeRef.test(type) || excludedTypeRef.test(text)) add('r1-type', 'R1', 'references an excluded card type');
+  if (/\bsuspend\b/i.test(text) || /\bsuspend\b/i.test(kwText)) add('r1-suspend', 'R1', 'uses suspend');
+
+  // Rule 2: single face, played as printed.
+  if (/^(?:transform|modal_dfc|meld|flip|reversible|double_faced_token)$/.test(layout) ||
+      /\bface[- ]?down\b|\bmegamorph\b|\bmorph\b|\bmanifest\b|\bdisguise\b|\bcloak\b|\bforetell\b|\btransform\b|\bturn\b[^.;\n]{0,30}\bface\s+(?:up|down)\b|\bturn\s+(?:it|that card|this card|a card)?\s*over\b/i.test(text)) {
+    add('r2-face', 'R2', 'double-faced, flip, or face-down effect');
+  }
+
+  // Rule 3: readable state, bounded memory.
+  if (/\bchoose\s+(?:a|an|one)\s+(?:nonland\s+)?(?:card name|creature type|basic land type|land type|card type|type|color|name|word|number)\b|\bas\b[^.;\n]{0,80}\benters\b[^.;\n]{0,80}\bchoose\b|\bchosen\s+(?:color|type|name|creature type|card name)\b/i.test(text)) {
+    add('r3-choice', 'R3', 'needs a chosen name, type, or color');
+  }
+  if (/\bclass\b/i.test(type) || /\blevel\s+\d+\b/i.test(text) ||
+      /\bphases?\s+(?:out|in)\b|\bphasing\b/i.test(text) ||
+      /\bmonarch\b|\bthe initiative\b|\bdungeon\b|\bventure into\b|\bdaybound\b|\bnightbound\b|\bday or night\b|\bday becomes night\b|\bnight becomes day\b/i.test(text) ||
+      /\bcompanion\b|\boutside the game\b/i.test(allText) ||
+      /\bfor the rest of the game\b|\buntil end of game\b/i.test(text) ||
+      GY_ORDER.test(text) ||
+      /\brooms?\b/i.test(type) || /\bunlock\b/i.test(text)) {
+    add('r3-state', 'R3', 'state or memory not readable from the cards');
+  }
+
+  // Rule 4: libraries change only at the top; no search/shuffle/scry/surveil/tuck/reorder/put into library.
+  if (/\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b/i.test(text)) add('r4-search', 'R4', 'searches or shuffles a library');
+  if (/\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
+      /\b(?:put|place|return|move)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text)) {
+    add('r4-top', 'R4', 'scries, surveils, tucks, reorders, or puts a card into a library');
+  }
+
+  // Rule 5: mana only from station lands; station lands untouchable; max 3 pips of one color.
+  if (/\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text)) {
+    add('r5-mana', 'R5', 'adds mana');
+  }
+  if (/\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,50}\bland\b[^.;\n]{0,50}\bfrom your graveyard\b/i.test(text)) {
+    add('r5-landplay', 'R5', 'adds land plays or moves a land onto the battlefield');
+  }
+  let station = false;
+  if (/\btarget\s+(?:a\s+|an\s+|up to one\s+|up to two\s+)?(?:basic\s+)?land(?:\s+card)?\b|\btarget\b[^.;\n]{0,60}\b(?:or|and)\s+(?:a\s+|one\s+)?land(?:\s+card)?\b/i.test(text)) station = true;
+  for (const m of text.matchAll(/\btarget\b[^.;,\n]{0,90}\bpermanent\b(?:\s+card\b)?/gi)) {
+    if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
+  }
+  if (/\bsacrifices?\b[^.;\n]{0,60}\blands?\b|\bsacrifices?\b[^.;\n]{0,60}\bpermanents?\b/i.test(text)) station = true;
+  if (/\b(?:destroys?|exiles?)\s+(?:target|all|each|any number of)?\s*(?:basic\s+)?lands?\b/i.test(text)) station = true;
+  if (/\breturns?\b[^.;,\n]{0,60}\blands?\b[^.;\n]{0,40}\b(?:to|from)\b/i.test(text)) station = true;
+  if (/\bputs?\b[^.;\n]{0,60}\bland\b[^.;\n]{0,60}\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\b/i.test(text)) station = true;
+  for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce|untaps?)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
+    if (!/\bnonland\b/i.test(m[0])) station = true;
+  }
+  for (const m of text.matchAll(/\buntaps?\b[^.;,\n]{0,90}\b(?:land|land card|permanent)s?\b/gi)) {
+    if (!/\bnonland\b/i.test(m[0])) station = true;
+  }
+  if (/\blands?\b[^.;\n]{0,60}\b(?:is|are|becomes?|become)\b[^.;\n]{0,50}\bcreature\b|\banimates?\b[^.;\n]{0,40}\bland\b/i.test(text)) station = true;
+  if (station) add('r5-station', 'R5', 'targets or changes a station land');
+
+  const pips = maxPips(card);
+  if (pips >= 4) add('r5-pips', 'R5', `requires ${pips} pips of one color`);
+
+  // Format setup: no lands in the shared library.
+  if (/\bland\b/i.test(card.t || '')) add('setup-land', 'setup', 'land in the library');
+
+  // Guiding principles with unambiguous clauses.
+  if (/\bextra turn\b/i.test(text)) add('p2-extra-turn', 'P2', 'takes an extra turn');
+  const draw = drawInfo(card);
+  if (draw.maxNet >= 2) add('p3-draw2', 'P3', `can net draw ${draw.maxNet}+ cards`);
+  if (draw.engine) add('p3-engine', 'P3', 'repeatable draw-1 engine');
+
+  // Descriptive stats (not pass/fail).
+  const roles = new Set();
+  const lowerType = type;
+  if (/\bdestroy all\b|\bexile all\b|\breturn all creatures\b|\bdeals? \d+ damage to each (?:other )?creature\b|\beach player sacrifices a creature\b/i.test(text)) roles.add('sweeper');
+  if (/\bcounter target\b[^.;\n]{0,40}\bspell\b/i.test(text)) roles.add('counterspell');
+  if (/\bdestroy target\b|\bexile target (?:creature|permanent|nonland|artifact|enchantment|attacking|blocking|spell)|\bdeals? (?:\d+|x) damage to (?:target creature|any target|target attacking|target blocking|target planeswalker)|\bdeals? damage equal to [^.;\n]{0,40}\bpower\b|\btarget creature gets -\d|\bfights? (?:target|another|up to)\b|\bsacrifices? a creature\b|\benchant creature\b[^.;\n]{0,80}(?:can't attack|can't block|doesn't untap)/i.test(text)) roles.add('removal');
+  if (/\bgain control of target\b/i.test(text)) roles.add('theft');
+  if (/\breturn target creature card from\b[^.;\n]{0,80}\bgraveyard to the battlefield\b/i.test(text)) roles.add('reanimate');
+  if (/\b(?:target player|each opponent|that player|defending player)\s+discards?\b|\beach player discards?\b/i.test(text)) roles.add('discard');
+  if (draw.maxNet === 1 && !draw.engine) roles.add('cantrip');
+  if (draw.maxNet >= 2) roles.add('draw2');
+  if (draw.engine) roles.add('engine');
+  if (/scry|surveil|look at the top|reveal the top|draw a card|discard a card/i.test(text)) roles.add('selection');
+  if (/\b(?:gets? \+|target creature gains|creatures you control get \+)\b/i.test(text) && /\binstant\b/i.test(type)) roles.add('trick');
+  if (/\b(?:flying|trample|menace|intimidate|fear|shadow|horsemanship)\b/i.test(kwText) || /\bcan't be blocked\b/i.test(text)) roles.add('evasion');
+  if (/\bcreatures you control get \+/i.test(text)) roles.add('anthem');
+  const locked = flags.some((f) => f.id === 'r3-choice');
+  const isModal = !locked && /\bchoose one\b|\bchoose two\b|\bchoose three\b|\bchoose one or more\b|\bchoose any number\b|•/i.test(text);
+  if (isModal) roles.add('modal');
+  const flex = isModal || /\b(?:kicker|multikicker|cycling|flashback|jump-start|evoke|escape|aftermath|unearth|dash|overload|cleave|spree|entwine|escalate|bargain|rebound|investigate|convoke|delve|affinity|emerge)\b/i.test(allText) || ['split', 'aftermath'].includes(layout);
+  if (flex) roles.add('flex');
+  const FUNCTIONAL = ['removal', 'sweeper', 'counterspell', 'draw2', 'cantrip', 'selection', 'engine', 'trick', 'evasion', 'anthem', 'theft', 'reanimate', 'discard'];
+  if (FUNCTIONAL.filter((r) => roles.has(r)).length >= 2) roles.add('multirole');
+  if (['removal', 'sweeper', 'counterspell', 'draw2', 'engine', 'trick', 'evasion', 'theft', 'reanimate', 'discard', 'modal', 'flex', 'multirole'].some((r) => roles.has(r))) roles.add('functional');
+
+  return {
+    id: card.o,
+    name: card.n,
+    mv: cardMv(card),
+    pips,
+    flags,
+    roles: [...roles],
+    lockedChoice: locked,
+    modal: isModal,
+    flex,
+    drawNet: draw.maxNet,
+    engine: draw.engine,
+  };
+}
