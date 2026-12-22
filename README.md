@@ -4,6 +4,15 @@ A 180-card singleton Battle Box for two players: one shared spell-only library, 
 
 The design rules, guidelines, setup, and default pool structure live in [`cube/primer.md`](cube/primer.md). The current list is `cube/cubecobra-import.csv`, ready to import into Cube Cobra.
 
+## How cards are selected
+
+In short: rank every card by cube popularity, throw out anything that breaks the rules, has no paper printing, is excluded, or falls below the 2% staple floor, then fill each color and quota slot with the best remaining cards, using flexibility (modal or multi-role cards) as the tiebreaker.
+
+1. **Popularity.** A card's staple share is the percentage of active public Cube Cobra cubes (180–720 cards, updated within two years) that play it; the floor is 2%. `refresh.mjs` computes this from Cube Cobra's public export.
+2. **Hard filters.** A card must pass the rules and guiding principles in `cube/primer.md`, have a paper English non-foil printing (Scryfall), be at most two colors, and not be excluded in `config/overrides.json`. Overrides can waive a rule or the staple floor (`allow`), pin a card in (`include`), or ban it (`exclude`), always with a reason.
+3. **Quotas.** Cards in the list that fail a filter or exceed a quota group are cut (least popular, least flexible first); under-filled groups are topped up from the legal staple pool (most popular, most flexible first). `node tools/plan.mjs` proposes the cuts and additions; `--write` applies them.
+4. **Audit.** `node tools/check.mjs` verifies the list against the rules, quotas, staple floor and station entries, and warns on soft composition targets (creature, removal, curve and theme coverage). Checks are read-only and do not influence selection; warnings flag where to edit overrides or quotas by hand.
+
 ## Repository layout
 
 ```
