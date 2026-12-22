@@ -2,6 +2,8 @@
 
 export const COLORS = ['W', 'U', 'B', 'R', 'G'];
 export const PAIRS = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'GU'];
+// Functional roles counted by the 1–5 versatility heuristic.
+export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', 'cantrip', 'selection', 'engine', 'trick', 'evasion', 'anthem', 'theft', 'reanimate', 'discard'];
 
 // Advisory Scryfall Oracle Tag roots (stable UUIDs; slugs may drift). Expanded through the tag hierarchy in refresh.
 export const ORACLE_TAG_CHECKS = [
@@ -250,6 +252,8 @@ export function classify(card) {
   if (isModal) roles.add('modal');
   const flex = isModal || /\b(?:kicker|multikicker|cycling|flashback|jump-start|evoke|escape|aftermath|unearth|dash|overload|cleave|spree|entwine|escalate|bargain|rebound|investigate|convoke|delve|affinity|emerge)\b/i.test(allText) || ['split', 'aftermath'].includes(layout);
   if (flex) roles.add('flex');
+  const versatileCount = VERSATILE_ROLES.filter((r) => roles.has(r)).length;
+  const versatility = Math.min(5, 1 + (versatileCount >= 1 ? 1 : 0) + Math.min(2, Math.max(0, versatileCount - 1)) + (flex ? 1 : 0));
   const FUNCTIONAL = ['removal', 'sweeper', 'counterspell', 'draw2', 'cantrip', 'selection', 'engine', 'trick', 'evasion', 'anthem', 'theft', 'reanimate', 'discard'];
   if (FUNCTIONAL.filter((r) => roles.has(r)).length >= 2) roles.add('multirole');
   if (['removal', 'sweeper', 'counterspell', 'draw2', 'engine', 'trick', 'evasion', 'theft', 'reanimate', 'discard', 'modal', 'flex', 'multirole'].some((r) => roles.has(r))) roles.add('functional');
@@ -264,6 +268,7 @@ export function classify(card) {
     lockedChoice: locked,
     modal: isModal,
     flex,
+    versatility,
     drawNet: draw.maxNet,
     engine: draw.engine,
   };

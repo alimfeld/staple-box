@@ -25,7 +25,7 @@ The design rules, guidelines, setup, and default pool structure live in [`cube/p
     ├── gallery.mjs            # build static card gallery cube/gallery.html
     └── selftest.mjs           # assert-based rule/grouping checks
 ```
-`.cache/` is created at the repo root by `refresh` (gitignored): compact `staple-stats.json`, `cards.json`, and `tags.json` (Scryfall Oracle Tag advisory matches) snapshots for offline checks.
+`.cache/` is created at the repo root by `refresh` (gitignored): compact `staple-stats.json`, `cards.json` (including Cube Cobra pick-derived Elo), and `tags.json` (Scryfall Oracle Tag advisory matches) snapshots for offline checks.
 
 ## Tooling
 
@@ -45,3 +45,13 @@ node tools/selftest.mjs         # run rule/grouping self-checks
 - **Challenge a card**: add an entry to `config/overrides.json` using `allow` (permit a flagged card), `include` (pin a card in the list), or `exclude` (never add/propose it again), always with a reason.
 - **Change a filtering rule**: update the rule in `cube/primer.md` and the matching detector in `tools/rules.mjs` (add an override for a one-off exception).
 - **Refresh staple data**: run `node tools/refresh.mjs`. It uses public exports and replaces the compact cache files; the raw downloads are temporary.
+
+## Card ratings (gallery)
+
+Every library card in `cube/gallery.html` shows three ratings plus any per-card flags:
+
+- **Staple** — share of active public cubes (the list's 2% staple floor), shown as a raw percentage.
+- **Vers** — 1–5 versatility heuristic from `classify()` roles: `1 + any functional role + up to 2 extra distinct functional roles + modal/flex`, capped at 5.
+- **Power** — Cube Cobra Elo from `export/simpleCardDict.json`, shown raw (1200 baseline, 1300 typical staple, 1500+ strong).
+
+The **Rule-Blocked Gems** tab lists up to 30 otherwise-eligible cards that pass the popularity (≥10%), versatility (≥3) and power (Elo 1275–1533) bars but carry active rule or guideline flags, ranked by an equal-weight normalized composite of the three ratings.

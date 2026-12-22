@@ -82,6 +82,12 @@ assert.ok(vortexTags.has('lifegain-hate') && !vortexTags.has('lifegain-target'))
 assert.ok(themeTags(card('You gain 2 life.')).has('lifegain-target'));
 assert.ok(themeTags(card('', { t: 'Creature — Spider', k: ['Reach'] })).has('flying-reach'));
 
+assert.equal(classify(card('', { t: 'Creature — Bear' })).versatility, 1);
+assert.equal(classify(card('Destroy target creature.')).versatility, 2);
+assert.equal(classify(card('Choose one —\n• Destroy target creature.\n• Destroy target artifact.')).versatility, 3);
+assert.equal(classify(card('Flying\nWhen this creature enters, draw two cards.', { t: 'Creature — Elemental', k: ['Flying', 'Evoke'] })).versatility, 4);
+assert.equal(classify(card('Choose one —\n• Counter target spell.\n• Draw a card.')).versatility, 5);
+
 assert.equal(groupOfColors([]), 'C');
 assert.equal(groupOfColors(['W']), 'W');
 assert.equal(groupOfColors(['W', 'U']), 'M:WU');

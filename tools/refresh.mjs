@@ -48,8 +48,9 @@ async function main() {
     const manifestReq = fetchBuffer(`${CUBE}manifest.json`).then((r) => JSON.parse(r.buf.toString('utf8')));
     const bulkIndexReq = fetchBuffer(SCRY).then((r) => JSON.parse(r.buf.toString('utf8')).data);
     const idxMapReq = fetchBuffer(`${CUBE}indexToOracleMap.json`).then((r) => JSON.parse(r.buf.toString('utf8')));
+    const simpleDictReq = fetchBuffer(`${CUBE}simpleCardDict.json`).then((r) => JSON.parse(r.buf.toString('utf8')));
     const cubeReq = downloadTo(`${CUBE}cubes.json`, join(tmp, 'cubes.json'));
-    const [manifest, bulk, idxMap, cubeHeaders] = await Promise.all([manifestReq, bulkIndexReq, idxMapReq, cubeReq]);
+    const [manifest, bulk, idxMap, cubeHeaders, simpleDict] = await Promise.all([manifestReq, bulkIndexReq, idxMapReq, cubeReq, simpleDictReq]);
     const oracleUri = bulk.find((x) => x.type === 'oracle_cards')?.jsonl_download_uri;
     const defUri = bulk.find((x) => x.type === 'default_cards')?.jsonl_download_uri;
     const tagBulk = bulk.find((x) => x.type === 'oracle_tags');
@@ -115,6 +116,13 @@ async function main() {
     const missingCurrent = [...currentNames].filter((n) => !foundNames.has(n));
     if (missingCurrent.length) console.warn(`current CSV/override names not found in Scryfall oracle data: ${missingCurrent.join(', ')}`);
 
+    // Cube Cobra pick-derived Elo (oracle id keyed in simpleCardDict.json).
+    let eloCount = 0;
+    for (const c of kept) {
+      const e = simpleDict[c.o]?.elo;
+      if (Number.isFinite(e)) { c.elo = Math.round(e * 100) / 100; eloCount++; }
+    }
+
     // Cheapest paper non-foil USD printing for cards we cache.
     const neededIds = new Set(kept.map((c) => c.o));
     const best = new Map();
@@ -168,7 +176,7 @@ async function main() {
       cards: tagCards,
     });
     console.log(`cache: ${PATHS.staple}`);
-    console.log(`cache: ${PATHS.cards} (${kept.length} cards)`);
+    console.log(`cache: ${PATHS.cards} (${kept.length} cards, ${eloCount} with Elo)`);
     console.log(`cache: ${PATHS.tags} (${Object.keys(tagCards).length} tagged cards)`);
     console.log(`cube export: ${stats.exportAt || stats.cubeDataLastModified}`);
   } finally {
