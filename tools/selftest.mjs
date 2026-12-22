@@ -1,6 +1,6 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
-import { classify } from './rules.mjs';
+import { classify, themeTags } from './rules.mjs';
 import { groupOfColors, multicolorTargets, validateConfig, pairKey } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
@@ -60,6 +60,23 @@ has(card('Untap all permanents you control.'), 'r5-station');
 not(card('Untap target nonland permanent.'), 'r5-station');
 has(card('', { t: 'Land' }), 'setup-land');
 not(card('Scry 1', { t: 'Creature — Human Wizard' }), 'setup-land');
+
+const dualTags = themeTags(card('Destroy target artifact or enchantment.'));
+assert.ok(dualTags.has('artifact-dedicated') && dualTags.has('enchantment-dedicated'));
+const touchTags = themeTags(card('When this enchantment enters, exile up to one target artifact or creature until this enchantment leaves the battlefield.'));
+assert.ok(touchTags.has('artifact-dedicated'));
+assert.ok(!touchTags.has('enchantment-dedicated'));
+const universalTags = themeTags(card('Destroy target nonland permanent.'));
+assert.ok(universalTags.has('artifact-answer') && universalTags.has('enchantment-answer'));
+assert.ok(!universalTags.has('artifact-dedicated'));
+assert.ok(themeTags(card('', { t: 'Artifact' })).has('artifact-target'));
+const colorlessTags = themeTags(card('{1}, Sacrifice this creature: Destroy target colorless nonland permanent.', { t: 'Creature' }));
+assert.ok(colorlessTags.has('artifact-dedicated') && !colorlessTags.has('enchantment-answer'));
+assert.ok(themeTags(card('Exile all graveyards.')).has('graveyard-hate'));
+const vortexTags = themeTags(card('If a player would gain life, that player gains no life instead.'));
+assert.ok(vortexTags.has('lifegain-hate') && !vortexTags.has('lifegain-target'));
+assert.ok(themeTags(card('You gain 2 life.')).has('lifegain-target'));
+assert.ok(themeTags(card('', { t: 'Creature — Spider', k: ['Reach'] })).has('flying-reach'));
 
 assert.equal(groupOfColors([]), 'C');
 assert.equal(groupOfColors(['W']), 'W');

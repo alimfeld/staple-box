@@ -251,3 +251,35 @@ export function classify(card) {
     engine: draw.engine,
   };
 }
+
+// Descriptive theme coverage: targets (cards a theme cares about) vs answers (hate/removal).
+export function themeTags(card) {
+  const text = stripReminder(cardTexts(card).join('\n'));
+  const type = cardType(card).toLowerCase();
+  const kws = (card.k || []).map((k) => String(k).toLowerCase());
+  const allText = `${text}\n${kws.join(' ')}`;
+  const tags = new Set();
+
+  if (/\bartifact\b/.test(type)) tags.add('artifact-target');
+  if (/\benchantment\b/.test(type)) tags.add('enchantment-target');
+  if (/\bgraveyard\b/i.test(text)) tags.add('graveyard-target');
+
+  const lifegainHate = /\bwould gain life\b|\bcan'?t gain life\b|\bcan'?t cause\b[^.;\n]{0,40}\bgain life\b/i.test(text);
+  if (lifegainHate) tags.add('lifegain-hate');
+  else if (/\bgains?\b[^.;\n]{0,30}\blife\b|\bgain life\b|\blifelink\b/i.test(allText)) tags.add('lifegain-target');
+
+  if (/\bcreature\b/.test(type) && /\bflying\b/i.test(allText)) tags.add('flying-target');
+  if (/\breach\b/i.test(allText)) tags.add('flying-reach');
+
+  const dual = /\b(?:destroy|exile)\b[^.;\n]{0,70}\b(?:noncreature )?artifact or (?:noncreature )?enchantment\b|\b(?:destroy|exile)\b[^.;\n]{0,70}\b(?:noncreature )?enchantment or (?:noncreature )?artifact\b/i.test(text);
+  const artifactSpecific = /\bdestroy target (?:noncreature )?artifact\b|\bexile (?:up to one |another )?target (?:creature or artifact|artifact or creature)\b|\bdestroy target colorless nonland permanent\b|\bdeals? \d+ damage to target artifact\b/i.test(text);
+  const enchantmentSpecific = /\bdestroy target enchantment\b/i.test(text);
+  const universal = /\b(?:destroy|exile|return)\b[^.;\n]{0,90}\bnonland permanent\b/i.test(text) && !/\bcolorless nonland permanent\b/i.test(text);
+
+  if (dual || artifactSpecific) { tags.add('artifact-dedicated'); tags.add('artifact-answer'); }
+  if (dual || enchantmentSpecific) { tags.add('enchantment-dedicated'); tags.add('enchantment-answer'); }
+  if (universal) { tags.add('artifact-answer'); tags.add('enchantment-answer'); }
+  if (/\bexile all graveyards\b|\bexile (?:all cards from )?(?:target player's|each opponent's) graveyard\b|\bexile target card from a graveyard\b/i.test(text)) tags.add('graveyard-hate');
+
+  return tags;
+}

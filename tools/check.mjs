@@ -1,10 +1,24 @@
 // Audit cube/cubecobra-import.csv against cube/primer.md's rules, quotas, and staple floor.
+import { execFileSync } from 'node:child_process';
 import {
-  PATHS, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
+  PATHS, ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, fixedStationRows, groupOfRow,
   expectedGroups, groupLabel, norm, formatPct,
 } from './lib.mjs';
-import { classify } from './rules.mjs';
+import { classify, cardType, themeTags } from './rules.mjs';
+
+// Soft sanity thresholds (percentages of the mainboard unless noted).
+const CHECKS = {
+  creatures: [45, 65],
+  removal: [15, 30],
+  sweepersMax: 8,
+  counterspellsMax: 10,
+  multiroleMin: 15,
+  curveBucketMax: 35,
+  avgMv: [2.3, 3.2],
+  expensiveMax: 20,
+};
+const strict = process.argv.includes('--strict');
 
 const config = loadConfig();
 const overrides = loadOverrides();
@@ -13,6 +27,7 @@ const csv = readCsv();
 const main = mainboardRows(csv.rows);
 const fixed = fixedStationRows(csv.rows);
 const errors = [];
+const warnings = [];
 const waivedLog = [];
 
 // Station entries are fixed and outside the 180.
@@ -49,19 +64,38 @@ for (const g of Object.keys(actual)) {
   if (!(g in expected)) errors.push(`quota unexpected group ${groupLabel(g)}: ${actual[g]}`);
 }
 
-// Overrides referencing presence.
+// Overrides referencing presence and hygiene.
+const overridesByCard = new Map();
 for (const o of overrides) {
   if (o.action === 'include' && !seenNames.has(norm(o.card))) errors.push(`include override: ${o.card} is not in the mainboard`);
   if (o.action === 'exclude' && seenNames.has(norm(o.card))) errors.push(`exclude override: ${o.card} is still in the mainboard`);
+  const key = norm(o.card);
+  if (!overridesByCard.has(key)) overridesByCard.set(key, []);
+  overridesByCard.get(key).push(o);
+  const card = cache.byName.get(key);
+  if (!card) warnings.push(`override card not in cache: ${o.card}`);
+  else if (o.action === 'allow' && o.rule !== 'staple' && !classify(card).flags.some((f) => f.id === o.rule || f.rule === o.rule)) {
+    warnings.push(`stale allow override: ${card.n} no longer has rule ${o.rule}`);
+  }
+}
+for (const list of overridesByCard.values()) {
+  const actions = new Set(list.map((o) => o.action));
+  const name = list[0].card;
+  if (actions.has('include') && actions.has('exclude')) warnings.push(`overrides conflict for ${name}: include + exclude`);
+  if (actions.has('allow') && actions.has('exclude')) warnings.push(`overrides conflict for ${name}: allow + exclude`);
 }
 
 // Per-card rules and staple floor.
 const classes = [];
+const cardTags = [];
+let creatureCount = 0;
 for (const row of main) {
   const card = cache.byName.get(norm(row.name));
   if (!card) { errors.push(`${row.name}: missing from card cache (run refresh)`); continue; }
   const cls = classify(card);
   classes.push(cls);
+  cardTags.push(themeTags(card));
+  if (/\bcreature\b/i.test(cardType(card))) creatureCount++;
   const cardOverrides = overridesFor(overrides, card.n);
   const { active, waived } = resolveFlags(cls, cardOverrides);
   const cardErrors = [];
@@ -74,6 +108,8 @@ for (const row of main) {
     else cardErrors.push(`staple ${formatPct(si.pct)} < ${si.threshold}% (${si.count}/${si.total})`);
   }
   if (cardErrors.length) errors.push(`${card.n} — ${cardErrors.join('; ')}`);
+  if (!row.Set || !row['Collector Number']) warnings.push(`CSV row missing Set/Collector Number: ${row.name}`);
+  if (row.Color && !/^[WUBRG]{1,2}$/.test(row.Color)) warnings.push(`CSV row invalid Color for ${row.name}: ${row.Color}`);
 }
 
 // Descriptive stats for the qualitative principles.
@@ -87,14 +123,72 @@ for (const c of classes) {
 }
 const avgMv = classes.length ? (mvSum / classes.length).toFixed(2) : '0.00';
 const breakdown = Object.entries(expected).map(([g]) => `${groupLabel(g)} ${actual[g] || 0}`).join(' | ');
+const pct = (n) => (classes.length ? (n / classes.length) * 100 : 0);
+const pctStr = (n) => `${pct(n).toFixed(1)}%`;
+const tagCount = (pred) => cardTags.filter(pred).length;
+
+// Theme coverage: answers vs targets in the pool.
+const themes = [
+  ['artifact', tagCount((t) => t.has('artifact-target')), tagCount((t) => t.has('artifact-dedicated')), tagCount((t) => t.has('artifact-answer') && !t.has('artifact-dedicated'))],
+  ['enchantment', tagCount((t) => t.has('enchantment-target')), tagCount((t) => t.has('enchantment-dedicated')), tagCount((t) => t.has('enchantment-answer') && !t.has('enchantment-dedicated'))],
+  ['graveyard', tagCount((t) => t.has('graveyard-target') && !t.has('graveyard-hate')), tagCount((t) => t.has('graveyard-hate')), 0],
+  ['lifegain', tagCount((t) => t.has('lifegain-target') && !t.has('lifegain-hate')), tagCount((t) => t.has('lifegain-hate')), 0],
+  ['flying', tagCount((t) => t.has('flying-target')), tagCount((t) => t.has('flying-reach')), tagCount((t) => t.has('flying-target') && !t.has('flying-reach'))],
+];
+const themeSummary = [];
+for (const [label, targets, dedicated, flex] of themes) {
+  const answers = dedicated + flex;
+  themeSummary.push(`${label} ${targets} targets / ${dedicated} dedicated + ${flex} flex`);
+  if (targets === 0 && answers > 0) warnings.push(`theme ${label}: ${answers} answer(s) but 0 targets`);
+  else if (targets > 0 && answers === 0) warnings.push(`theme ${label}: ${targets} target(s) but 0 answers`);
+  else if (dedicated > targets) warnings.push(`theme ${label}: ${dedicated} dedicated answers for ${targets} target(s)`);
+}
+
+// Composition guardrails.
+const shareCheck = (label, count, [lo, hi]) => {
+  if (pct(count) < lo || pct(count) > hi) warnings.push(`${label} share ${pctStr(count)} outside ${lo}-${hi}%`);
+};
+shareCheck('creature', creatureCount, CHECKS.creatures);
+shareCheck('removal', countRole('removal'), CHECKS.removal);
+if (pct(countRole('sweeper')) > CHECKS.sweepersMax) warnings.push(`sweeper share ${pctStr(countRole('sweeper'))} > ${CHECKS.sweepersMax}%`);
+if (pct(countRole('counterspell')) > CHECKS.counterspellsMax) warnings.push(`counterspell share ${pctStr(countRole('counterspell'))} > ${CHECKS.counterspellsMax}%`);
+if (pct(countRole('multirole')) < CHECKS.multiroleMin) warnings.push(`multirole share ${pctStr(countRole('multirole'))} < ${CHECKS.multiroleMin}%`);
+for (const [role, label] of [['removal', 'removal'], ['selection', 'card selection'], ['evasion', 'evasion'], ['counterspell', 'counterspells']]) {
+  if (countRole(role) === 0) warnings.push(`core role missing: ${label}`);
+}
+
+// Curve sanity.
+if (!curve[1]) warnings.push('curve has no 1-mana cards');
+if (!curve[2]) warnings.push('curve has no 2-mana cards');
+for (const [mv, n] of Object.entries(curve)) {
+  if (pct(n) > CHECKS.curveBucketMax) warnings.push(`curve bucket MV ${mv} is ${pctStr(n)} (> ${CHECKS.curveBucketMax}%)`);
+}
+const avg = classes.length ? mvSum / classes.length : 0;
+if (avg < CHECKS.avgMv[0] || avg > CHECKS.avgMv[1]) warnings.push(`average MV ${avgMv} outside ${CHECKS.avgMv[0]}-${CHECKS.avgMv[1]}`);
+const expensive = classes.filter((c) => c.mv >= 5).length;
+if (pct(expensive) > CHECKS.expensiveMax) warnings.push(`MV 5+ share ${pctStr(expensive)} > ${CHECKS.expensiveMax}%`);
+
+// The list should be a fixed point of the planning tool.
+try {
+  const planOut = execFileSync(process.execPath, [`${ROOT}tools/plan.mjs`], { encoding: 'utf8' });
+  if (!/No changes proposed\./.test(planOut)) warnings.push('plan.mjs proposes changes; run node tools/plan.mjs to review');
+} catch {
+  warnings.push('plan.mjs reported conflicts; run node tools/plan.mjs to review');
+}
 
 console.log('=== Staple Box audit ===');
 console.log(`mainboard: ${main.length} / ${config.total} | ${breakdown} | avg MV ${avgMv}`);
 console.log(`staple snapshot: ${cache.stats.activeCubes} active cubes, ${cache.stats.thresholdPct}% floor (${cache.stats.minCubeCount} cubes), export ${cache.stats.exportAt || cache.stats.cubeDataLastModified || '?'}`);
 console.log(`stats: removal ${countRole('removal')} | sweepers ${countRole('sweeper')} | counterspells ${countRole('counterspell')} | modal ${countRole('modal')} | multirole ${countRole('multirole')} | flex ${countRole('flex')} | draw2+ ${countRole('draw2')} | engines ${countRole('engine')} | 3-pip ${classes.filter((c) => c.pips === 3).length} | 4+ pips ${classes.filter((c) => c.pips >= 4).length}`);
 console.log(`curve: ${Object.entries(curve).sort((a, b) => +a[0] - +b[0]).map(([k, v]) => `${k}:${v}`).join(' ')}`);
+console.log(`themes: ${themeSummary.join(' | ')}`);
 console.log(`overrides waived: ${waivedLog.length}`);
 for (const line of waivedLog) console.log(`  allowed: ${line}`);
+if (warnings.length) {
+  console.log(`\nWARNINGS (${warnings.length}):`);
+  for (const w of warnings) console.log(`  WARN: ${w}`);
+  if (strict) process.exitCode = 1;
+}
 if (errors.length) {
   console.log(`\nERRORS (${errors.length}):`);
   for (const e of errors) console.log(`  ${e}`);
