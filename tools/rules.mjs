@@ -341,6 +341,7 @@ export function classify(card, signals = null) {
   if (hasKw('infect', 'toxic') || bySignal(['poison'], () => /\bpoison(?:ed|ous)?\b|\btoxic\b|\binfect\b/i.test(allText))) add('r1-poison', 'R1', 'uses poison');
   if (hasSig('dice') || /\bcoin\b|\bdice\b|\bd\d+\b|\broll\s+(?:a|one|two|three|\d+)\s+(?:d\d+|six-sided die|die)\b/i.test(text)) add('r1-dice', 'R1', 'flips coins or rolls dice');
   if (/\b(?:stickers?|attractions?|contraptions?|emblems?|markers?|tickets?|planechase|scheme|vanguard)\b/i.test(text)) add('r1-marker', 'R1', 'needs another accessory');
+  if (/\bland cards?\b/i.test(text)) add('r1-land-card', 'R1', 'references a land card outside the battlefield');
   const refText = kw.reduce((s, k) => s.replace(new RegExp(`\\b${escapeRe(k)}\\b`, 'gi'), ' '), text);
   const excludedTypeRef = /\b(?:planeswalkers?|sagas?|rooms?|battles?)\b/i;
   if (excludedTypeRef.test(type) || excludedTypeRef.test(refText)) add('r1-type', 'R1', 'references an excluded card type');
