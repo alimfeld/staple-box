@@ -282,15 +282,14 @@ export function classifyCard(cache, card) {
   return classify(card, cardSignals(cache, card));
 }
 
-// Earlier printing wins: release date, non-promo, non-variation, regular art, collector number, set.
+// Canonical first printing wins: regular art before promo/alternate art, then release date, collector number, set.
 export function earlierPrinting(a, b) {
+  const fancy = (x) => !!x.promo || !!x.variation || x.border_color === 'borderless' || !!x.full_art ||
+    (x.frame_effects || []).some((f) => ['showcase', 'extendedart', 'inverted'].includes(f));
+  if (fancy(a) !== fancy(b)) return !fancy(a);
   const da = a.released_at || '9999';
   const db = b.released_at || '9999';
   if (da !== db) return da < db;
-  if (!!a.promo !== !!b.promo) return !a.promo;
-  if (!!a.variation !== !!b.variation) return !a.variation;
-  const fancy = (x) => x.border_color === 'borderless' || (x.frame_effects || []).includes('showcase');
-  if (fancy(a) !== fancy(b)) return !fancy(a);
   const na = Number(a.collector_number);
   const nb = Number(b.collector_number);
   if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na < nb;

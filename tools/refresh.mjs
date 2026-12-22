@@ -148,6 +148,7 @@ async function main() {
         variation: !!c.variation,
         border_color: c.border_color || '',
         frame_effects: c.frame_effects || [],
+        full_art: !!c.full_art,
       };
       const prev = best.get(c.oracle_id);
       if (!prev || earlierPrinting(cand, prev)) best.set(c.oracle_id, cand);

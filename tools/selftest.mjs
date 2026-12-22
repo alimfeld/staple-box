@@ -164,13 +164,16 @@ const tagRecords = [
 ];
 assert.deepEqual(oracleTagMap(tagRoots, tagRecords, new Set(['a', 'b', 'c', 'd'])), { a: ['tutor'], b: ['tutor'] });
 
-const pr = (x) => ({ released_at: '2024-01-01', promo: false, variation: false, border_color: 'black', frame_effects: [], collector_number: '1', set: 's', ...x });
+const pr = (x) => ({ released_at: '2024-01-01', promo: false, variation: false, border_color: 'black', frame_effects: [], full_art: false, collector_number: '1', set: 's', ...x });
 assert.ok(earlierPrinting(pr({ released_at: '1993-08-05', collector_number: '286', set: 'lea' }), pr({ released_at: '2019-07-12', collector_number: '337', set: 'm20' })));
-assert.ok(!earlierPrinting(pr({ promo: true }), pr({})));
+assert.ok(earlierPrinting(pr({}), pr({ promo: true, released_at: '2023-12-31' })));
 assert.ok(earlierPrinting(pr({ collector_number: '33' }), pr({ collector_number: '331' })));
 assert.ok(earlierPrinting(pr({ collector_number: '2' }), pr({ collector_number: '10' })));
 assert.ok(earlierPrinting(pr({}), pr({ border_color: 'borderless' })));
 assert.ok(earlierPrinting(pr({}), pr({ frame_effects: ['showcase'] })));
+assert.ok(earlierPrinting(pr({ set: 'lcc', collector_number: '86' }), pr({ set: 'lcc', collector_number: '54', frame_effects: ['extendedart'] })));
+assert.ok(earlierPrinting(pr({}), pr({ full_art: true })));
+assert.ok(earlierPrinting(pr({}), pr({ variation: true })));
 
 const near = (name, x, extra = {}) => ({ o: name, n: name, m: '{2}{W}{W}', v: 4, t: 'Sorcery', x, k: [], l: 'normal', c: ['W'], i: ['W'], ...extra });
 const clusterNames = (cards) => nearDuplicateClusters(cards).map((cs) => cs.map((c) => c.n).sort());
