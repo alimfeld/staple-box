@@ -1,10 +1,11 @@
 // Build a self-contained static gallery page from the Cube Cobra CSV,
 // grouped like Cube Cobra's default sorts: Color Category > Types-Multicolor > Mana Value > Alphabetical.
 import { writeFileSync } from 'node:fs';
-import { ROOT, readCsv } from './lib.mjs';
+import { ROOT, readCsv, loadCache, norm } from './lib.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
+const cache = loadCache();
 
 const WUBRG = ['W', 'U', 'B', 'R', 'G'];
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
@@ -28,7 +29,9 @@ function subtypeOf(type, colors) {
 }
 
 const cards = rows.map((r) => {
-  const colors = WUBRG.filter((c) => (r.Color || '').toUpperCase().includes(c));
+  const cached = cache.byName.get(norm(r.name));
+  const colorSource = cached?.i?.length ? cached.i.join('') : (r.Color || '').toUpperCase();
+  const colors = WUBRG.filter((c) => colorSource.includes(c));
   const type = r.Type || '';
   const category = /\bLand\b/i.test(type) ? 'Lands'
     : !colors.length ? 'Colorless'
@@ -66,7 +69,7 @@ const html = `<!doctype html>
   header { position: sticky; top: 0; z-index: 2; padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   h1 { margin: 0; font-size: 16px; margin-right: auto; }
   input[type=search] { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); min-width: 200px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px 0; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; width: 100%; }
   .tab { border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
   .tab.active { border-color: currentColor; font-weight: 600; }
   main { padding: 0 16px 40px; }
@@ -86,8 +89,8 @@ const html = `<!doctype html>
 <header>
   <h1>The Staple Box — Card Gallery</h1>
   <input id="q" type="search" placeholder="Search name, type, set…" aria-label="Search cards">
+  <nav class="tabs" id="tabs" aria-label="Filter by color category"></nav>
 </header>
-<nav class="tabs" id="tabs" aria-label="Filter by color category"></nav>
 <main id="root"></main>
 <script>
 const CARDS = ${JSON.stringify(cards).replace(/</g, '\\u003c')};
@@ -95,7 +98,7 @@ const CATEGORIES = ${JSON.stringify(CATEGORIES)};
 const CARD_TYPES = ${JSON.stringify(CARD_TYPES)};
 const GUILDS = ${JSON.stringify(Object.values(GUILD_MAP))};
 const SHARDS = ${JSON.stringify(Object.values(SHARD_MAP))};
-const TABS = [['All', 'All']].concat(CATEGORIES);
+const TABS = [['All', 'All'], ...CATEGORIES.map((c) => [c, c])];
 const state = { q: '', category: 'All' };
 const root = document.getElementById('root');
 const tabs = document.getElementById('tabs');

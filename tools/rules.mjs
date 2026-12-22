@@ -154,6 +154,14 @@ export function classify(card) {
     add('r3-state', 'R3', 'state or memory not readable from the cards');
   }
 
+  // Copy/clone effects hide the card's own characteristics and need memory to track.
+  if (/\bcopy of\b/i.test(text)) add('r3-copy', 'R3', 'copy/clone effect hides the card\'s characteristics');
+
+  // Leveler-style permanent type/base-P/T changes need an accessory to track; temporary ones end at cleanup.
+  if (text.split(/[.\n]/).some((clause) => /\bbecomes?\b[^.\n]*\bwith base power and toughness\b/i.test(clause) && !/\buntil end of turn\b|\bthis turn\b/i.test(clause))) {
+    add('r3-leveler', 'R3', 'permanent type/base-P/T change needs tracking');
+  }
+
   // Rule 4: libraries change only at the top; no search/shuffle/scry/surveil/tuck/reorder/put into library.
   if (/\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b/i.test(text)) add('r4-search', 'R4', 'searches or shuffles a library');
   if (/\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
@@ -165,26 +173,31 @@ export function classify(card) {
   if (/\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text)) {
     add('r5-mana', 'R5', 'adds mana');
   }
-  if (/\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,50}\bland\b[^.;\n]{0,50}\bfrom your graveyard\b/i.test(text)) {
+  if (/\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bland(?: card)?\b[^.;\n]{0,100}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i.test(text)) {
     add('r5-landplay', 'R5', 'adds land plays or moves a land onto the battlefield');
   }
   let station = false;
-  if (/\btarget\s+(?:a\s+|an\s+|up to one\s+|up to two\s+)?(?:basic\s+)?land(?:\s+card)?\b|\btarget\b[^.;\n]{0,60}\b(?:or|and)\s+(?:a\s+|one\s+)?land(?:\s+card)?\b/i.test(text)) station = true;
+  const LAND_NOUN = '(?:land(?:\\s+card)?|plains|island|swamp|mountain|forest)s?';
+  if (new RegExp(`\\btarget\\s+(?:a\\s+|an\\s+|up to one\\s+|up to two\\s+)?(?:basic\\s+)?${LAND_NOUN}\\b|\\btarget\\b[^.;\\n]{0,60}\\b(?:or|and)\\s+(?:a\\s+|one\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
   for (const m of text.matchAll(/\btarget\b[^.;,\n]{0,90}\bpermanent\b(?:\s+card\b)?/gi)) {
     if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
   }
-  if (/\bsacrifices?\b[^.;\n]{0,60}\blands?\b|\bsacrifices?\b[^.;\n]{0,60}\bpermanents?\b/i.test(text)) station = true;
-  if (/\b(?:destroys?|exiles?)\s+(?:target|all|each|any number of)?\s*(?:basic\s+)?lands?\b/i.test(text)) station = true;
-  if (/\breturns?\b[^.;,\n]{0,60}\blands?\b[^.;\n]{0,40}\b(?:to|from)\b/i.test(text)) station = true;
-  if (/\bputs?\b[^.;\n]{0,60}\bland\b[^.;\n]{0,60}\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\b/i.test(text)) station = true;
+  if (new RegExp(`\\bsacrifices?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b|\\bsacrifices?\\b[^.;\\n]{0,60}\\bpermanents?\\b|\\b${LAND_NOUN}\\b[^.;\\n]{0,120}\\bsacrifices?\\s+(?:the rest|them|it|any number of them)\\b`, 'i').test(text)) station = true;
+  if (new RegExp(`\\b(?:destroys?|exiles?)\\s+(?:target|all|each|any number of)?\\s*(?:basic\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
+  if (new RegExp(`\\breturns?\\b[^.;,\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,40}\\b(?:to|from)\\b`, 'i').test(text)) station = true;
+  if (new RegExp(`\\bputs?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\\b`, 'i').test(text)) station = true;
   for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce|untaps?)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
     if (!/\bnonland\b/i.test(m[0])) station = true;
   }
-  for (const m of text.matchAll(/\buntaps?\b[^.;,\n]{0,90}\b(?:land|land card|permanent)s?\b/gi)) {
+  for (const m of text.matchAll(new RegExp(`\\buntaps?\\b[^.;,\\n]{0,90}\\b(?:${LAND_NOUN}|permanents?)\\b`, 'gi'))) {
     if (!/\bnonland\b/i.test(m[0])) station = true;
   }
-  if (/\blands?\b[^.;\n]{0,60}\b(?:is|are|becomes?|become)\b[^.;\n]{0,50}\bcreature\b|\banimates?\b[^.;\n]{0,40}\bland\b/i.test(text)) station = true;
+  if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreature\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
   if (station) add('r5-station', 'R5', 'targets or changes a station land');
+
+  if (/\bcosts?\b[^.;\n]{0,60}\bmore to (?:cast|activate)\b/i.test(text)) {
+    add('r5-tax', 'R5', 'increases spell or ability costs');
+  }
 
   const pips = maxPips(card);
   if (pips >= 4) add('r5-pips', 'R5', `requires ${pips} pips of one color`);
@@ -197,6 +210,7 @@ export function classify(card) {
   const draw = drawInfo(card);
   if (draw.maxNet >= 2) add('p3-draw2', 'P3', `can net draw ${draw.maxNet}+ cards`);
   if (draw.engine) add('p3-engine', 'P3', 'repeatable draw-1 engine');
+  if (/\bdefender\b/i.test(kwText) || /\bdefender\b/i.test(text) || (/(?:^|\s)creature\b/i.test(type) && /\bwall\b/i.test(type))) add('p4-wall', 'P4', 'defender/wall stalls the game');
 
   // Descriptive stats (not pass/fail).
   const roles = new Set();
