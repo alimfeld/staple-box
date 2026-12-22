@@ -5,7 +5,7 @@ import {
   resolveFlags, stapleInfo, mainboardRows, fixedStationRows, groupOfRow,
   expectedGroups, groupLabel, norm, formatPct,
 } from './lib.mjs';
-import { classify, cardType, themeTags } from './rules.mjs';
+import { classify, cardType, themeTags, ORACLE_TAG_CHECKS } from './rules.mjs';
 
 // Soft sanity thresholds (percentages of the mainboard unless noted).
 const CHECKS = {
@@ -29,6 +29,8 @@ const fixed = fixedStationRows(csv.rows);
 const errors = [];
 const warnings = [];
 const waivedLog = [];
+if (!cache.tagsLoaded) warnings.push('oracle tag cache missing; run node tools/refresh.mjs to enable tag warnings');
+const tagCheckBySlug = new Map(ORACLE_TAG_CHECKS.map((t) => [t.slug, t]));
 
 // Station entries are fixed and outside the 180.
 const expectedBasics = new Set(config.station.basics.map(norm));
@@ -108,6 +110,10 @@ for (const row of main) {
     else cardErrors.push(`staple ${formatPct(si.pct)} < ${si.threshold}% (${si.count}/${si.total})`);
   }
   if (cardErrors.length) errors.push(`${card.n} — ${cardErrors.join('; ')}`);
+  for (const slug of cache.tags[card.o] || []) {
+    const t = tagCheckBySlug.get(slug);
+    if (t) warnings.push(`${card.n}: oracle tag ${t.slug} (${t.rule}: ${t.label}) — review (may be allowed; confirms the open-ended categories)`);
+  }
   if (!row.Set || !row['Collector Number']) warnings.push(`CSV row missing Set/Collector Number: ${row.name}`);
   if (row.Color && !/^[WUBRG]{1,2}$/.test(row.Color)) warnings.push(`CSV row invalid Color for ${row.name}: ${row.Color}`);
 }

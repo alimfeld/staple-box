@@ -31,6 +31,8 @@ if (!row || row.board === 'mainboard') {
     console.log(`Staple: ${formatPct(si.pct)} (${si.count}/${si.total} active cubes; floor ${si.threshold}% = ${si.minCount} cubes) ${si.ok ? 'OK' : 'BELOW FLOOR'}`);
     const { active, waived } = resolveFlags(cls, cardOverrides);
     console.log(`Flags: ${cls.flags.length ? cls.flags.map((f) => `${f.id} [${f.rule}] ${f.label}`).join('; ') : 'none'}`);
+    const tagHits = cache.tags[card.o] || [];
+    console.log(`Oracle tags: ${tagHits.length ? tagHits.join(', ') : 'none'}`);
     if (waived.length) console.log(`Waived by allow overrides: ${waived.map((f) => f.id).join(', ')}`);
     console.log(`Active flags: ${active.length ? active.map((f) => f.id).join(', ') : 'none'}`);
     const roles = cls.roles.filter((r) => !['creature', 'instant', 'sorcery', 'artifact', 'enchantment', 'land'].includes(r));

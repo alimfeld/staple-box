@@ -11,7 +11,41 @@ export const PATHS = {
   overrides: `${ROOT}config/overrides.json`,
   staple: `${ROOT}.cache/staple-stats.json`,
   cards: `${ROOT}.cache/cards.json`,
+  tags: `${ROOT}.cache/tags.json`,
 };
+
+// Map oracle_id -> configured root tag slugs, expanding roots through the tag hierarchy. Weak taggings skipped.
+export function oracleTagMap(roots, tagRecords, oracleIds) {
+  const children = new Map();
+  for (const t of tagRecords) for (const p of t.parent_ids || []) {
+    if (!children.has(p)) children.set(p, []);
+    children.get(p).push(t.id);
+  }
+  const rootOf = new Map();
+  for (const r of roots) {
+    const stack = [r.id];
+    const seen = new Set();
+    while (stack.length) {
+      const id = stack.pop();
+      if (seen.has(id)) continue;
+      seen.add(id);
+      if (!rootOf.has(id)) rootOf.set(id, []);
+      if (!rootOf.get(id).includes(r.slug)) rootOf.get(id).push(r.slug);
+      for (const k of children.get(id) || []) stack.push(k);
+    }
+  }
+  const out = {};
+  for (const t of tagRecords) {
+    const slugs = rootOf.get(t.id);
+    if (!slugs) continue;
+    for (const g of t.taggings || []) {
+      if (!g.oracle_id || g.weight === 'weak' || !oracleIds.has(g.oracle_id)) continue;
+      const list = (out[g.oracle_id] ??= []);
+      for (const s of slugs) if (!list.includes(s)) list.push(s);
+    }
+  }
+  return out;
+}
 
 export const norm = (s) => String(s || '').trim().toLowerCase();
 
@@ -182,11 +216,12 @@ export function loadCache() {
   }
   const stats = readJson(PATHS.staple);
   const cardsFile = readJson(PATHS.cards);
+  const tagsFile = existsSync(PATHS.tags) ? readJson(PATHS.tags) : null;
   const cards = cardsFile.cards || [];
   const byName = new Map();
   const byId = new Map();
   for (const c of cards) { byName.set(norm(c.n), c); byId.set(c.o, c); }
-  return { stats, cards, byName, byId, generatedAt: cardsFile.generatedAt };
+  return { stats, cards, byName, byId, tags: tagsFile?.cards || {}, tagsLoaded: !!tagsFile, generatedAt: cardsFile.generatedAt };
 }
 
 export function stapleInfo(card, stats) {

@@ -7,8 +7,9 @@ import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import {
-  PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm,
+  PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, oracleTagMap,
 } from './lib.mjs';
+import { ORACLE_TAG_CHECKS } from './rules.mjs';
 
 const UA = 'staple-box-tool/1.0';
 const CUBE = 'https://cubecobra-public.s3.amazonaws.com/export/';
@@ -51,10 +52,12 @@ async function main() {
     const [manifest, bulk, idxMap, cubeHeaders] = await Promise.all([manifestReq, bulkIndexReq, idxMapReq, cubeReq]);
     const oracleUri = bulk.find((x) => x.type === 'oracle_cards')?.jsonl_download_uri;
     const defUri = bulk.find((x) => x.type === 'default_cards')?.jsonl_download_uri;
-    if (!oracleUri || !defUri) throw new Error('Scryfall bulk metadata missing oracle_cards/default_cards');
-    const [oracle, def] = await Promise.all([fetchBuffer(oracleUri), fetchBuffer(defUri)]);
+    const tagBulk = bulk.find((x) => x.type === 'oracle_tags');
+    if (!oracleUri || !defUri || !tagBulk?.jsonl_download_uri) throw new Error('Scryfall bulk metadata missing oracle_cards/default_cards/oracle_tags');
+    const [oracle, def, tagsBufRes] = await Promise.all([fetchBuffer(oracleUri), fetchBuffer(defUri), fetchBuffer(tagBulk.jsonl_download_uri)]);
     const oracleBuf = oracle.buf;
     const defBuf = def.buf;
+    const tagBuf = tagsBufRes.buf;
 
     const cubes = JSON.parse(readFileSync(join(tmp, 'cubes.json'), 'utf8'));
     const now = Date.now();
@@ -155,8 +158,18 @@ async function main() {
     };
     writeJson(PATHS.staple, stats);
     writeJson(PATHS.cards, { generatedAt, cards: kept });
+    const tagRecords = [];
+    await forEachJsonlGz(tagBuf, (line) => tagRecords.push(JSON.parse(line)));
+    const tagCards = oracleTagMap(ORACLE_TAG_CHECKS, tagRecords, neededIds);
+    writeJson(PATHS.tags, {
+      generatedAt,
+      sourceUpdatedAt: tagBulk.updated_at || null,
+      roots: ORACLE_TAG_CHECKS.map(({ id, slug, rule, label }) => ({ id, slug, rule, label })),
+      cards: tagCards,
+    });
     console.log(`cache: ${PATHS.staple}`);
     console.log(`cache: ${PATHS.cards} (${kept.length} cards)`);
+    console.log(`cache: ${PATHS.tags} (${Object.keys(tagCards).length} tagged cards)`);
     console.log(`cube export: ${stats.exportAt || stats.cubeDataLastModified}`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });

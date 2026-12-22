@@ -25,7 +25,7 @@ The design rules, guidelines, setup, and default pool structure live in [`cube/p
     ├── gallery.mjs            # build static card gallery cube/gallery.html
     └── selftest.mjs           # assert-based rule/grouping checks
 ```
-`.cache/` is created at the repo root by `refresh` (gitignored): compact `staple-stats.json` and `cards.json` snapshots for offline checks.
+`.cache/` is created at the repo root by `refresh` (gitignored): compact `staple-stats.json`, `cards.json`, and `tags.json` (Scryfall Oracle Tag advisory matches) snapshots for offline checks.
 
 ## Tooling
 

@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify, themeTags } from './rules.mjs';
-import { groupOfColors, multicolorTargets, validateConfig, pairKey } from './lib.mjs';
+import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -95,5 +95,13 @@ assert.deepEqual(Object.values(multicolorTargets(cfg)), Array(10).fill(1));
 assert.equal(Object.values(multicolorTargets({ ...cfg, multicolor: 11, multicolorPerPairMax: 2 })).reduce((a, b) => a + b, 0), 11);
 assert.ok(validateConfig({ ...cfg, multicolor: 20, multicolorPerPairMax: 1 }).length);
 assert.ok(validateConfig({ ...cfg, total: 181 }).length);
+
+const tagRoots = [{ id: 't1', slug: 'tutor' }];
+const tagRecords = [
+  { id: 't1', parent_ids: [], taggings: [{ oracle_id: 'a', weight: 'strong' }] },
+  { id: 't2', parent_ids: ['t1'], taggings: [{ oracle_id: 'b', weight: 'median' }, { oracle_id: 'c', weight: 'weak' }, { oracle_id: 'z', weight: 'strong' }] },
+  { id: 't3', parent_ids: ['t2'], taggings: [{ oracle_id: 'b', weight: 'strong' }] },
+];
+assert.deepEqual(oracleTagMap(tagRoots, tagRecords, new Set(['a', 'b', 'c', 'd'])), { a: ['tutor'], b: ['tutor'] });
 
 console.log('selftest OK');

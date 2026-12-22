@@ -3,6 +3,18 @@
 export const COLORS = ['W', 'U', 'B', 'R', 'G'];
 export const PAIRS = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'GU'];
 
+// Advisory Scryfall Oracle Tag roots (stable UUIDs; slugs may drift). Expanded through the tag hierarchy in refresh.
+export const ORACLE_TAG_CHECKS = [
+  { id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn', rule: 'P2', label: 'grants extra turns' },
+  { id: '333eca4b-cd56-41b5-b250-b3a711e501c1', slug: 'burst-draw', rule: 'P3', label: 'can net draw 2+ cards' },
+  { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor', rule: 'R4', label: 'searches a library' },
+  { id: '5de06c91-5a7b-42ab-8f55-9d1fbb68cfa7', slug: 'dice-roll', rule: 'R1', label: 'rolls dice' },
+  { id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics', rule: 'R1', label: 'uses poison counters' },
+  { id: '79a091cf-7720-47ca-93ef-5265659ed013', slug: 'face-up-face-down-effects', rule: 'R2', label: 'turns cards face down or over' },
+  { id: '5f1260dd-e1dc-435a-a9ff-ce7172b7a5cd', slug: 'mana-producer', rule: 'R5', label: 'produces mana' },
+  { id: '8c0894c6-7275-4ea9-afbb-fe621e588b5b', slug: 'copy', rule: 'R3', label: 'copies a card or spell' },
+];
+
 export const stripReminder = (s = '') => s.replace(/\([^()]*\)/g, ' ').replace(/\([^()]*\)/g, ' ');
 
 const costValue = (cost = '') => (cost.match(/\{[^}]+\}/g) || []).reduce((n, sym) => {
