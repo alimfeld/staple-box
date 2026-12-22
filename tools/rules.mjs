@@ -154,6 +154,11 @@ export function classify(card) {
     add('r3-state', 'R3', 'state or memory not readable from the cards');
   }
 
+  // Adventure cards need an unprinted "on an adventure" state in exile that isn't readable from the card.
+  if (layout === 'adventure' || /—\s*adventure\b/i.test(type)) {
+    add('r3-adventure', 'R3', 'adventure card needs an unprinted exile state');
+  }
+
   // Copy/clone effects hide the card's own characteristics and need memory to track.
   if (/\bcopy of\b/i.test(text)) add('r3-copy', 'R3', 'copy/clone effect hides the card\'s characteristics');
 
@@ -165,7 +170,7 @@ export function classify(card) {
   // Rule 4: libraries change only at the top; no search/shuffle/scry/surveil/tuck/reorder/put into library.
   if (/\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b/i.test(text)) add('r4-search', 'R4', 'searches or shuffles a library');
   if (/\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
-      /\b(?:put|place|return|move)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text)) {
+      /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text)) {
     add('r4-top', 'R4', 'scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
