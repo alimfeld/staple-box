@@ -6,11 +6,11 @@ The Staple Box is a 180-card singleton Battle Box for two players: one shared sp
 
 ## Pool structure
 
-The 180-card library is 27 white, 27 blue, 27 black, 27 red, and 27 green monocolor cards, 30 multicolor cards (three for each two-color pair), and 15 colorless cards (artifacts and colorless spells). The library holds about half creatures (86–94 creatures, the rest noncreature cards), with each monocolor section containing 10–16 creatures. No lands are in the library; the station entries stay outside it.
+The 180-card library is 27 white, 27 blue, 27 black, 27 red, and 27 green monocolor cards, 30 multicolor cards (three for each two-color pair), and 15 colorless cards (artifacts and colorless spells). The library holds about half creatures (86–94 creatures, the rest noncreature cards), with each monocolor section containing 8–20 creatures. No lands are in the library; the station entries stay outside it.
 
 ## How the pool was chosen
 
-Every card had to pass the rules and guiding principles below, have an ordinary paper printing, and be a staple of active public cubes (2% or more of cubes of 180–720 cards updated within the last two years). The remaining cards were ranked by how many active cubes play them, preferring flexible modal and multi-role cards, and the best of each color, each two-color pair, and the colorless pool were taken until the quotas above were filled, including the 86–94 creature range and the 10–16 creature range per color.
+Every card had to pass the rules and guiding principles below, have an ordinary paper printing, and be a staple of active public cubes (2% or more of cubes of 180–720 cards updated within the last two years). The remaining cards were ranked by how many active cubes play them, preferring flexible modal and multi-role cards, and the best of each color, each two-color pair, and the colorless pool were taken until the quotas above were filled, including the 86–94 creature range and the 8–20 creature range per color.
 
 ## Rules
 

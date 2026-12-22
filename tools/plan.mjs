@@ -220,7 +220,8 @@ if (write) {
   }
   const cutNames = new Set(cuts.map((e) => norm(e.card?.n || e.row?.name)));
   const keptMain = baselineRows.filter((r) => !cutNames.has(norm(r.name)));
-  const newRows = adds.map((e) => newRowFromCard(e.card, csv.header));
+  const selectedNames = new Set(selected.map((e) => norm(e.card?.n || e.row?.name)));
+  const newRows = adds.filter((e) => selectedNames.has(norm(e.card.n))).map((e) => newRowFromCard(e.card, csv.header));
   // Preserve existing order; insert each new row after the last row of the same group.
   const result = [...keptMain];
   for (const r of newRows) {

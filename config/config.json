@@ -13,8 +13,8 @@
   "structure": {
     "creaturesMin": 86,
     "creaturesMax": 94,
-    "perColorCreatureMin": 10,
-    "perColorCreatureMax": 16
+    "perColorCreatureMin": 8,
+    "perColorCreatureMax": 20
   },
   "stapleThresholdPct": 2,
   "cube": {
