@@ -260,8 +260,11 @@ export function classify(card) {
     add('r3-leveler', 'R3', 'permanent type/base-P/T change needs tracking');
   }
 
-  // Rule 4: libraries change only at the top; no search/shuffle/scry/surveil/tuck/reorder/put into library.
+  // Rule 4: the library is shared; no search/shuffle/scry/surveil/tuck/reorder/put into library/mill.
   if (/\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b|\b(?!cycling\b)\w*cycling\b/i.test(allText)) add('r4-search', 'R4', 'searches or shuffles a library');
+  // Keyword actions: Mill covers dredge; Cascade randomizes the bottom of the shared library.
+  if (kw.includes('mill')) add('r4-mill', 'R4', 'mills from the shared library');
+  if (kw.includes('cascade')) add('r4-cascade', 'R4', 'randomizes the bottom of the shared library');
   if (/\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
       /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text)) {
     add('r4-top', 'R4', 'scries, surveils, tucks, reorders, or puts a card into a library');

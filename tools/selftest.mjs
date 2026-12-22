@@ -63,6 +63,10 @@ not(card('Exile the top card of your library. You may play it this turn.'), 'r4-
 has(card('Look at the top three cards of your library. Put one into your hand and the rest on the bottom of your library in any order.'), 'r4-top');
 has(card('When Vendilion Clique enters, look at target player\'s hand. You may choose a nonland card from it. If you do, that player reveals the chosen card, puts it on the bottom of their library, then draws a card.'), 'r4-top');
 not(card('Mill three cards.'), 'r4-top');
+has(card('Mill three cards.', { k: ['Mill'] }), 'r4-mill');
+has(card('Dredge 3', { k: ['Dredge', 'Mill'] }), 'r4-mill');
+has(card('Cascade', { k: ['Cascade'] }), 'r4-cascade');
+not(card('Draw a card.', { k: ['Draw'] }), 'r4-mill');
 has(card('Each player sacrifices a land.'), 'r5-station');
 has(card('{T}: Untap target Forest.'), 'r5-station');
 has(card('Each player chooses a number of lands they control equal to the number of lands controlled by the player who controls the fewest, then sacrifices the rest.'), 'r5-station');
