@@ -45,7 +45,7 @@ if (!row || row.board === 'mainboard') {
       const stapleAllowed = cardOverrides.some((o) => o.action === 'allow' && o.rule === 'staple');
       if (!si.ok && !stapleAllowed) reasons.push('below staple floor');
       if (!card.pr?.s || !card.pr?.c) reasons.push('no paper printing for CSV');
-      if (groupOfCard(card).startsWith('M:')) reasons.push('more than two colors');
+      if (groupOfCard(card).startsWith('X:')) reasons.push('more than two colors');
       console.log(`Candidate: ${reasons.length ? `NO — ${reasons.join('; ')}` : `yes — legal staple candidate for ${groupLabel(groupOfCard(card))}`}`);
     }
   }

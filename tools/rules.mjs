@@ -104,6 +104,8 @@ function hasCounters(text) {
 
 const COUNTER_KEYWORDS = /\b(?:undying|persist|infect|toxic|poisonous|wither|graft|modular|sunburst|fabricate|evolve|adapt|bolster|support|outlast|scavenge|unleash|monstrosity|tribute|bloodthirst|renown|mentor|training|backup|riot|devour|amass|incubate|vanishing|fading)\b/i;
 
+const TOKEN_KEYWORDS = /\b(?:living weapon|investigate|incubate|amass|for mirrodin!)\b/i;
+
 const GY_ORDER = /\b(?:top|bottom|second from the top)\b[^.;\n]{0,80}\bgraveyard\b|\bfrom the (?:top|bottom) of\b[^.;\n]{0,50}\bgraveyard\b|\bgraveyard\b[^.;\n]{0,30}\border\b/i;
 
 export function classify(card) {
@@ -122,7 +124,7 @@ export function classify(card) {
   const allText = `${text}\n${kwText}`;
 
   // Rule 1: only cards as components.
-  if (/\btokens?\b/i.test(text)) add('r1-token', 'R1', 'creates or references tokens');
+  if (/\btokens?\b/i.test(text) || TOKEN_KEYWORDS.test(allText)) add('r1-token', 'R1', 'creates or references tokens');
   if (hasCounters(text) || COUNTER_KEYWORDS.test(kwText)) add('r1-counter', 'R1', 'uses counters');
   if (/\{E\}|\benergy\b/i.test(text)) add('r1-energy', 'R1', 'uses energy');
   if (/\bpoison(?:ed|ous)?\b|\btoxic\b|\binfect\b/i.test(allText)) add('r1-poison', 'R1', 'uses poison');

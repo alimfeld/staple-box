@@ -6,7 +6,7 @@ The Staple Box is a 180-card singleton Battle Box for two players: one shared sp
 
 ## Pool structure
 
-The 180-card library is 32 white, 32 blue, 32 black, 32 red, and 32 green monocolor cards, 10 gold cards (one for each two-color pair), and 10 colorless cards (artifacts and colorless spells). No lands are in the library; the station entries stay outside it.
+The 180-card library is 27 white, 27 blue, 27 black, 27 red, and 27 green monocolor cards, 30 multicolor cards (three for each two-color pair), and 15 colorless cards (artifacts and colorless spells). No lands are in the library; the station entries stay outside it.
 
 ## Rules
 

@@ -69,7 +69,7 @@ for (const row of baselineRows) {
   if (isExcluded(row.name)) reasons.push('excluded by override');
   if (!e.card) reasons.push('missing from card cache (run refresh)');
   else {
-    if (e.group.startsWith('M:')) reasons.push('more than two colors');
+    if (e.group.startsWith('X:')) reasons.push('more than two colors');
     if (e.active.length) reasons.push(`rule flags: ${e.active.map((f) => f.id).join(', ')}`);
     if (!e.si.ok && !stapleAllowedFor(e.card)) reasons.push(`staple ${formatPct(e.si.pct)} < ${e.si.threshold}%`);
   }
@@ -88,7 +88,7 @@ for (const o of overrides.filter((x) => x.action === 'include')) {
   if (!card) { planErrors.push(`include override: ${o.card} is not in the card cache (run refresh)`); continue; }
   if (isExcluded(card.n)) { planErrors.push(`include/exclude conflict for ${card.n}`); continue; }
   if (!isLegal(card)) { planErrors.push(`include override: ${card.n} is not legal/stapled for the pool`); continue; }
-  if (groupOfCard(card).startsWith('M:')) { planErrors.push(`include override: ${card.n} has more than two colors`); continue; }
+  if (groupOfCard(card).startsWith('X:')) { planErrors.push(`include override: ${card.n} has more than two colors`); continue; }
   adds.push({ row: null, card, cls: classify(card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: true, reason: 'include override' });
 }
 

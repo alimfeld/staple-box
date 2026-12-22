@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify } from './rules.mjs';
-import { groupOfColors, goldTargets, validateConfig, pairKey } from './lib.mjs';
+import { groupOfColors, multicolorTargets, validateConfig, pairKey } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -10,6 +10,8 @@ const not = (c, id) => assert.ok(!ids(c).includes(id), `did not expect ${id} on 
 
 not(card('Lightning Bolt deals 3 damage to any target.'), 'r1-token');
 has(card('Create a 1/1 white Soldier creature token.'), 'r1-token');
+has(card('Living weapon', { t: 'Artifact — Equipment', k: ['Living weapon'] }), 'r1-token');
+has(card('When this creature enters, investigate.', { k: ['Investigate'] }), 'r1-token');
 not(card('Nontoken creatures you control get +1/+1.', { t: 'Enchantment' }), 'r1-token');
 not(card('Counter target spell.'), 'r1-counter');
 has(card('Put a +1/+1 counter on target creature.'), 'r1-counter');
@@ -46,16 +48,16 @@ not(card('Scry 1', { t: 'Creature — Human Wizard' }), 'setup-land');
 
 assert.equal(groupOfColors([]), 'C');
 assert.equal(groupOfColors(['W']), 'W');
-assert.equal(groupOfColors(['W', 'U']), 'G:WU');
-assert.equal(groupOfColors(['U', 'W']), 'G:WU');
+assert.equal(groupOfColors(['W', 'U']), 'M:WU');
+assert.equal(groupOfColors(['U', 'W']), 'M:WU');
 assert.equal(pairKey('U', 'W'), 'WU');
-assert.equal(groupOfColors(['W', 'U', 'B']), 'M:WUB');
+assert.equal(groupOfColors(['W', 'U', 'B']), 'X:WUB');
 
-const cfg = { total: 180, colors: { W: 32, U: 32, B: 32, R: 32, G: 32 }, gold: 10, goldPerPairMax: 1, colorless: 10, stapleThresholdPct: 2, cube: { minCards: 180, maxCards: 720, maxAgeYears: 2 }, station: { basics: ['a'], duals: ['b'] } };
+const cfg = { total: 180, colors: { W: 32, U: 32, B: 32, R: 32, G: 32 }, multicolor: 10, multicolorPerPairMax: 1, colorless: 10, stapleThresholdPct: 2, cube: { minCards: 180, maxCards: 720, maxAgeYears: 2 }, station: { basics: ['a'], duals: ['b'] } };
 assert.deepEqual(validateConfig(cfg), []);
-assert.deepEqual(Object.values(goldTargets(cfg)), Array(10).fill(1));
-assert.equal(Object.values(goldTargets({ ...cfg, gold: 11, goldPerPairMax: 2 })).reduce((a, b) => a + b, 0), 11);
-assert.ok(validateConfig({ ...cfg, gold: 20, goldPerPairMax: 1 }).length);
+assert.deepEqual(Object.values(multicolorTargets(cfg)), Array(10).fill(1));
+assert.equal(Object.values(multicolorTargets({ ...cfg, multicolor: 11, multicolorPerPairMax: 2 })).reduce((a, b) => a + b, 0), 11);
+assert.ok(validateConfig({ ...cfg, multicolor: 20, multicolorPerPairMax: 1 }).length);
 assert.ok(validateConfig({ ...cfg, total: 181 }).length);
 
 console.log('selftest OK');

@@ -77,15 +77,15 @@ export function validateConfig(c) {
   const errs = [];
   if (!Number.isInteger(c.total) || c.total < 1) errs.push('total must be a positive integer');
   if (!c.colors || COLORS.some((x) => !Number.isInteger(c.colors[x]) || c.colors[x] < 0)) errs.push('colors must have non-negative integer counts for W,U,B,R,G');
-  if (!Number.isInteger(c.gold) || c.gold < 0) errs.push('gold must be a non-negative integer');
-  if (!Number.isInteger(c.goldPerPairMax) || c.goldPerPairMax < 0) errs.push('goldPerPairMax must be a non-negative integer');
+  if (!Number.isInteger(c.multicolor) || c.multicolor < 0) errs.push('multicolor must be a non-negative integer');
+  if (!Number.isInteger(c.multicolorPerPairMax) || c.multicolorPerPairMax < 0) errs.push('multicolorPerPairMax must be a non-negative integer');
   if (!Number.isInteger(c.colorless) || c.colorless < 0) errs.push('colorless must be a non-negative integer');
-  if (c.colors && Number.isInteger(c.gold) && Number.isInteger(c.colorless)) {
-    const sum = COLORS.reduce((n, x) => n + (c.colors[x] || 0), 0) + c.gold + c.colorless;
+  if (c.colors && Number.isInteger(c.multicolor) && Number.isInteger(c.colorless)) {
+    const sum = COLORS.reduce((n, x) => n + (c.colors[x] || 0), 0) + c.multicolor + c.colorless;
     if (Number.isInteger(c.total) && sum !== c.total) errs.push(`quota sum ${sum} != total ${c.total}`);
   }
-  if (Number.isInteger(c.gold) && Number.isInteger(c.goldPerPairMax) && c.gold > c.goldPerPairMax * PAIRS.length) {
-    errs.push(`gold ${c.gold} exceeds goldPerPairMax ${c.goldPerPairMax} x ${PAIRS.length} pairs`);
+  if (Number.isInteger(c.multicolor) && Number.isInteger(c.multicolorPerPairMax) && c.multicolor > c.multicolorPerPairMax * PAIRS.length) {
+    errs.push(`multicolor ${c.multicolor} exceeds multicolorPerPairMax ${c.multicolorPerPairMax} x ${PAIRS.length} pairs`);
   }
   if (!(c.stapleThresholdPct > 0)) errs.push('stapleThresholdPct must be > 0');
   if (!c.cube || !(c.cube.minCards >= 1) || !(c.cube.maxCards >= c.cube.minCards) || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
@@ -103,15 +103,15 @@ export function pairKeyFromList(cols) {
   return [...cols].sort((x, y) => COLORS.indexOf(x) - COLORS.indexOf(y)).join('');
 }
 
-export function goldTargets(config) {
+export function multicolorTargets(config) {
   const targets = Object.fromEntries(PAIRS.map((p) => [p, 0]));
-  let left = config.gold;
+  let left = config.multicolor;
   let progressed = true;
   while (left > 0 && progressed) {
     progressed = false;
     for (const p of PAIRS) {
       if (left <= 0) break;
-      if (targets[p] < config.goldPerPairMax) { targets[p]++; left--; progressed = true; }
+      if (targets[p] < config.multicolorPerPairMax) { targets[p]++; left--; progressed = true; }
     }
   }
   return targets;
@@ -120,8 +120,8 @@ export function goldTargets(config) {
 export function groupOfColors(cols) {
   if (!cols.length) return 'C';
   if (cols.length === 1) return cols[0];
-  if (cols.length === 2) return `G:${pairKeyFromList(cols)}`;
-  return `M:${pairKeyFromList(cols)}`;
+  if (cols.length === 2) return `M:${pairKeyFromList(cols)}`;
+  return `X:${pairKeyFromList(cols)}`;
 }
 
 export function groupOfCard(card) {
@@ -138,15 +138,14 @@ export function groupOfRow(row, cardIndex) {
 
 export function groupLabel(g) {
   if (g === 'C') return 'colorless';
-  if (g.startsWith('G:')) return `gold ${g.slice(2)}`;
-  if (g.startsWith('M:')) return `multicolor ${g.slice(2)}`;
+  if (g.startsWith('M:') || g.startsWith('X:')) return `multicolor ${g.slice(2)}`;
   return g;
 }
 
 export function expectedGroups(config) {
   const out = {};
   for (const c of COLORS) out[c] = config.colors[c];
-  for (const [p, n] of Object.entries(goldTargets(config))) out[`G:${p}`] = n;
+  for (const [p, n] of Object.entries(multicolorTargets(config))) out[`M:${p}`] = n;
   out.C = config.colorless;
   return out;
 }

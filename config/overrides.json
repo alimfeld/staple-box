@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "card": "Crucible of Worlds",
+    "action": "exclude",
+    "reason": "Dead draw in this box: no lands in the library or graveyards, and station lands never move."
+  },
+  {
+    "card": "Nadu, Winged Wisdom",
+    "action": "exclude",
+    "reason": "Power outlier and repeatable card-advantage engine (guidelines 2 and 3)."
+  },
+  {
+    "card": "Territorial Kavu",
+    "action": "exclude",
+    "reason": "Power outlier in this box: every station always has all five basic land types, so Domain makes it a 2-mana 5/5."
+  },
+  {
+    "card": "Phlage, Titan of Fire's Fury",
+    "action": "exclude",
+    "reason": "Power outlier above the pool's average (guideline 2)."
+  },
+  {
+    "card": "Smuggler's Copter",
+    "action": "exclude",
+    "reason": "Power outlier above the pool's average (guideline 2)."
+  }
+]

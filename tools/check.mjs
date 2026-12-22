@@ -37,7 +37,7 @@ for (const row of main) {
   seenNames.add(key);
   const card = cache.byName.get(key);
   const g = groupOfRow(row, cache);
-  if (g.startsWith('M:')) errors.push(`${row.name}: more than two colors does not fit a quota group`);
+  if (g.startsWith('X:')) errors.push(`${row.name}: more than two colors does not fit a quota group`);
   actual[g] = (actual[g] || 0) + 1;
 }
 if (main.length !== config.total) errors.push(`mainboard total ${main.length} != target ${config.total}`);
