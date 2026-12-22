@@ -57,9 +57,6 @@ not(card('Copy target instant or sorcery spell. You may choose new targets for t
 has(card('{R/W}: This creature becomes a Kithkin Spirit with base power and toughness 2/2.'), 'r3-leveler');
 not(card('Until end of turn, this creature becomes a Dragon with base power and toughness 4/4.'), 'r3-leveler');
 has(card('Take an extra turn after this one.'), 'p2-extra-turn');
-has(card('Defender', { t: 'Creature — Wall', k: ['Defender'] }), 'p4-wall');
-has(card('Defender', { t: 'Creature — Human', k: ['Defender'] }), 'p4-wall');
-not(card('Target creature gets +1/+1 until end of turn.'), 'p4-wall');
 has(card('X', { m: '{W}{W}{W}{W}' }), 'r5-pips');
 not(card('X', { m: '{W/U}{W/U}{W/U}{W/U}' }), 'r5-pips');
 has(card('Flip a coin. If you win the flip, draw a card.'), 'r1-dice');
@@ -95,7 +92,6 @@ has(card('', { t: 'Artifact — Equipment', k: ['For Mirrodin!', 'Equip'] }), 'r
 has(card('Its controller manifests the top card of their library.', { k: ['Manifest'] }), 'r2-face');
 has(card('X', { k: ['Plainscycling'] }), 'r4-search');
 not(card('', { t: 'Creature — Eldrazi', k: ['Battle Cannon'] }), 'r1-type');
-not(card('Creatures with defender can attack.', {}), 'p4-wall');
 assert.equal(classify(card('Choose two target creature cards in your graveyard. Return them to your hand.')).modal, false);
 
 // Signals: keywords first, then tags, regex only as fallback.

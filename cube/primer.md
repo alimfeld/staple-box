@@ -25,4 +25,3 @@ Every card had to pass the rules and guiding principles below, have an ordinary 
 1. **Be versatile.** No single-minded hate or dead draws: a hate card needs a body or a fallback mode. Favor modal spells and two-job cards; minimize vanilla creatures unless they are icons. No parasitic build-arounds: a card that needs specific other cards to be worth a slot (a particular type or strategy payoff, or a condition that is often false) is out.
 2. **No card decides the game.** Flat power: no card more than about one tier above the pool's average; no card wins the game on its own; no extra turns.
 3. **Keep card advantage modest.** No card may net draw 2+ cards, and no repeatable draw-1 engines. Cantrips (draw 1), looting and rummaging are fine.
-4. **No walls.** Avoid creatures with defender; they tend to stall the game.

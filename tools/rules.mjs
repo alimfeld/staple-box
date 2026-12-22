@@ -444,7 +444,6 @@ export function classify(card, signals = null) {
   const drawEngine = hasSig('engine') || draw.engine;
   if (draw2) add('p3-draw2', 'P3', 'can net draw 2+ cards');
   if (drawEngine) add('p3-engine', 'P3', 'repeatable draw-1 engine');
-  if (hasKw('defender') || (isCreatureType && /\bwall\b/i.test(type))) add('p4-wall', 'P4', 'defender/wall stalls the game');
 
   // Descriptive stats (not pass/fail).
   const roles = new Set();
