@@ -13,7 +13,7 @@ const SUPERTYPES = ['Snow', 'Legendary', 'Tribal', 'Basic', 'Elite', 'Host', 'On
 const CARD_TYPES = ['Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Conspiracy', 'Contraption', 'Phenomenon', 'Plane', 'Scheme', 'Vanguard', 'Land', 'Battle'];
 const GUILD_MAP = { WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: 'Selesnya', WB: 'Orzhov', UR: 'Izzet', BG: 'Golgari', WR: 'Boros', UG: 'Simic' };
 const SHARD_MAP = { WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur' };
-const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Hybrid', 'Multicolored', 'Colorless', 'Lands'];
+const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless', 'Lands'];
 
 function subtypeOf(type, colors) {
   if (colors.length > 1) {
@@ -36,7 +36,7 @@ const cards = rows.map((r) => {
   const category = /\bLand\b/i.test(type) ? 'Lands'
     : !colors.length ? 'Colorless'
     : colors.length === 1 ? COLOR_NAMES[colors[0]]
-    : (r['Color Category'] === 'Hybrid' ? 'Hybrid' : 'Multicolored');
+    : 'Multicolored';
   const subgroup = subtypeOf(type, colors);
   const set = (r.Set || '').trim();
   const num = (r['Collector Number'] || '').trim();
@@ -121,7 +121,7 @@ function categoryMatch(c) {
 }
 
 function subgroupRank(c) {
-  if (c.category === 'Multicolored' || c.category === 'Hybrid') {
+  if (c.category === 'Multicolored') {
     const i = GUILDS.indexOf(c.subgroup);
     if (i >= 0) return i;
     const s = SHARDS.indexOf(c.subgroup);
