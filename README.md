@@ -53,7 +53,7 @@ node tools/selftest.mjs         # run rule/grouping self-checks
 
 - **Change quotas** (for example, fewer mono-color cards and more multicolor/artifacts): edit `config/config.json`, keep `cube/primer.md` in sync, then run `node tools/plan.mjs` and apply.
 - **Challenge a card**: add an entry to `config/overrides.json` using `allow` (permit a flagged card or a near-duplicate cluster-mate with `rule: "duplicate"`), `include` (pin a card in the list), or `exclude` (never add/propose it again), always with a reason.
-- **Change a filtering rule**: update the rule in `cube/primer.md` and the matching detector in `tools/rules.mjs` (add an override for a one-off exception). Detection prefers Scryfall keywords, then grouped Tagger tags (`TAG_SIGNAL_GROUPS`), and only falls back to oracle-text regexes.
+- **Change a filtering rule**: update the rule in `cube/primer.md` and the matching detector in `tools/rules.mjs` (add an override for a one-off exception). Detection combines Scryfall keywords, grouped Tagger tags (`TAG_SIGNAL_GROUPS`) where they match the rule exactly, and oracle-text regexes for context-sensitive cases (tags alone can be noisy or incomplete).
 - **Refresh staple data**: run `node tools/refresh.mjs`. It uses public exports and replaces the compact cache files; the raw downloads are temporary.
 
 ## Card ratings (gallery)

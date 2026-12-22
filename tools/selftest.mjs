@@ -20,6 +20,8 @@ has(card('Draw two cards.'), 'p3-draw2');
 has(card('Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.'), 'p3-draw2');
 has(card('Choose three. You may choose the same mode more than once.\n• Draw a card.\n• Return target creature to its owner\'s hand.'), 'p3-draw2');
 has(card('At the beginning of your upkeep, draw a card.'), 'p3-engine');
+has(card('At the beginning of your upkeep, reveal the top card of your library and put that card into your hand. You lose life equal to its mana value.'), 'p3-engine');
+not(card('Whenever this creature attacks, defending player reveals the top card of their library. If it\'s a land card, that player puts it into their hand.'), 'p3-engine');
 has(card('Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.'), 'r4-search');
 has(card('Plainscycling {1} ({1}, Discard this card: Search your library for a Plains card, reveal it, put it into your hand, then shuffle.)', { k: ['Plainscycling'] }), 'r4-search');
 not(card('Cycling {2} ({2}, Discard this card: Draw a card.)', { k: ['Cycling'] }), 'r4-search');
@@ -41,6 +43,7 @@ not(card('Counter target spell unless its controller pays {3}.'), 'r5-tax');
 has(card('Add {G}.'), 'r5-mana');
 not(card('Spells you cast cost {1} less to cast.'), 'r5-mana');
 has(card('As CARD enters, choose a color.', { t: 'Enchantment' }), 'r3-choice');
+not(card('{T}: Target creature you control gains protection from the color of your choice until end of turn.'), 'r3-choice');
 not(card('Target creature gets +1/+1 for as long as you control a Forest.'), 'r3-state');
 not(card('Exile target creature. Return it to the battlefield under its owner\'s control at the beginning of the next end step.'), 'r3-state');
 has(card('', { t: 'Creature — Giant // Instant — Adventure', l: 'adventure' }), 'r3-adventure');
@@ -68,6 +71,10 @@ has(card('Dredge 3', { k: ['Dredge', 'Mill'] }), 'r4-mill');
 has(card('Cascade', { k: ['Cascade'] }), 'r4-cascade');
 not(card('Draw a card.', { k: ['Draw'] }), 'r4-mill');
 has(card('Each player sacrifices a land.'), 'r5-station');
+has(card('All lands you control become 1/1 creatures until end of turn. They\'re still lands.'), 'r5-station');
+has(card('When this creature enters, return a permanent you control to its owner\'s hand.'), 'r5-station');
+not(card('Return target permanent card with mana value 3 or less from your graveyard to the battlefield.'), 'r5-station');
+not(card('Return target nonland permanent to its owner\'s hand.'), 'r5-station');
 has(card('{T}: Untap target Forest.'), 'r5-station');
 has(card('Each player chooses a number of lands they control equal to the number of lands controlled by the player who controls the fewest, then sacrifices the rest.'), 'r5-station');
 not(card('Creatures you control get +1/+1 as long as you control a Forest.'), 'r5-station');
@@ -90,6 +97,8 @@ assert.equal(classify(card('Choose two target creature cards in your graveyard. 
 
 // Signals: keywords first, then tags, regex only as fallback.
 assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
+assert.ok(classify(card('Dark Confidant text'), ['engine']).flags.some((f) => f.id === 'p3-engine'));
+assert.ok(classify(card('Life text'), ['station']).flags.some((f) => f.id === 'r5-station'));
 assert.ok(!classify(card('Destroy target creature.'), []).roles.includes('removal'));
 assert.ok(classify(card('Destroy target creature.')).roles.includes('removal'));
 assert.ok(classify(card(''), ['modal']).modal);
