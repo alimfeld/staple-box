@@ -6,7 +6,7 @@ The design rules, guidelines, setup, and default pool structure live in [`cube/p
 
 ## How cards are selected
 
-In short: rank every card purely by cube popularity, throw out anything that breaks the rules, has no paper printing, is excluded, or falls below the 2% staple floor, then fill all 180 slots globally with the best remaining cards, adjusting only to keep the creature range. Options and Elo are advisory display ratings, never selection criteria.
+In short: rank every card purely by cube popularity, throw out anything that breaks the rules, has no paper printing, is excluded, or falls below the 2% staple floor, then fill all 180 slots globally with the best remaining cards, adjusting only to keep the creature range. Elo is an advisory display rating, never a selection criterion.
 
 1. **Popularity.** A card's staple share is the percentage of active public Cube Cobra cubes (180–720 cards, updated within two years) that play it; the floor is 2%. `refresh.mjs` computes this from Cube Cobra's public export.
 2. **Hard filters.** A card must pass the rules and guiding principles in `cube/primer.md`, have a paper English non-foil printing (Scryfall), and not be excluded in `config/overrides.json`. The CSV uses each card's earliest regular such printing (non-promo, non-variation, non-borderless, non-full/extended-art), falling back to alternate art only when no regular printing exists, so the imported cube and gallery share the canonical first-printing art. Overrides are `include` (pin a card in Mainboard and waive rule/floor rejection for that card, with the reason shown) or `exclude` (ban it), always with a reason.
@@ -59,10 +59,9 @@ node tools/selftest.mjs         # run rule/grouping self-checks
 
 ## Card ratings (gallery)
 
-Every library card in `cube/gallery.html` shows the four ratings, the descriptive roles/pips/theme tags, and any per-card flags (including a Power outlier badge):
+Every library card in `cube/gallery.html` shows the three ratings and any per-card flags (including a Power outlier badge):
 
 - **Staple** — share of active public cubes (the list's 2% staple floor), shown as a raw percentage.
-- **Options** — 1–5 count of decision points printed on the card: `1 + has target + extra modal modes + distinct alternate-use keywords (kicker, cycling, flashback, evoke, channel, …) + instant/flash`, capped at 5. Static keywords like flying or anthem add nothing.
 - **Power** — Cube Cobra Elo from `export/simpleCardDict.json`, shown raw (1200 baseline, 1300 typical staple, 1500+ strong).
 - **Sets** — number of distinct paper English sets the card was printed in (Scryfall `default_cards`), promo sets not counted separately from their set, shown raw.
 
