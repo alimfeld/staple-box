@@ -1,4 +1,4 @@
-// Shared audit of cube/cubecobra-import.csv against cube/primer.md's rules, creature guardrail, and staple floor.
+// Shared audit of cube/cubecobra-import.csv against cube/primer.md's setup/hard rules, creature guardrail, and staple floor.
 import { execFileSync } from 'node:child_process';
 import {
   ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
@@ -106,7 +106,9 @@ export function runAudit({ checkPlan = true } = {}) {
     if (cardErrors.length) errors.push(`${card.n} — ${cardErrors.join('; ')}`);
     for (const slug of cache.tags[card.o] || []) {
       const t = tagCheckBySlug.get(slug);
-      if (t) warnings.push(`${card.n}: oracle tag ${t.slug} (${t.rule}: ${t.label}) — review (use an include override if intended; confirms the open-ended categories)`);
+      if (!t) continue;
+      const hint = /^§/.test(t.rule) ? 'review (use an include override if intended)' : 'advisory (guiding principle, not enforced)';
+      warnings.push(`${card.n}: oracle tag ${t.slug} (${t.rule}: ${t.label}) — ${hint}`);
     }
     if (!row.Set || !row['Collector Number']) warnings.push(`CSV row missing Set/Collector Number: ${row.name}`);
     if (row.Color && !/^[WUBRG]{1,5}$/.test(row.Color)) warnings.push(`CSV row invalid Color for ${row.name}: ${row.Color}`);

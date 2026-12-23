@@ -1,4 +1,4 @@
-// Hard rules, unambiguous principles, and descriptive stats for the Staple Box.
+// Hard rules (§1-§3 + setup), advisory oracle signals, and descriptive stats for the Staple Box.
 
 export const COLORS = ['W', 'U', 'B', 'R', 'G'];
 export const PAIRS = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'GU'];
@@ -7,14 +7,13 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 
 // Advisory Scryfall Oracle Tag roots (stable UUIDs; slugs may drift). Expanded through the tag hierarchy in refresh.
 export const ORACLE_TAG_CHECKS = [
-  { id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn', rule: 'P2', label: 'grants extra turns' },
-  { id: '333eca4b-cd56-41b5-b250-b3a711e501c1', slug: 'burst-draw', rule: 'P3', label: 'can draw 3+ cards at once' },
-  { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor', rule: 'R4', label: 'searches a library' },
-  { id: '5de06c91-5a7b-42ab-8f55-9d1fbb68cfa7', slug: 'dice-roll', rule: 'R1', label: 'rolls dice' },
-  { id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics', rule: 'R1', label: 'uses poison counters' },
-  { id: '79a091cf-7720-47ca-93ef-5265659ed013', slug: 'face-up-face-down-effects', rule: 'R2', label: 'turns cards face down or over' },
-  { id: '5f1260dd-e1dc-435a-a9ff-ce7172b7a5cd', slug: 'mana-producer', rule: 'R5', label: 'produces mana' },
-  { id: '8c0894c6-7275-4ea9-afbb-fe621e588b5b', slug: 'copy', rule: 'R3', label: 'copies a card or spell' },
+  { id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn', rule: 'principle', label: 'grants extra turns' },
+  { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor', rule: '§2', label: 'searches a library' },
+  { id: '5de06c91-5a7b-42ab-8f55-9d1fbb68cfa7', slug: 'dice-roll', rule: '§1', label: 'rolls dice' },
+  { id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics', rule: '§1', label: 'uses poison counters' },
+  { id: '79a091cf-7720-47ca-93ef-5265659ed013', slug: 'face-up-face-down-effects', rule: '§1', label: 'turns cards face down or over' },
+  { id: '5f1260dd-e1dc-435a-a9ff-ce7172b7a5cd', slug: 'mana-producer', rule: '§3', label: 'produces mana' },
+  { id: '8c0894c6-7275-4ea9-afbb-fe621e588b5b', slug: 'copy', rule: '§1', label: 'copies a card or spell' },
 ];
 
 // Narrow functional oracle tags used for the advisory functional-family warning (exact tag IDs, no hierarchy expansion).
@@ -56,7 +55,6 @@ export const TAG_SIGNAL_GROUPS = [
     { id: '729b31fd-d563-4985-b40b-f1b0941d9156', slug: 'enchantment-engine' },
   ] },
   { name: 'evasion', roots: [{ id: 'c7756471-d290-452f-bfc6-24866c841f28', slug: 'evasion' }] },
-  { name: 'burst', roots: [{ id: '333eca4b-cd56-41b5-b250-b3a711e501c1', slug: 'burst-draw' }] },
   { name: 'counter', roots: [
     { id: '9cbfd4f0-aa13-4d0e-9e57-11d1d482e8a0', slug: 'counters-matter' },
     { id: 'c1100c9e-08bf-4845-9263-1a5f86b9005f', slug: 'gives-p1-p1-counters' },
@@ -82,7 +80,6 @@ export const TAG_SIGNAL_GROUPS = [
     { id: '286edc99-2b19-4a90-8c82-12a6c32f180d', slug: 'coin-flip' },
   ] },
   { name: 'poison', roots: [{ id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics' }] },
-  { name: 'extra-turn', roots: [{ id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn' }] },
   { name: 'face', roots: [{ id: '79a091cf-7720-47ca-93ef-5265659ed013', slug: 'face-up-face-down-effects' }] },
   { name: 'search', roots: [
     { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor' },
@@ -225,14 +222,11 @@ function drawInfo(card) {
     for (const m of line.matchAll(discardRe)) costDiscards += numValue(m[1]);
   }
   let maxLineNet = 0;
-  let maxRaw = 0;
   let unboundedDraw = false;
-  let reduced = costDiscards > 0;
   for (const line of lines) {
     const pile = line.match(pileDraw);
     if (pile) {
       const draws = Math.ceil(numValue(pile[1]) / 2);
-      maxRaw = Math.max(maxRaw, draws);
       maxLineNet = Math.max(maxLineNet, draws);
     }
     const sentences = line.split(/(?<=\.)\s+/);
@@ -253,8 +247,6 @@ function drawInfo(card) {
       for (const m of sentence.matchAll(discardRe)) discards += numValue(m[1]);
       if (variableOut) discards = Math.max(discards, variable ? draws : 3);
       for (const m of sentence.matchAll(putBack)) discards += numValue(m[1]);
-      if (capped || discards > 0) reduced = true;
-      maxRaw = Math.max(maxRaw, draws);
       maxLineNet = Math.max(maxLineNet, draws - discards);
     }
   }
@@ -280,7 +272,7 @@ function drawInfo(card) {
       if (!selfRemoved) engine = true;
     }
   }
-  return { maxNet, maxRaw, engine, reduced };
+  return { maxNet, engine };
 }
 
 const COUNTER_SPELL = /\bcounters?\s+(?:target|that|this|it|them)(?:\s+[\w'-]+){0,4}\s+(?:spell|ability)\b|\bcountered\b|\bcountering\b/gi;
@@ -317,28 +309,28 @@ export function classify(card, signals = null) {
   const allText = `${text}\n${kw.join(' ')}`;
   const isCreatureType = /\bcreature\b/i.test(type);
 
-  // Rule 1: only cards as components.
-  if (/\btokens?\b/i.test(text) || kw.some((k) => TOKEN_KEYWORDS.has(k))) add('r1-token', 'R1', 'creates or references tokens');
-  if (hasCounters(text) || kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter')) add('r1-counter', 'R1', 'uses counters');
-  if (bySignal(['energy'], () => /\{E\}|\benergy\b/i.test(text))) add('r1-energy', 'R1', 'uses energy');
-  if (hasKw('infect', 'toxic') || bySignal(['poison'], () => /\bpoison(?:ed|ous)?\b|\btoxic\b|\binfect\b/i.test(allText))) add('r1-poison', 'R1', 'uses poison');
-  if (hasSig('dice') || /\bcoin\b|\bdice\b|\bd\d+\b|\broll\s+(?:a|one|two|three|\d+)\s+(?:d\d+|six-sided die|die)\b/i.test(text)) add('r1-dice', 'R1', 'flips coins or rolls dice');
-  if (/\b(?:stickers?|attractions?|contraptions?|emblems?|markers?|tickets?|planechase|scheme|vanguard)\b/i.test(text)) add('r1-marker', 'R1', 'needs another accessory');
-  if (/\bland cards?\b/i.test(text)) add('r1-land-card', 'R1', 'references a land card outside the battlefield');
+  // §1: no accessories.
+  if (/\btokens?\b/i.test(text) || kw.some((k) => TOKEN_KEYWORDS.has(k))) add('r1-token', '§1', 'creates or references tokens');
+  if (hasCounters(text) || kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter')) add('r1-counter', '§1', 'uses counters');
+  if (bySignal(['energy'], () => /\{E\}|\benergy\b/i.test(text))) add('r1-energy', '§1', 'uses energy');
+  if (hasKw('infect', 'toxic') || bySignal(['poison'], () => /\bpoison(?:ed|ous)?\b|\btoxic\b|\binfect\b/i.test(allText))) add('r1-poison', '§1', 'uses poison');
+  if (hasSig('dice') || /\bcoin\b|\bdice\b|\bd\d+\b|\broll\s+(?:a|one|two|three|\d+)\s+(?:d\d+|six-sided die|die)\b/i.test(text)) add('r1-dice', '§1', 'flips coins or rolls dice');
+  if (/\b(?:stickers?|attractions?|contraptions?|emblems?|markers?|tickets?|planechase|scheme|vanguard)\b/i.test(text)) add('r1-marker', '§1', 'needs another accessory');
+  if (/\bland cards?\b/i.test(text)) add('r1-land-card', '§1', 'references a land card outside the battlefield');
   const refText = kw.reduce((s, k) => s.replace(new RegExp(`\\b${escapeRe(k)}\\b`, 'gi'), ' '), text);
   const excludedTypeRef = /\b(?:planeswalkers?|sagas?|rooms?|battles?)\b/i;
-  if (excludedTypeRef.test(type) || excludedTypeRef.test(refText)) add('r1-type', 'R1', 'references an excluded card type');
-  if (hasKw('suspend') || /\bsuspend\b/i.test(allText)) add('r1-suspend', 'R1', 'uses suspend');
+  if (excludedTypeRef.test(type) || excludedTypeRef.test(refText)) add('r1-type', '§1', 'references an excluded card type');
+  if (hasKw('suspend') || /\bsuspend\b/i.test(allText)) add('r1-suspend', '§1', 'uses suspend');
 
-  // Rule 2: single face, played as printed.
+  // §1: no sleeves or proxies; play as printed.
   if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k)) || hasSig('face') ||
       /\bface[- ]?down\b|\bturn\b[^.;\n]{0,30}\bface\s+(?:up|down)\b|\bturn\s+(?:it|that card|this card|a card)?\s*over\b|\btransform\b/i.test(text)) {
-    add('r2-face', 'R2', 'double-faced, flip, or face-down effect');
+    add('r1-face', '§1', 'double-faced, flip, or face-down effect');
   }
 
-  // Rule 3: readable state, bounded memory.
+  // §1: state lives on the cards, no hidden memory.
   if (/\bchoose\s+(?:a|an|one)\s+(?:nonland\s+)?(?:card name|creature type|basic land type|land type|card type|type|color|name|word|number)\b|\bas\b[^.;\n]{0,80}\benters\b[^.;\n]{0,80}\bchoose\b|\bchosen\s+(?:color|type|name|creature type|card name)\b/i.test(text)) {
-    add('r3-choice', 'R3', 'needs a chosen name, type, or color');
+    add('r1-choice', '§1', 'needs a chosen name, type, or color');
   }
   if (hasKw('daybound', 'nightbound', 'companion') || hasSig('phasing') ||
       /\bclass\b/i.test(type) || /\blevel\s+\d+\b/i.test(text) ||
@@ -348,44 +340,44 @@ export function classify(card, signals = null) {
       /\bfor the rest of the game\b|\buntil end of game\b/i.test(text) ||
       GY_ORDER.test(text) ||
       /\brooms?\b/i.test(type) || /\bunlock\b/i.test(text)) {
-    add('r3-state', 'R3', 'state or memory not readable from the cards');
+    add('r1-state', '§1', 'state or memory not readable from the cards');
   }
 
   // Adventure cards need an unprinted "on an adventure" state in exile that isn't readable from the card.
   if (layout === 'adventure' || /—\s*adventure\b/i.test(type)) {
-    add('r3-adventure', 'R3', 'adventure card needs an unprinted exile state');
+    add('r1-adventure', '§1', 'adventure card needs an unprinted exile state');
   }
 
   // Copy/clone effects hide the card's own characteristics and need memory to track.
-  if (hasSig('clone') || /\bcopy of\b/i.test(text)) add('r3-copy', 'R3', 'copy/clone effect hides the card\'s characteristics');
+  if (hasSig('clone') || /\bcopy of\b/i.test(text)) add('r1-copy', '§1', 'copy/clone effect hides the card\'s characteristics');
 
   // Leveler-style permanent type/base-P/T changes need an accessory to track; temporary ones end at cleanup.
   if (text.split(/[.\n]/).some((clause) => /\bbecomes?\b[^.\n]*\bwith base power and toughness\b/i.test(clause) && !/\buntil end of turn\b|\bthis turn\b/i.test(clause))) {
-    add('r3-leveler', 'R3', 'permanent type/base-P/T change needs tracking');
+    add('r1-leveler', '§1', 'permanent type/base-P/T change needs tracking');
   }
 
-  // Rule 4: the library is shared; no search/shuffle/scry/surveil/tuck/reorder/put into library/mill.
+  // §2: no library manipulation.
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
   if (cyclingVariant || hasSig('search') ||
-      /\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b/i.test(allText)) add('r4-search', 'R4', 'searches or shuffles a library');
+      /\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b/i.test(allText)) add('r2-search', '§2', 'searches or shuffles a library');
   // Keyword actions: Mill covers dredge; Cascade randomizes the bottom of the shared library.
   if (hasKw('mill') ||
-      /\b(?:puts?|putting|places?|mills?)\b[^.;\n]{0,120}\blibrary\b[^.;\n]{0,80}\bgraveyard\b/i.test(text)) add('r4-mill', 'R4', 'mills from the shared library');
-  if (hasKw('cascade') || hasSig('cascade')) add('r4-cascade', 'R4', 'randomizes the bottom of the shared library');
+      /\b(?:puts?|putting|places?|mills?)\b[^.;\n]{0,120}\blibrary\b[^.;\n]{0,80}\bgraveyard\b/i.test(text)) add('r2-mill', '§2', 'mills from the shared library');
+  if (hasKw('cascade') || hasSig('cascade')) add('r2-cascade', '§2', 'randomizes the bottom of the shared library');
   if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top') ||
       /\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
       /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text)) {
-    add('r4-top', 'R4', 'scries, surveils, tucks, reorders, or puts a card into a library');
+    add('r2-top', '§2', 'scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
-  // Rule 5: mana only from station lands; station lands untouchable; max 3 pips of one color.
+  // §3: no mana acceleration; station lands untouchable; max 3 pips of one color.
   if (hasSig('mana') ||
       /\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text)) {
-    add('r5-mana', 'R5', 'adds mana');
+    add('r3-mana', '§3', 'adds mana');
   }
   if (hasSig('landplay') ||
       /\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bplay\s+any\s+number\s+of\s+lands?\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bland(?: card)?\b[^.;\n]{0,100}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i.test(text)) {
-    add('r5-landplay', 'R5', 'adds land plays or moves a land onto the battlefield');
+    add('r3-landplay', '§3', 'adds land plays or moves a land onto the battlefield');
   }
   let station = hasSig('station');
   const LAND_NOUN = '(?:land(?:\\s+card)?|plains|island|swamp|mountain|forest)s?';
@@ -408,29 +400,24 @@ export function classify(card, signals = null) {
   }
   if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreatures?\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
   if (/\benchant\s+(?:a\s+|an\s+)?(?:basic\s+)?land\b/i.test(text)) station = true;
-  if (station) add('r5-station', 'R5', 'targets or changes a station land');
+  if (station) add('r3-station', '§3', 'targets or changes a station land');
 
   if (hasSig('tax') || /\bcosts?\b[^.;\n]{0,60}\bmore to (?:cast|activate)\b/i.test(text)) {
-    add('r5-tax', 'R5', 'increases spell or ability costs');
+    add('r3-tax', '§3', 'increases spell or ability costs');
   }
 
   const pips = maxPips(card);
-  if (pips >= 4) add('r5-pips', 'R5', `requires ${pips} pips of one color`);
+  if (pips >= 4) add('r3-pips', '§3', `requires ${pips} pips of one color`);
 
   // Format setup: no lands in the shared library, no drafting or booster packs.
-  if (/\bland\b/i.test(cardType(card))) add('setup-land', 'setup', 'land in the library');
-  if (bySignal(['draft'], () => /\bdraft(?:s|ed|ing)?\b|\bbooster pack\b/i.test(text))) add('setup-draft', 'setup', 'draft-matters text does nothing in a Battle Box');
-
-  // Guiding principles with unambiguous clauses.
-  if (hasSig('extra-turn') || /\bextra turn\b/i.test(text)) add('p2-extra-turn', 'P2', 'takes an extra turn');
-  const draw = drawInfo(card);
-  const draw2 = hasSig('burst') || draw.maxNet >= 2;
-  const draw3 = draw.maxNet >= 3 || (hasSig('burst') && draw.maxNet > 0 && !draw.reduced);
-  const drawEngine = hasSig('engine') || draw.engine;
-  if (draw3) add('p3-draw3', 'P3', 'can net draw 3+ cards');
-  if (drawEngine) add('p3-engine', 'P3', 'repeatable draw-1 engine');
+  if (/\bland\b/i.test(cardType(card))) add('setup-land', 'Setup', 'land in the library');
+  if (bySignal(['draft'], () => /\bdraft(?:s|ed|ing)?\b|\bbooster pack\b/i.test(text))) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
 
   // Descriptive stats (not pass/fail).
+  const draw = drawInfo(card);
+  const draw2 = draw.maxNet >= 2;
+  const drawEngine = hasSig('engine') || draw.engine;
+
   const roles = new Set();
   if (bySignal(['sweeper'], () => /\bdestroy all\b|\bexile all\b|\breturn all creatures\b|\bdeals? \d+ damage to each (?:other )?creature\b|\beach player sacrifices a creature\b/i.test(text))) roles.add('sweeper');
   if (bySignal(['counterspell'], () => /\bcounter target\b[^.;\n]{0,40}\bspell\b/i.test(text))) roles.add('counterspell');
@@ -445,7 +432,7 @@ export function classify(card, signals = null) {
   if (bySignal(['trick'], () => /\b(?:gets? \+|target creature gains|creatures you control get \+)\b/i.test(text) && /\binstant\b/i.test(type))) roles.add('trick');
   if (kw.some((k) => EVASION_KEYWORDS.has(k)) || hasSig('evasion') || /\bcan't be blocked\b/i.test(text)) roles.add('evasion');
   if (bySignal(['anthem'], () => /\bcreatures you control get \+/i.test(text))) roles.add('anthem');
-  const locked = flags.some((f) => f.id === 'r3-choice');
+  const locked = flags.some((f) => f.id === 'r1-choice');
   const isModal = !locked && bySignal(['modal'], () => /•|\bchoose (?:one|two|three|one or more|one or both|any number)\b[^\n]*—/i.test(text));
   if (isModal) roles.add('modal');
   const flex = isModal || kw.some((k) => FLEX_KEYWORDS.has(k)) || /\b(?:kicker|multikicker|cycling|flashback|jump-start|evoke|escape|aftermath|unearth|dash|overload|cleave|spree|entwine|escalate|bargain|rebound|investigate|convoke|delve|affinity|emerge)\b/i.test(text) || ['split', 'aftermath'].includes(layout);
