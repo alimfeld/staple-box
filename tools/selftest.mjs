@@ -52,8 +52,8 @@ has(card('You may have this creature enter as a copy of any creature on the batt
 not(card('Copy target instant or sorcery spell. You may choose new targets for the copy.'), 'r1-copy');
 has(card('{R/W}: This creature becomes a Kithkin Spirit with base power and toughness 2/2.'), 'r1-leveler');
 not(card('Until end of turn, this creature becomes a Dragon with base power and toughness 4/4.'), 'r1-leveler');
-has(card('X', { m: '{W}{W}{W}{W}' }), 'r3-pips');
-not(card('X', { m: '{W/U}{W/U}{W/U}{W/U}' }), 'r3-pips');
+has(card('X', { m: '{W}{W}{W}{W}' }), 'setup-pips');
+not(card('X', { m: '{W/U}{W/U}{W/U}{W/U}' }), 'setup-pips');
 has(card('Flip a coin. If you win the flip, draw a card.'), 'r1-dice');
 has(card('Scry 2.'), 'r2-top');
 not(card('Exile the top card of your library. You may play it this turn.'), 'r2-top');

@@ -411,7 +411,7 @@ export function classify(card, signals = null) {
     add('r2-top', '§2', 'privately looks at or leaves top cards revealed, scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
-  // §3: no acceleration (mana or extra turns); station lands untouchable except untapping; max 3 pips of one color.
+  // §3: no acceleration (mana or extra turns); station lands untouchable except untapping.
   if (tagOnly(['mana'], () =>
       /\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text))) {
     add('r3-mana', '§3', 'adds mana');
@@ -447,13 +447,12 @@ export function classify(card, signals = null) {
   }
   if (station) add('r3-station', '§3', 'targets or changes a station land');
 
-  const pips = maxPips(card);
-  if (pips >= 4) add('r3-pips', '§3', `requires ${pips} pips of one color`);
-
-  // Format setup: no land cards in any zone, no drafting or booster packs.
+  // Format setup: no land cards in any zone, no drafting or booster packs, station mana caps colored pips.
   if (/\bland\b/i.test(cardType(card))) add('setup-land', 'Setup', 'land in the library');
   if (/\bland cards?\b/i.test(text)) add('setup-land-card', 'Setup', 'references a land card outside the battlefield');
   if (tagOnly(['draft'], () => /\bdraft(?:s|ed|ing)?\b|\bbooster pack\b/i.test(text))) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
+  const pips = maxPips(card);
+  if (pips >= 4) add('setup-pips', 'Setup', `requires ${pips} pips of one color`);
 
   // Descriptive stats (not pass/fail).
   const draw = drawInfo(card);
