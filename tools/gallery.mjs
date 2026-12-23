@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import {
   ROOT, readCsv, loadCache, loadOverrides, overridesFor, resolveFlags,
-  stapleInfo, mainboardRows, fixedStationRows, norm, eloSummary, BALANCE,
+  stapleInfo, mainboardRows, fixedStationRows, norm, BALANCE,
   isCreature, classifyCard, comparePopularity,
 } from './lib.mjs';
 import { ORACLE_TAG_CHECKS, cardType } from './rules.mjs';
@@ -50,7 +50,7 @@ function scryfallImage(set, num) {
   return set && num ? `https://api.scryfall.com/cards/${encodeURIComponent(set)}/${encodeURIComponent(num)}?format=image&version=normal` : '';
 }
 
-function cardInfo(card, outlier) {
+function cardInfo(card) {
   const cls = classifyCard(cache, card);
   const cardOverrides = overridesFor(overrides, card.n);
   const { active, waived } = resolveFlags(cls, cardOverrides);
@@ -62,7 +62,6 @@ function cardInfo(card, outlier) {
     const t = tagCheckBySlug.get(slug);
     if (t) flags.push({ kind: 'oracle', text: `Oracle: ${t.label}`, title: `${t.rule} ${t.slug}` });
   }
-  if (outlier) flags.push({ kind: 'balance', text: `Power outlier (Elo ${Math.round(card.elo)})`, title: `Above pool median + ${BALANCE.eloOutlierDelta}` });
   const si = stapleInfo(card, cache.stats);
   return {
     cls,
@@ -80,8 +79,6 @@ function cardInfo(card, outlier) {
 
 const mainRows = mainboardRows(rows);
 const stationRows = fixedStationRows(rows);
-const mainCardObjects = mainRows.map((r) => cache.byName.get(norm(r.name))).filter(Boolean);
-const outlierIds = new Set(eloSummary(mainCardObjects).outliers.map((c) => c.o));
 const mainNames = new Set(mainRows.map((r) => norm(r.name)));
 const stationNames = new Set(stationRows.map((r) => norm(r.name)));
 
@@ -111,7 +108,7 @@ function rowDisplay(r, info) {
 }
 
 function cacheDisplay(card) {
-  const info = cardInfo(card, outlierIds.has(card.o));
+  const info = cardInfo(card);
   const pr = card.pr || {};
   const colors = card.i?.length ? card.i : (card.c || []);
   const type = card.t || '';
@@ -135,7 +132,7 @@ function cacheDisplay(card) {
 
 const cards = mainRows.map((r) => {
   const cached = cache.byName.get(norm(r.name));
-  return rowDisplay(r, cached ? cardInfo(cached, outlierIds.has(cached.o)) : null);
+  return rowDisplay(r, cached ? cardInfo(cached) : null);
 });
 const stationCards = stationRows.map((r) => rowDisplay(r, null));
 
@@ -264,14 +261,16 @@ const html = `<!doctype html>
   .meta { padding: 8px 10px 10px; }
   .name { font-weight: 600; }
   .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .ratings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .rating { font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+  .bars { display: grid; gap: 4px; margin-top: 6px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12px; }
+  .bar-val { color: var(--muted); }
+  .bar-track { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 2px; }
+  .bar-fill { height: 100%; border-radius: 3px; }
   .flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .flag { font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
   .flag.active { border-color: #c0392b; color: #e74c3c; }
   .flag.waived { border-color: #27ae60; color: #2ecc71; }
   .flag.oracle { border-color: #b8860b; color: #d4a017; }
-  .flag.balance { border-color: #c0392b; color: #e74c3c; }
   .flag.override { border-color: #d35400; color: #e67e22; }
   .miss { padding: 12px; color: var(--muted); }
   .empty { padding: 20px 0; color: var(--muted); }
@@ -292,7 +291,7 @@ const html = `<!doctype html>
   <h1>The Staple Box — Card Gallery</h1>
   <input id="q" type="search" placeholder="Search name, type, set…" aria-label="Search cards">
   <nav class="tabs" id="tabs" aria-label="Card lists"></nav>
-  <div class="legend">Staple = share of active cubes · Power = Cube Cobra Elo (advisory) · Sets = distinct paper English sets · Roles and theme tags are heuristic summaries in the Stats tab · Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}</div>
+  <div class="legend">Staple = share of active cubes · Power = Cube Cobra Elo (advisory) · Sets = distinct paper English sets · Bars: position within current Mainboard min–max, blue = low → red = high · Roles and theme tags are heuristic summaries in the Stats tab · Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}</div>
   <div class="legend">${cards.length} library cards · ${stationCards.length} fixed station entries · Maybeboard/Missed = top ${TOP_N} by staple share</div>
 </header>
 <main id="root"></main>
@@ -311,6 +310,16 @@ const SHARDS = ${json(Object.values(SHARD_MAP))};
 const TABS = ${json(TABS)};
 const STATS_SUB = ${json(STATS_SUB)};
 const WARNING_GROUPS = ${json(WARNING_GROUPS)};
+const BAR_METRICS = [
+  { key: 'staple', label: 'Staple', fmt: (v) => v.toFixed(2) + '%' },
+  { key: 'elo', label: 'Power', fmt: (v) => String(v) },
+  { key: 'sets', label: 'Sets', fmt: (v) => String(v) },
+];
+const BAR_RANGE = {};
+for (const m of BAR_METRICS) {
+  const vals = CARDS.map((c) => c.ratings && c.ratings[m.key]).filter((v) => typeof v === 'number');
+  BAR_RANGE[m.key] = [Math.min(...vals), Math.max(...vals)];
+}
 const state = { tab: 'Mainboard', mainSub: 'All', maybeSub: 'All', missedSub: 'All', q: '' };
 const root = document.getElementById('root');
 const tabsEl = document.getElementById('tabs');
@@ -514,13 +523,28 @@ function renderCard(c, grid) {
   meta.appendChild(el('div', 'sub', 'MV ' + c.cmc + ' · ' + (c.color || '—') + (c.print ? ' · ' + c.print : '') + (c.rarity ? ' · ' + c.rarity : '')));
   meta.appendChild(el('div', 'sub', c.type));
   if (c.ratings) {
-    const ratings = el('div', 'ratings');
-    const staple = el('span', 'rating', 'Staple ' + c.ratings.staple.toFixed(2) + '%');
-    if (c.staple) staple.title = c.staple.count + ' / ' + c.staple.total + ' active cubes';
-    ratings.appendChild(staple);
-    ratings.appendChild(el('span', 'rating', 'Power ' + (c.ratings.elo == null ? '—' : c.ratings.elo)));
-    ratings.appendChild(el('span', 'rating', 'Sets ' + (c.ratings.sets == null ? '—' : c.ratings.sets)));
-    meta.appendChild(ratings);
+    const bars = el('div', 'bars');
+    for (const m of BAR_METRICS) {
+      const v = c.ratings[m.key];
+      const row = el('div', 'bar-row');
+      const head = el('div', 'bar-head');
+      head.appendChild(el('span', null, m.label));
+      head.appendChild(el('span', 'bar-val', v == null ? '—' : m.fmt(v)));
+      row.appendChild(head);
+      const track = el('div', 'bar-track');
+      const fill = el('div', 'bar-fill');
+      if (v != null && Number.isFinite(v)) {
+        const range = BAR_RANGE[m.key];
+        const t = range[1] > range[0] ? Math.min(1, Math.max(0, (v - range[0]) / (range[1] - range[0]))) : 0;
+        fill.style.width = (t * 100).toFixed(1) + '%';
+        fill.style.background = 'hsl(' + Math.round(210 * (1 - t)) + ' 75% 50%)';
+      }
+      track.appendChild(fill);
+      row.appendChild(track);
+      if (m.key === 'staple' && c.staple) row.title = c.staple.count + ' / ' + c.staple.total + ' active cubes';
+      bars.appendChild(row);
+    }
+    meta.appendChild(bars);
   }
   if (c.flags && c.flags.length) {
     const flags = el('div', 'flags');
