@@ -19,6 +19,7 @@ In short: rank every card purely by cube popularity, throw out anything that bre
 ```
 .
 ├── README.md
+├── Makefile                   # target shortcuts for the tools below
 ├── cube/
 │   ├── primer.md              # standalone Cube Cobra overview (rules, guidelines, setup, pool structure)
 │   └── cubecobra-import.csv   # 180 mainboard cards + fixed station entries
@@ -40,7 +41,7 @@ In short: rank every card purely by cube popularity, throw out anything that bre
 
 ## Tooling
 
-Requires only Node.js (no dependencies, no install step). Run commands from the repository root:
+Requires only Node.js (no dependencies, no install step). Run commands from the repository root, either directly or via the `Makefile` targets:
 
 ```bash
 node tools/refresh.mjs          # download public Cube Cobra + Scryfall exports; rebuild cache
@@ -50,6 +51,14 @@ node tools/plan.mjs --write     # apply the proposal to cube/cubecobra-import.cs
 node tools/why.mjs "<card>"     # explain inclusion, flags, staple share, overrides
 node tools/gallery.mjs          # build cube/gallery.html (open in a browser)
 node tools/selftest.mjs         # run rule/grouping self-checks
+
+make refresh                    # same as node tools/refresh.mjs
+make check                      # same as node tools/check.mjs
+make plan                       # same as node tools/plan.mjs
+make plan-write                 # same as node tools/plan.mjs --write
+make why CARD="<card>"          # same as node tools/why.mjs "<card>"
+make gallery                    # same as node tools/gallery.mjs
+make selftest                   # same as node tools/selftest.mjs
 ```
 
 - **Change the pool size or creature guardrail**: edit `config/config.json`, keep `cube/primer.md` in sync, then run `node tools/plan.mjs` and apply.
