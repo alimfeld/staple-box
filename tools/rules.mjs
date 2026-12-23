@@ -148,6 +148,8 @@ const TOKEN_KEYWORDS = new Set(['living weapon', 'investigate', 'incubate', 'ama
 const COUNTER_KEYWORDS = new Set(['undying', 'persist', 'infect', 'toxic', 'poisonous', 'wither', 'graft', 'modular', 'sunburst', 'fabricate', 'evolve', 'adapt', 'bolster', 'support', 'outlast', 'scavenge', 'unleash', 'monstrosity', 'tribute', 'bloodthirst', 'renown', 'mentor', 'training', 'backup', 'riot', 'devour', 'amass', 'incubate', 'vanishing', 'fading', 'connive', 'proliferate']);
 const EVASION_KEYWORDS = new Set(['flying', 'trample', 'menace', 'intimidate', 'fear', 'shadow', 'horsemanship']);
 const FLEX_KEYWORDS = new Set(['kicker', 'multikicker', 'cycling', 'flashback', 'jump-start', 'evoke', 'escape', 'aftermath', 'unearth', 'dash', 'overload', 'cleave', 'spree', 'entwine', 'escalate', 'bargain', 'rebound', 'investigate', 'convoke', 'delve', 'affinity', 'emerge']);
+// Choice mechanics that add an option to the 1–5 Options rating (distinct keywords; cycling variants count once).
+const OPTION_KEYWORDS = /\b(?:kicker|multikicker|flashback|jump-start|evoke|escape|unearth|dash|overload|cleave|spree|entwine|escalate|bargain|bestow|plot|suspend|madness|retrace|buyback|rebound|investigate|channel|aftermath|\w*cycling)\b/gi;
 const FACE_LAYOUTS = new Set(['transform', 'modal_dfc', 'meld', 'flip', 'reversible', 'double_faced_token']);
 const FACE_KEYWORDS = new Set(['morph', 'megamorph', 'manifest', 'manifest dread', 'disguise', 'cloak', 'foretell', 'transform']);
 
@@ -365,8 +367,8 @@ export function classify(card, signals = null) {
   const kset = new Set(kw);
   const hasKw = (...words) => words.some((w) => kset.has(w));
   const hasSig = (...names) => signals !== null && names.some((n) => signals.includes(n));
-  // Priority: keywords first, then tag signals if loaded, then regex fallback.
-  const bySignal = (names, regexFallback) => (signals !== null ? hasSig(...names) : regexFallback());
+  // Tag signals when present, always falling back to regex for untagged cards.
+  const bySignal = (names, regexFallback) => hasSig(...names) || regexFallback();
   const layout = (card.l || '').toLowerCase();
   const allText = `${text}\n${kw.join(' ')}`;
   const isCreatureType = /\bcreature\b/i.test(type);
@@ -503,9 +505,14 @@ export function classify(card, signals = null) {
   if (isModal) roles.add('modal');
   const flex = isModal || kw.some((k) => FLEX_KEYWORDS.has(k)) || /\b(?:kicker|multikicker|cycling|flashback|jump-start|evoke|escape|aftermath|unearth|dash|overload|cleave|spree|entwine|escalate|bargain|rebound|investigate|convoke|delve|affinity|emerge)\b/i.test(text) || ['split', 'aftermath'].includes(layout);
   if (flex) roles.add('flex');
-  const versatileCount = VERSATILE_ROLES.filter((r) => roles.has(r)).length;
-  const versatility = Math.min(5, 1 + (versatileCount >= 1 ? 1 : 0) + Math.min(2, Math.max(0, versatileCount - 1)) + (flex ? 1 : 0));
   if (VERSATILE_ROLES.filter((r) => roles.has(r)).length >= 2) roles.add('multirole');
+  // Options 1–5: decision points the controller chooses (targets, modes, alternate uses, instant/flash).
+  const bullets = (text.match(/•/g) || []).length;
+  const chooseNum = text.match(/\bchoose\s+(two|three|four)\b/i);
+  const modeExtra = bullets >= 2 ? bullets - 1 : (chooseNum ? ['two', 'three', 'four'].indexOf(chooseNum[1].toLowerCase()) + 1 : 0);
+  const optionKeywords = new Set((`${text}\n${kw.join(' ')}`.match(OPTION_KEYWORDS) || []).map((m) => m.toLowerCase().replace(/\w*cycling/, 'cycling')));
+  const instantOrFlash = /\binstant\b/i.test(type) || kset.has('flash') || /\bflash\b/i.test(text);
+  const options = Math.min(5, 1 + (/\btarget\b/i.test(text) ? 1 : 0) + modeExtra + optionKeywords.size + (instantOrFlash ? 1 : 0));
   if (['removal', 'sweeper', 'counterspell', 'draw2', 'engine', 'trick', 'evasion', 'theft', 'reanimate', 'discard', 'modal', 'flex', 'multirole'].some((r) => roles.has(r))) roles.add('functional');
 
   return {
@@ -518,7 +525,7 @@ export function classify(card, signals = null) {
     lockedChoice: locked,
     modal: isModal,
     flex,
-    versatility,
+    options,
     drawNet: draw.maxNet,
     engine: drawEngine,
   };

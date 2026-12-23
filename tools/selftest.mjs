@@ -104,11 +104,11 @@ has(card('X', { k: ['Plainscycling'] }), 'r4-search');
 not(card('', { t: 'Creature — Eldrazi', k: ['Battle Cannon'] }), 'r1-type');
 assert.equal(classify(card('Choose two target creature cards in your graveyard. Return them to your hand.')).modal, false);
 
-// Signals: keywords first, then tags, regex only as fallback.
+// Signals: tags when present, regex fallback always runs for untagged cards.
 assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
 assert.ok(classify(card('Dark Confidant text'), ['engine']).flags.some((f) => f.id === 'p3-engine'));
 assert.ok(classify(card('Life text'), ['station']).flags.some((f) => f.id === 'r5-station'));
-assert.ok(!classify(card('Destroy target creature.'), []).roles.includes('removal'));
+assert.ok(classify(card('Destroy target creature.'), []).roles.includes('removal'));
 assert.ok(classify(card('Destroy target creature.')).roles.includes('removal'));
 assert.ok(classify(card(''), ['modal']).modal);
 assert.ok(classify(card('When this creature enters, draw a card.'), ['burst']).flags.some((f) => f.id === 'p3-draw3'));
@@ -141,11 +141,17 @@ assert.ok(vortexTags.has('lifegain-hate') && !vortexTags.has('lifegain-target'))
 assert.ok(themeTags(card('You gain 2 life.')).has('lifegain-target'));
 assert.ok(themeTags(card('', { t: 'Creature — Spider', k: ['Reach'] })).has('flying-reach'));
 
-assert.equal(classify(card('', { t: 'Creature — Bear' })).versatility, 1);
-assert.equal(classify(card('Destroy target creature.')).versatility, 2);
-assert.equal(classify(card('Choose one —\n• Destroy target creature.\n• Destroy target artifact.')).versatility, 3);
-assert.equal(classify(card('Flying\nWhen this creature enters, draw two cards.', { t: 'Creature — Elemental', k: ['Flying', 'Evoke'] })).versatility, 4);
-assert.equal(classify(card('Choose one —\n• Counter target spell.\n• Draw a card.')).versatility, 5);
+// Options 1–5: decision points (target, modes, alternate uses, instant/flash); static keywords add none.
+assert.equal(classify(card('', { t: 'Creature — Bear' })).options, 1);
+assert.equal(classify(card('Flying', { t: 'Creature — Bird', k: ['Flying'] })).options, 1);
+assert.equal(classify(card('Destroy target creature.', { t: 'Sorcery' })).options, 2);
+assert.equal(classify(card('Destroy target creature.')).options, 3);
+assert.equal(classify(card('Choose one —\n• Destroy target creature.\n• Destroy target artifact.', { t: 'Sorcery' })).options, 3);
+assert.equal(classify(card('Flying\nWhen this creature enters, draw two cards.', { t: 'Creature — Elemental', k: ['Flying', 'Evoke'] })).options, 2);
+assert.equal(classify(card('Choose one —\n• Counter target spell.\n• Draw a card.')).options, 4);
+assert.equal(classify(card('Kicker {2}\nThis spell deals 3 damage to any target.')).options, 4);
+assert.equal(classify(card('Kicker {2}\nThis spell deals 3 damage to any target. Flashback {4}')).options, 5);
+assert.equal(classify(card('{1}, {T}: Untap another target artifact.\n{3}, {T}: Target creature can\'t be blocked this turn.', { t: 'Artifact' })).options, 2);
 
 assert.equal(groupOfColors([]), 'C');
 assert.equal(groupOfColors(['W']), 'W');

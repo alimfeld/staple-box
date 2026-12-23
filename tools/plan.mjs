@@ -44,24 +44,21 @@ function isLegal(card) {
   return active.length === 0 && (stapleInfo(card, cache.stats).ok || stapleAllowedFor(card)) && card.pr?.s && card.pr?.c;
 }
 
-const supportScore = (cls) => {
-  if (!cls) return 0;
-  const r = new Set(cls.roles);
-  return (r.has('multirole') ? 2 : 0) + (r.has('modal') ? 1 : 0) + (r.has('flex') ? 1 : 0);
-};
-const cutCmp = (a, b) =>
-  (a.si?.count ?? 0) - (b.si?.count ?? 0) ||
-  supportScore(a.cls) - supportScore(b.cls) ||
+const BAND_PCT = 0.25;
+const eloOf = (c) => (Number.isFinite(c?.elo) ? c.elo : 0);
+const bandOf = (si) => Math.floor(((si?.pct ?? 0) + 1e-9) / BAND_PCT);
+// Selection order: 0.25pp popularity band, then Options, Elo, MV near 3, name.
+const ranked = (a, b) =>
+  bandOf(b.si) - bandOf(a.si) ||
+  (b.cls?.options ?? 0) - (a.cls?.options ?? 0) ||
+  eloOf(b.card) - eloOf(a.card) ||
   Math.abs((a.cls?.mv ?? 0) - 3) - Math.abs((b.cls?.mv ?? 0) - 3) ||
-  a.card.n.localeCompare(b.card.n);
-const addCmp = (a, b) =>
-  (b.si?.count ?? 0) - (a.si?.count ?? 0) ||
-  supportScore(b.cls) - supportScore(a.cls) ||
-  Math.abs((a.cls?.mv ?? 0) - 3) - Math.abs((b.cls?.mv ?? 0) - 3) ||
-  a.card.n.localeCompare(b.card.n);
+  String(a.card?.n || a.row?.name).localeCompare(String(b.card?.n || b.row?.name));
+const cutCmp = (a, b) => ranked(b, a);
 
 const cuts = [];
 const adds = [];
+const forcedAdds = [];
 const planErrors = [];
 
 // Forced cuts: excluded, rule violations, below staple floor, unknown, multi-color mismatch, duplicates.
@@ -96,93 +93,64 @@ for (const o of overrides.filter((x) => x.action === 'include')) {
   if (isExcluded(card.n)) { planErrors.push(`include/exclude conflict for ${card.n}`); continue; }
   if (!isLegal(card)) { planErrors.push(`include override: ${card.n} is not legal/stapled for the pool`); continue; }
   if (groupOfCard(card).startsWith('X:')) { planErrors.push(`include override: ${card.n} has more than two colors`); continue; }
-  adds.push({ row: null, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: true, dupExempt: duplicateExempt(card.n), reason: 'include override' });
+  forcedAdds.push({ row: null, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: true, dupExempt: duplicateExempt(card.n), reason: 'include override' });
 }
 
-const selected = [...entries, ...adds];
-const protectedNames = (e) => e.forcedAdd || isForcedInclude(e.row?.name || e.card?.n);
 const cardName = (e) => e.card?.n || e.row?.name;
-
-// Near-duplicate cap: at most one non-exempt card per functional cluster.
-const dupMembers = new Map();
-for (const e of selected) {
-  if (e.dupExempt) continue;
-  const cid = clusterOf(e.card);
-  if (cid === undefined) continue;
-  if (!dupMembers.has(cid)) dupMembers.set(cid, []);
-  dupMembers.get(cid).push(e);
-}
-for (const members of dupMembers.values()) {
-  if (members.length < 2) continue;
-  const protectedMembers = members.filter(protectedNames);
-  if (protectedMembers.length >= 2) {
-    planErrors.push(`duplicate cluster: ${protectedMembers.map(cardName).join(' and ')} are near-duplicates (add an allow duplicate override to keep both)`);
-    continue;
-  }
-  members.sort(cutCmp);
-  const keep = protectedMembers[0] || members[members.length - 1];
-  for (const e of members) {
-    if (e === keep) continue;
-    selected.splice(selected.indexOf(e), 1);
-    cuts.push({ ...e, reason: `near-duplicate of ${cardName(keep)}` });
-  }
-}
-
-const counts = {};
-for (const e of selected) counts[e.group] = (counts[e.group] || 0) + 1;
-
-const clusterTaken = (card) => {
-  const cid = clusterOf(card);
-  if (cid === undefined) return false;
-  return selected.some((e) => !e.dupExempt && clusterOf(e.card) === cid);
+const protectedNames = (e) => e.forcedAdd || isForcedInclude(cardName(e));
+const rowByName = new Map(baselineRows.map((r) => [norm(r.name), r]));
+const entryForCard = (card) => {
+  const row = rowByName.get(norm(card.n)) || null;
+  return { row, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: false, dupExempt: duplicateExempt(card.n), reason: '' };
 };
-const blockedByCluster = (c) => !c.dupExempt && clusterTaken(c.card);
 
-// Cut over-quota groups, lowest staple / flexibility first.
-for (const g of Object.keys(expected)) {
-  const target = expected[g];
-  while ((counts[g] || 0) > target) {
-    const pool = selected.filter((e) => e.group === g && !protectedNames(e)).sort(cutCmp);
-    if (!pool.length) {
-      planErrors.push(`quota ${groupLabel(g)}: protected/included cards exceed target ${target} (${counts[g] || 0})`);
-      break;
-    }
-    const victim = pool[0];
-    selected.splice(selected.indexOf(victim), 1);
-    counts[g] = (counts[g] || 0) - 1;
-    cuts.push({ ...victim, reason: `over quota ${groupLabel(g)} (${counts[g] + 1} > ${target})` });
-  }
-}
-
-// Build candidate pool once: legal, stapled, printable, not in baseline or excluded.
-const candidates = [];
-for (const card of cache.cards) {
-  const key = norm(card.n);
-  if (baselineNames.has(key) || isExcluded(card.n)) continue;
-  if (!isLegal(card)) continue;
+// Legal pool for every expected group (baseline cards included: each run re-ranks full groups).
+const poolByGroup = {};
+for (const card of cache.byName.values()) {
+  if (isExcluded(card.n) || !isLegal(card)) continue;
   const g = groupOfCard(card);
   if (!(g in expected)) continue;
-  candidates.push({ row: null, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: g, forcedAdd: false, dupExempt: duplicateExempt(card.n), reason: '' });
+  (poolByGroup[g] ||= []).push(entryForCard(card));
 }
-const candidateByGroup = {};
-for (const c of candidates) (candidateByGroup[c.group] ||= []).push(c);
-for (const g of Object.keys(candidateByGroup)) candidateByGroup[g].sort(addCmp);
+for (const g of Object.keys(poolByGroup)) poolByGroup[g].sort(ranked);
 
-// Add under-quota groups, best staple share and flexibility first.
+const selected = [];
+const chosen = new Set();
+const clusterBlocked = (card, ignore = null) => {
+  const cid = clusterOf(card);
+  if (cid === undefined || duplicateExempt(card.n)) return false;
+  return selected.some((e) => e !== ignore && !e.dupExempt && clusterOf(e.card) === cid);
+};
+const take = (e) => { selected.push(e); chosen.add(norm(cardName(e))); };
+
+// Protected cards first: include overrides and their baseline copies.
+for (const e of [...entries.filter((x) => isForcedInclude(cardName(x))), ...forcedAdds]) {
+  if (clusterBlocked(e.card)) {
+    planErrors.push(`duplicate cluster: ${cardName(e)} is a near-duplicate of another protected card (add an allow duplicate override to keep both)`);
+    continue;
+  }
+  take(e);
+  if (e.forcedAdd) adds.push(e);
+}
+
+// Full re-rank per group, preserving the group's creature/spell split from the baseline.
 for (const g of Object.keys(expected)) {
   const target = expected[g];
-  while ((counts[g] || 0) < target) {
-    const list = candidateByGroup[g] || [];
-    const next = list.find((c) => !selected.some((e) => norm(e.card?.n || e.row?.name) === norm(c.card.n)) && !blockedByCluster(c));
-    if (!next) {
-      planErrors.push(`quota ${groupLabel(g)}: need ${target - (counts[g] || 0)} more legal staple candidate(s), none available`);
-      break;
-    }
-    const reason = `under quota ${groupLabel(g)} (${counts[g] || 0} -> ${target})`;
-    selected.push({ ...next, reason });
-    counts[g] = (counts[g] || 0) + 1;
-    adds.push({ ...next, reason });
+  const kept = selected.filter((e) => e.group === g);
+  if (kept.length > target) {
+    planErrors.push(`quota ${groupLabel(g)}: protected/included cards exceed target ${target} (${kept.length})`);
+    continue;
   }
+  const slots = target - kept.length;
+  const baseCreatures = entries.filter((e) => e.group === g && isCreature(e.card)).length + forcedAdds.filter((e) => e.group === g && isCreature(e.card)).length;
+  const wantCreatures = Math.min(slots, Math.max(0, baseCreatures - kept.filter((e) => isCreature(e.card)).length));
+  const avail = (poolByGroup[g] || []).filter((e) => !chosen.has(norm(cardName(e))) && !clusterBlocked(e.card));
+  const next = [];
+  const pick = (e) => { take(e); next.push(e); };
+  for (const e of avail.filter((x) => isCreature(x.card))) { if (next.length >= wantCreatures) break; if (!clusterBlocked(e.card)) pick(e); }
+  for (const e of avail.filter((x) => !isCreature(x.card))) { if (next.length >= slots) break; if (!clusterBlocked(e.card)) pick(e); }
+  for (const e of avail) { if (next.length >= slots) break; if (chosen.has(norm(cardName(e))) || clusterBlocked(e.card)) continue; pick(e); }
+  if (next.length < slots) planErrors.push(`quota ${groupLabel(g)}: need ${slots - next.length} more legal staple candidate(s), none available`);
 }
 
 // Structure: global creature target and per-color creature range, via within-group swaps.
@@ -192,16 +160,18 @@ const totalCreatures = () => selected.filter((e) => isCreature(e.card)).length;
 const cutVictim = (g, type) => selected
   .filter((e) => e.group === g && !protectedNames(e) && isCreature(e.card) === (type === 'creature'))
   .sort(cutCmp)[0];
-const addCandidate = (g, type) => (candidateByGroup[g] || [])
-  .find((c) => !selected.some((e) => norm(e.card?.n || e.row?.name) === norm(c.card.n)) && !blockedByCluster(c) && isCreature(c.card) === (type === 'creature'));
+const addCandidate = (g, type) => (poolByGroup[g] || [])
+  .find((c) => !chosen.has(norm(cardName(c))) && !clusterBlocked(c.card) && isCreature(c.card) === (type === 'creature'));
 function swap(g, cutType, addType, reason) {
   const victim = cutVictim(g, cutType);
   if (!victim) return `no ${cutType} to cut`;
   const add = addCandidate(g, addType);
   if (!add) return `no legal ${addType} staple to add`;
   selected.splice(selected.indexOf(victim), 1);
+  chosen.delete(norm(cardName(victim)));
   cuts.push({ ...victim, reason });
   selected.push({ ...add, reason });
+  chosen.add(norm(cardName(add)));
   adds.push({ ...add, reason });
   return null;
 }
@@ -228,6 +198,19 @@ while (totalCreatures() < structure.creaturesMin) {
   const g = cutGroups('spell', (g) => !COLORS.includes(g) || creaturesIn(g) < structure.perColorCreatureMax)[0];
   const err = g ? swap(g, 'spell', 'creature', `structure: creatures ${totalCreatures()} < ${structure.creaturesMin}`) : 'no swap available';
   if (err) { planErrors.push(`structure: ${err}`); break; }
+}
+
+// Report cuts/adds from the re-rank (forced cuts already recorded).
+for (const e of entries) {
+  const name = cardName(e);
+  if (chosen.has(norm(name))) continue;
+  if (cuts.some((c) => norm(cardName(c)) === norm(name))) continue;
+  cuts.push({ ...e, reason: `outranked in ${groupLabel(e.group)}` });
+}
+for (const e of selected) {
+  const name = cardName(e);
+  if (baselineNames.has(norm(name)) || adds.some((a) => norm(a.card.n) === norm(name))) continue;
+  adds.push({ ...e, reason: `ranked into ${groupLabel(e.group)}` });
 }
 
 // Report.

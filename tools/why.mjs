@@ -42,7 +42,7 @@ if (!row || row.board === 'mainboard') {
     if (waived.length) console.log(`Waived by allow overrides: ${waived.map((f) => f.id).join(', ')}`);
     console.log(`Active flags: ${active.length ? active.map((f) => f.id).join(', ') : 'none'}`);
     const roles = cls.roles.filter((r) => !['creature', 'instant', 'sorcery', 'artifact', 'enchantment', 'land'].includes(r));
-    console.log(`Roles/stats: ${roles.length ? roles.join(', ') : 'none'} | MV ${cls.mv} | max pips ${cls.pips}`);
+    console.log(`Roles/stats: ${roles.length ? roles.join(', ') : 'none'} | Options ${cls.options}/5 | MV ${cls.mv} | max pips ${cls.pips}`);
     console.log(`Near-duplicates: ${clusterMates.length ? clusterMates.map((c) => c.n).join(', ') : 'none'}`);
     if (row?.board === 'mainboard') {
       console.log(`Mainboard: present; quota target for ${groupLabel(groupOfCard(card))} is ${expectedGroups(config)[groupOfCard(card)] ?? 'n/a'}`);

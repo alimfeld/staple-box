@@ -24,7 +24,7 @@ const SHARD_MAP = { WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 
 const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless', 'Lands'];
 const BLOCKED_TAB = 'Rule-Blocked Gems';
 const MISSED_TAB = 'Missed 180';
-const GEM_BARS = { stapleMin: 10, versMin: 3, eloMin: 1275, eloMax: 1533 };
+const GEM_BARS = { stapleMin: 10, eloMin: 1275, eloMax: 1533 };
 const GEMS_CATEGORIES = ['All', ...CATEGORIES.filter((c) => c !== 'Lands')];
 const CATEGORY_QUOTA = {
   White: config.colors.W, Blue: config.colors.U, Black: config.colors.B,
@@ -73,7 +73,7 @@ function cardInfo(card, outlier) {
     staple: { count: si.count, total: si.total },
     ratings: {
       staple: Number(si.pct.toFixed(2)),
-      vers: cls.versatility,
+      options: cls.options,
       elo: Number.isFinite(card.elo) ? Math.round(card.elo) : null,
       sets: Number.isFinite(card.sets) ? card.sets : null,
     },
@@ -151,14 +151,14 @@ const minmax = (values) => {
   return (v) => (hi === lo ? 0 : (v - lo) / (hi - lo));
 };
 const normStaple = minmax(blockedPool.map((x) => x.info.ratings.staple));
-const normVers = minmax(blockedPool.map((x) => x.info.ratings.vers));
+const normOptions = minmax(blockedPool.map((x) => x.info.ratings.options));
 const normElo = minmax(blockedPool.map((x) => x.info.ratings.elo));
 for (const x of blockedPool) {
-  x.score = (normStaple(x.info.ratings.staple) + normVers(x.info.ratings.vers) + normElo(x.info.ratings.elo)) / 3;
+  x.score = (normStaple(x.info.ratings.staple) + normOptions(x.info.ratings.options) + normElo(x.info.ratings.elo)) / 3;
 }
 blockedPool.sort((a, b) => b.score - a.score || b.info.ratings.staple - a.info.ratings.staple || a.card.n.localeCompare(b.card.n));
 const isGem = (ratings) =>
-  ratings.staple >= GEM_BARS.stapleMin && ratings.vers >= GEM_BARS.versMin &&
+  ratings.staple >= GEM_BARS.stapleMin &&
   ratings.elo != null && ratings.elo >= GEM_BARS.eloMin && ratings.elo <= GEM_BARS.eloMax;
 
 function blockedDisplay(x) {
@@ -213,20 +213,16 @@ for (const cat of GEMS_CATEGORIES.slice(1)) {
 }
 
 // Missed 180: rule-blocked nonland cards filling the mainboard split with the same ranking and creature structure as plan.mjs.
-const supportScore = (cls) => {
-  const r = new Set(cls.roles);
-  return (r.has('multirole') ? 2 : 0) + (r.has('modal') ? 1 : 0) + (r.has('flex') ? 1 : 0);
-};
+const BAND_PCT = 0.25;
+const xPct = (x) => (x.info.staple.count / x.info.staple.total) * 100;
+const xBand = (x) => Math.floor((xPct(x) + 1e-9) / BAND_PCT);
 const addCmp = (a, b) =>
-  b.info.staple.count - a.info.staple.count ||
-  supportScore(b.info.cls) - supportScore(a.info.cls) ||
+  xBand(b) - xBand(a) ||
+  b.info.ratings.options - a.info.ratings.options ||
+  (b.info.ratings.elo ?? 0) - (a.info.ratings.elo ?? 0) ||
   Math.abs(a.info.cls.mv - 3) - Math.abs(b.info.cls.mv - 3) ||
   a.card.n.localeCompare(b.card.n);
-const cutCmp = (a, b) =>
-  a.info.staple.count - b.info.staple.count ||
-  supportScore(a.info.cls) - supportScore(b.info.cls) ||
-  Math.abs(a.info.cls.mv - 3) - Math.abs(b.info.cls.mv - 3) ||
-  a.card.n.localeCompare(b.card.n);
+const cutCmp = (a, b) => addCmp(b, a);
 const byGroup = {};
 for (const x of blockedPool) {
   if (x.land || !(x.group in expected)) continue;
@@ -329,7 +325,7 @@ const html = `<!doctype html>
   <h1>The Staple Box — Card Gallery</h1>
   <input id="q" type="search" placeholder="Search name, type, set…" aria-label="Search cards">
   <nav class="tabs" id="tabs" aria-label="Filter by color category"></nav>
-  <div class="legend">Staple = share of active cubes · Vers = 1–5 flexibility · Power = Cube Cobra Elo (1200 baseline, 1300 typical staple, 1500+ strong) · Sets = distinct paper English sets · Roles and theme tags are descriptive heuristics · Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}</div>
+  <div class="legend">Staple = share of active cubes · Options = 1–5 decision points printed on the card · Power = Cube Cobra Elo (1200 baseline, 1300 typical staple, 1500+ strong) · Sets = distinct paper English sets · Roles and theme tags are descriptive heuristics · Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}</div>
   <div class="legend">${summary.total} cards · ${summary.creatures} creatures / ${summary.spells} spells · per-color creatures ${Object.entries(summary.perColor).map(([c, n]) => `${c} ${n}`).join(' ')} · median Elo ${Math.round(summary.elo.median)} · per-color avg Elo ${Object.entries(summary.elo.perColor).map(([c, v]) => `${c} ${v}`).join(' ')} · spread ${summary.elo.spread}</div>
 </header>
 <main id="root"></main>
@@ -406,7 +402,7 @@ function renderBlocked() {
     if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
     const sec = el('section');
     sec.appendChild(el('h2', null, BLOCKED_TAB + ' — ' + list.length));
-    sec.appendChild(el('h3', null, 'High staple, versatile, fair power, blocked by rule flags'));
+    sec.appendChild(el('h3', null, 'High staple, many options, fair power, blocked by rule flags'));
     const grid = el('div', 'grid');
     for (const c of list) renderCard(c, grid);
     sec.appendChild(grid);
@@ -420,7 +416,7 @@ function renderBlocked() {
   const sec = el('section');
   sec.appendChild(el('h2', null, BLOCKED_TAB + ' — ' + state.gemsCategory));
   if (gems.length) {
-    sec.appendChild(el('h3', null, 'Gems — ' + gems.length + ' (staple ≥ ' + GEM_BARS.stapleMin + '%, Vers ≥ ' + GEM_BARS.versMin + ', Elo ' + GEM_BARS.eloMin + '–' + GEM_BARS.eloMax + ')'));
+    sec.appendChild(el('h3', null, 'Gems — ' + gems.length + ' (staple ≥ ' + GEM_BARS.stapleMin + '%, Elo ' + GEM_BARS.eloMin + '–' + GEM_BARS.eloMax + ')'));
     const grid = el('div', 'grid');
     for (const c of gems) renderCard(c, grid);
     sec.appendChild(grid);
@@ -468,7 +464,7 @@ function renderCard(c, grid) {
     const staple = el('span', 'rating', 'Staple ' + c.ratings.staple.toFixed(2) + '%');
     if (c.staple) staple.title = c.staple.count + ' / ' + c.staple.total + ' active cubes';
     ratings.appendChild(staple);
-    ratings.appendChild(el('span', 'rating', 'Vers ' + c.ratings.vers + '/5'));
+    ratings.appendChild(el('span', 'rating', 'Options ' + c.ratings.options + '/5'));
     ratings.appendChild(el('span', 'rating', 'Power ' + (c.ratings.elo == null ? '—' : c.ratings.elo)));
     ratings.appendChild(el('span', 'rating', 'Sets ' + (c.ratings.sets == null ? '—' : c.ratings.sets)));
     if (c.score != null) ratings.appendChild(el('span', 'rating', 'Gem ' + c.score.toFixed(2)));
