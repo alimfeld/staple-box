@@ -134,10 +134,6 @@ export const TAG_SIGNAL_GROUPS = [
     { id: '534622f1-3350-457e-b20e-bb39e25370d0', slug: 'copy-land' },
     { id: 'cd12a44c-1aee-4ece-b8ea-3eb118ef0230', slug: 'mass-land-denial' },
   ] },
-  { name: 'tax', roots: [
-    { id: 'ba520586-7a1b-43bb-86ea-847385a9654a', slug: 'cost-increaser' },
-    { id: 'ad4c8156-1a70-4da1-93b6-f59ddd86be8c', slug: 'cast-tax' },
-  ], slugs: ['strive'] },
   { name: 'clone', roots: [
     { id: '8873d737-51bf-416b-8124-9db521e00541', slug: 'clone' },
     { id: '7a6f7b6d-45b1-423f-97a7-4d083ea47ea0', slug: 'copy-creature' },
@@ -453,10 +449,6 @@ export function classify(card, signals = null) {
     if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreatures?\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
   }
   if (station) add('r3-station', '§3', 'targets or changes a station land');
-
-  if (tagOnly(['tax'], () => /\bcosts?\b[^.;\n]{0,60}\bmore to (?:cast|activate)\b/i.test(text))) {
-    add('r3-tax', '§3', 'increases spell or ability costs');
-  }
 
   const pips = maxPips(card);
   if (pips >= 4) add('r3-pips', '§3', `requires ${pips} pips of one color`);

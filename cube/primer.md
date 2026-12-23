@@ -35,8 +35,7 @@ Mana comes only from the station.
 
 - No card may add mana or grant extra land plays.
 - Station lands are untouchable: never targeted, destroyed, bounced, animated, untapped or moved; effects may check their printed land types.
-- No card may require 4+ pips of one color; hybrid, Phyrexian and `{2/B}` pips count as no color. Affinity, delve, emerge and cost reduction are fine within that limit.
-- No card may increase spell or ability costs; the station's mana is fixed, so tax effects permanently skew every spell's requirements.
+- No card may require 4+ pips of one color; hybrid, Phyrexian and `{2/B}` pips count as no color. Affinity, delve, emerge, cost reduction and cost increases (tax) are fine within that limit.
 
 ## Guiding principles (advisory)
 

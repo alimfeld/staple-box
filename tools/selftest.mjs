@@ -36,8 +36,7 @@ has(card('You may play lands from the top of your library.'), 'r3-landplay');
 not(card('Return target nonland permanent card from your graveyard to your hand.'), 'r3-landplay');
 has(card('Target land becomes a 3/3 creature until end of turn. It is still a land.'), 'r3-station');
 not(card('Target nonland permanent gets -3/-3 until end of turn.'), 'r3-station');
-has(card('Noncreature spells cost {1} more to cast.'), 'r3-tax');
-not(card('Counter target spell unless its controller pays {3}.'), 'r3-tax');
+assert.ok(!ids(card('Noncreature spells cost {1} more to cast.')).length);
 has(card('Add {G}.'), 'r3-mana');
 not(card('Spells you cast cost {1} less to cast.'), 'r3-mana');
 has(card('As CARD enters, choose a color.', { t: 'Enchantment' }), 'r1-choice');
@@ -107,7 +106,7 @@ assert.ok(classify(card('You may play lands from your graveyard.'), ['landplay']
 assert.ok(classify(card('Destroy target land.'), ['station']).flags.some((f) => f.id === 'r3-station'));
 assert.ok(!classify(card('Destroy target nonland permanent.'), []).flags.some((f) => f.id === 'r3-station'));
 assert.ok(classify(card('Enchant land'), ['station']).flags.some((f) => f.id === 'r3-station'));
-assert.ok(!classify(card('Spells cost {1} more to cast.'), []).flags.some((f) => f.id === 'r3-tax'));
+assert.ok(!classify(card('Spells cost {1} more to cast.'), ['tax']).flags.length);
 assert.ok(classify(card('Scry 1.'), ['top']).flags.some((f) => f.id === 'r2-top'));
 assert.ok(!classify(card('Mill three cards.'), []).flags.some((f) => f.id === 'r2-top'));
 
