@@ -200,10 +200,9 @@ export function loadOverrides() {
   if (!Array.isArray(raw)) throw new Error('config/overrides.json must be a JSON array');
   const out = [];
   raw.forEach((o, i) => {
-    if (!o || typeof o.card !== 'string' || !['allow', 'include', 'exclude'].includes(o.action) || typeof o.reason !== 'string' || !o.reason.trim()) {
-      throw new Error(`config/overrides.json entry ${i + 1}: requires card, action allow|include|exclude, reason`);
+    if (!o || typeof o.card !== 'string' || !['include', 'exclude'].includes(o.action) || typeof o.reason !== 'string' || !o.reason.trim()) {
+      throw new Error(`config/overrides.json entry ${i + 1}: requires card, action include|exclude, reason`);
     }
-    if (o.action === 'allow' && !o.rule) throw new Error(`config/overrides.json entry ${i + 1}: allow needs rule`);
     out.push({ ...o, card: o.card.trim() });
   });
   return out;
@@ -213,12 +212,20 @@ export function overridesFor(overrides, name) {
   return overrides.filter((o) => norm(o.card) === norm(name));
 }
 
+// include pins a card into Mainboard and waives its rule flags; exclude bans it.
 export function resolveFlags(cls, overrides) {
-  const allow = new Set(overridesFor(overrides, cls.name).filter((o) => o.action === 'allow').map((o) => o.rule));
+  const included = overridesFor(overrides, cls.name).some((o) => o.action === 'include');
   const active = [];
   const waived = [];
-  for (const f of cls.flags) (allow.has(f.id) || allow.has(f.rule) ? waived : active).push(f);
+  for (const f of cls.flags) (included ? waived : active).push(f);
   return { active, waived };
+}
+
+// Selection order: raw staple count descending, name ascending for exact ties.
+export function comparePopularity(a, b, stats) {
+  const ac = stats.counts?.[a.o] ?? 0;
+  const bc = stats.counts?.[b.o] ?? 0;
+  return bc - ac || String(a.n).localeCompare(String(b.n));
 }
 
 export function loadCache() {

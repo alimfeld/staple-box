@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
-import { classify, themeTags, nearDuplicateClusters } from './rules.mjs';
-import { groupOfColors, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting } from './lib.mjs';
+import { classify, themeTags } from './rules.mjs';
+import { groupOfColors, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting, resolveFlags, comparePopularity } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -185,44 +185,6 @@ assert.ok(earlierPrinting(pr({ set: 'lcc', collector_number: '86' }), pr({ set: 
 assert.ok(earlierPrinting(pr({}), pr({ full_art: true })));
 assert.ok(earlierPrinting(pr({}), pr({ variation: true })));
 
-const near = (name, x, extra = {}) => ({ o: name, n: name, m: '{2}{W}{W}', v: 4, t: 'Sorcery', x, k: [], l: 'normal', c: ['W'], i: ['W'], ...extra });
-const clusterNames = (cards) => nearDuplicateClusters(cards).map((cs) => cs.map((c) => c.n).sort());
-assert.deepEqual(clusterNames([
-  near('Wrath of God', "Destroy all creatures. They can't be regenerated."),
-  near('Day of Judgment', 'Destroy all creatures.'),
-  near('Damnation', "Destroy all creatures. They can't be regenerated.", { m: '{2}{B}{B}', c: ['B'], i: ['B'] }),
-]), []);
-assert.deepEqual(clusterNames([
-  near('Wrath of God', "Destroy all creatures. They can't be regenerated."),
-  near('Clone Wipe', "Destroy all creatures. They can't be regenerated."),
-]), [['Clone Wipe', 'Wrath of God']]);
-assert.deepEqual(clusterNames([
-  near('Lightning Bolt', 'Lightning Bolt deals 3 damage to any target.', { t: 'Instant', m: '{R}', v: 1, c: ['R'], i: ['R'] }),
-  near('Shock', 'Shock deals 2 damage to any target.', { t: 'Instant', m: '{R}', v: 1, c: ['R'], i: ['R'] }),
-  near('Tarfire', 'Tarfire deals 2 damage to any target.', { t: 'Instant', m: '{R}', v: 1, c: ['R'], i: ['R'] }),
-  near('Lightning Strike', 'Lightning Strike deals 3 damage to any target.', { t: 'Instant', m: '{1}{R}', v: 2, c: ['R'], i: ['R'] }),
-  near('Searing Spear', 'Searing Spear deals 3 damage to any target.', { t: 'Instant', m: '{1}{R}', v: 2, c: ['R'], i: ['R'] }),
-]), [['Shock', 'Tarfire'], ['Lightning Strike', 'Searing Spear']]);
-assert.deepEqual(clusterNames([
-  near('Opt', 'Scry 1.\nDraw a card.', { t: 'Instant', m: '{U}', v: 1, c: ['U'], i: ['U'], k: ['Scry'] }),
-  near('Serum Visions', 'Draw a card. Scry 2.', { t: 'Sorcery', m: '{U}', v: 1, c: ['U'], i: ['U'], k: ['Scry'] }),
-]), []);
-assert.deepEqual(clusterNames([
-  near('Llanowar Elves', '{T}: Add {G}.', { t: 'Creature — Elf Druid', p: '1', u: '1', m: '{G}', v: 1, c: ['G'], i: ['G'] }),
-  near('Fyndhorn Elves', '{T}: Add {G}.', { t: 'Creature — Elf Druid', p: '1', u: '1', m: '{G}', v: 1, c: ['G'], i: ['G'] }),
-  near("Avacyn's Pilgrim", '{T}: Add {W}.', { t: 'Creature — Human Monk', p: '1', u: '1', m: '{G}', v: 1, c: ['G'], i: ['G'] }),
-]), [['Fyndhorn Elves', 'Llanowar Elves']]);
-assert.deepEqual(clusterNames([
-  near('Vanilla A', '', { t: 'Creature — Human', p: '2', u: '1', m: '{W}', v: 1, c: ['W'], i: ['W'] }),
-  near('Vanilla B', '', { t: 'Creature — Human', p: '2', u: '2', m: '{W}', v: 1, c: ['W'], i: ['W'] }),
-]), []);
-
-const tagClusterNames = (cards) => nearDuplicateClusters(cards, { 'Old Banish': ['banish'], 'New Banish': ['banish'] }).map((cs) => cs.map((c) => c.n).sort());
-assert.deepEqual(tagClusterNames([
-  near('Old Banish', 'When this enchantment enters, exile another target nonland permanent.\nWhen this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner\'s control.'),
-  near('New Banish', 'When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.'),
-  near('Extra Ability', 'When this enchantment enters, exile target nonland permanent until this enchantment leaves the battlefield.\nChannel — {1}, Discard this card: Draw a card.'),
-]), [['New Banish', 'Old Banish']]);
 assert.deepEqual(exactTagMap(
   [{ id: 't1', slug: 'banish' }],
   [
@@ -231,5 +193,17 @@ assert.deepEqual(exactTagMap(
   ],
   new Set(['a', 'b']),
 ), { a: ['banish'] });
+
+// Override semantics: include waives rule flags, exclude does not; popularity is raw staple count then name.
+const clsStub = { name: 'Test Card', flags: [{ id: 'r5-mana', rule: 'R5', label: 'adds mana' }] };
+const included = resolveFlags(clsStub, [{ card: 'Test Card', action: 'include', reason: 'test' }]);
+assert.equal(included.active.length, 0);
+assert.equal(included.waived.length, 1);
+const excluded = resolveFlags(clsStub, [{ card: 'Test Card', action: 'exclude', reason: 'test' }]);
+assert.equal(excluded.active.length, 1);
+assert.equal(excluded.waived.length, 0);
+const statsStub = { counts: { a: 100, b: 200, c: 100 } };
+const cardsStub = [{ o: 'a', n: 'Alpha' }, { o: 'b', n: 'Beta' }, { o: 'c', n: 'Gamma' }];
+assert.deepEqual([...cardsStub].sort((x, y) => comparePopularity(x, y, statsStub)).map((c) => c.n), ['Beta', 'Alpha', 'Gamma']);
 
 console.log('selftest OK');

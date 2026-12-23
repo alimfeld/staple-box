@@ -10,7 +10,7 @@ The 180-card library is filled purely by popularity across all colors and card t
 
 ## How the pool was chosen
 
-Every card had to pass the rules and guiding principles below, have an ordinary paper printing, and be a staple of active public cubes (2% or more of cubes of 180–720 cards updated within the last two years). The remaining cards were ranked globally by how many active cubes play them, and within each 0.25-point popularity band the cards offering more choices (targets, modes, alternate uses such as kicker, channel or flashback, or instant/flash timing) were preferred, then higher Elo, then mana value nearer 3. The top 180 cards were taken, then the tool swapped the lowest-ranked spells for the best remaining creatures (or creatures for spells) to reach the 82–94 creature range. Near-duplicate cards — same color identity, card class, mana value, and either the same printed oracle text (ignoring reminder text and the card's own name) or a shared narrow functional oracle tag (such as banish, pacifism, disenchant-naturalize, giant-growth) — count once: the best-ranked one is kept and its cluster-mates are skipped.
+Every card had to pass the rules and guiding principles below, have an ordinary paper printing, and be a staple of active public cubes (2% or more of cubes of 180–720 cards updated within the last two years). The remaining cards were ranked globally by how many active cubes play them, with alphabetical name only as the exact-tie breaker. Options and Elo are advisory display ratings, never selection criteria. The top 180 cards were taken, then the tool swapped the lowest-popularity spells for the best remaining creatures (or creatures for spells) to reach the 82–94 creature range.
 
 ## Rules
 

@@ -2,9 +2,8 @@
 import {
   PATHS, loadConfig, loadOverrides, loadCache, readCsv, writeCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, groupOfRow, groupOfCard, groupLabel,
-  norm, formatPct, newRowFromCard, isCreature, classifyCard,
+  norm, formatPct, newRowFromCard, isCreature, classifyCard, comparePopularity,
 } from './lib.mjs';
-import { nearDuplicateClusters } from './rules.mjs';
 
 const args = process.argv.slice(2);
 const write = args.includes('--write') || args.includes('--apply');
@@ -12,21 +11,13 @@ const config = loadConfig();
 const overrides = loadOverrides();
 const cache = loadCache();
 const csv = readCsv();
-const stapleAllowedFor = (card) => overridesFor(overrides, card.n).some((o) => o.action === 'allow' && o.rule === 'staple');
-const allowFor = (card) => overridesFor(overrides, card.n).filter((o) => o.action === 'allow');
 const isExcluded = (name) => overridesFor(overrides, name).some((o) => o.action === 'exclude');
 const isForcedInclude = (name) => overridesFor(overrides, name).some((o) => o.action === 'include');
+const stapleAllowedFor = (card) => isForcedInclude(card.n);
 
 const baselineRows = mainboardRows(csv.rows);
 const baselineNames = new Set(baselineRows.map((r) => norm(r.name)));
 const fixedRows = csv.rows.filter((r) => r.board !== 'mainboard');
-
-const clusterMap = new Map();
-nearDuplicateClusters(cache.cards, cache.functionalTags).forEach((members, i) => {
-  for (const m of members) clusterMap.set(m.o, i);
-});
-const clusterOf = (card) => (card ? clusterMap.get(card.o) : undefined);
-const duplicateExempt = (name) => overridesFor(overrides, name).some((o) => o.action === 'allow' && o.rule === 'duplicate');
 
 function entryForRow(row) {
   const card = cache.byName.get(norm(row.name));
@@ -34,7 +25,7 @@ function entryForRow(row) {
   const o = overridesFor(overrides, row.name);
   const active = card ? resolveFlags(cls, o).active : [];
   const si = card ? stapleInfo(card, cache.stats) : null;
-  return { row, card, cls, active, si, group: groupOfRow(row, cache), forcedAdd: false, dupExempt: duplicateExempt(row.name), reason: '' };
+  return { row, card, cls, active, si, group: groupOfRow(row, cache), forcedAdd: false, reason: '' };
 }
 
 function isLegal(card) {
@@ -43,16 +34,10 @@ function isLegal(card) {
   return active.length === 0 && (stapleInfo(card, cache.stats).ok || stapleAllowedFor(card)) && card.pr?.s && card.pr?.c;
 }
 
-const BAND_PCT = 0.25;
-const eloOf = (c) => (Number.isFinite(c?.elo) ? c.elo : 0);
-const bandOf = (si) => Math.floor(((si?.pct ?? 0) + 1e-9) / BAND_PCT);
-// Selection order: 0.25pp popularity band, then Options, Elo, MV near 3, name.
-const ranked = (a, b) =>
-  bandOf(b.si) - bandOf(a.si) ||
-  (b.cls?.options ?? 0) - (a.cls?.options ?? 0) ||
-  eloOf(b.card) - eloOf(a.card) ||
-  Math.abs((a.cls?.mv ?? 0) - 3) - Math.abs((b.cls?.mv ?? 0) - 3) ||
-  String(a.card?.n || a.row?.name).localeCompare(String(b.card?.n || b.row?.name));
+const ranked = (a, b) => {
+  if (!a.card || !b.card) return String(a.card?.n || a.row?.name).localeCompare(String(b.card?.n || b.row?.name));
+  return comparePopularity(a.card, b.card, cache.stats);
+};
 const cutCmp = (a, b) => ranked(b, a);
 
 const forcedCuts = [];
@@ -60,7 +45,7 @@ const forcedAdds = [];
 const cutReasons = new Map();
 const planErrors = [];
 
-// Forced cuts: excluded, rule violations, below staple floor, unknown, multi-color mismatch, duplicates.
+// Forced cuts: excluded, rule violations, below staple floor, unknown.
 const entries = [];
 const seenRows = new Set();
 for (const row of baselineRows) {
@@ -72,7 +57,6 @@ for (const row of baselineRows) {
   if (isExcluded(row.name)) reasons.push('excluded by override');
   if (!e.card) reasons.push('missing from card cache (run refresh)');
   else {
-    if (e.group.startsWith('X:')) reasons.push('more than two colors');
     if (e.active.length) reasons.push(`rule flags: ${e.active.map((f) => f.id).join(', ')}`);
     if (!e.si.ok && !stapleAllowedFor(e.card)) reasons.push(`staple ${formatPct(e.si.pct)} < ${e.si.threshold}%`);
   }
@@ -90,9 +74,8 @@ for (const o of overrides.filter((x) => x.action === 'include')) {
   const card = cache.byName.get(key);
   if (!card) { planErrors.push(`include override: ${o.card} is not in the card cache (run refresh)`); continue; }
   if (isExcluded(card.n)) { planErrors.push(`include/exclude conflict for ${card.n}`); continue; }
-  if (!isLegal(card)) { planErrors.push(`include override: ${card.n} is not legal/stapled for the pool`); continue; }
-  if (groupOfCard(card).startsWith('X:')) { planErrors.push(`include override: ${card.n} has more than two colors`); continue; }
-  forcedAdds.push({ row: null, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: true, dupExempt: duplicateExempt(card.n), reason: 'include override' });
+  if (!isLegal(card)) { planErrors.push(`include override: ${card.n} has no paper printing`); continue; }
+  forcedAdds.push({ row: null, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: true, reason: 'include override' });
 }
 
 const cardName = (e) => e.card?.n || e.row?.name;
@@ -100,42 +83,30 @@ const protectedNames = (e) => e.forcedAdd || isForcedInclude(cardName(e));
 const rowByName = new Map(baselineRows.map((r) => [norm(r.name), r]));
 const entryForCard = (card) => {
   const row = rowByName.get(norm(card.n)) || null;
-  return { row, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: false, dupExempt: duplicateExempt(card.n), reason: '' };
+  return { row, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: false, reason: '' };
 };
 
 // Legal pool, ranked globally by popularity (baseline cards included: each run re-ranks the full pool).
 const pool = [];
 for (const card of cache.byName.values()) {
   if (isExcluded(card.n) || !isLegal(card)) continue;
-  if (groupOfCard(card).startsWith('X:')) continue;
   pool.push(entryForCard(card));
 }
 pool.sort(ranked);
 
 const selected = [];
 const chosen = new Set();
-const clusterBlocked = (card, ignore = null) => {
-  const cid = clusterOf(card);
-  if (cid === undefined || duplicateExempt(card.n)) return false;
-  return selected.some((e) => e !== ignore && !e.dupExempt && clusterOf(e.card) === cid);
-};
 const take = (e) => { selected.push(e); chosen.add(norm(cardName(e))); };
 
 // Protected cards first: include overrides and their baseline copies.
-for (const e of [...entries.filter((x) => isForcedInclude(cardName(x))), ...forcedAdds]) {
-  if (clusterBlocked(e.card)) {
-    planErrors.push(`duplicate cluster: ${cardName(e)} is a near-duplicate of another protected card (add an allow duplicate override to keep both)`);
-    continue;
-  }
-  take(e);
-}
+for (const e of [...entries.filter((x) => isForcedInclude(cardName(x))), ...forcedAdds]) take(e);
 
 if (selected.length > config.total) planErrors.push(`protected/included cards exceed total ${config.total} (${selected.length})`);
 const slots = Math.max(0, config.total - selected.length);
 let taken = 0;
 for (const e of pool) {
   if (taken >= slots) break;
-  if (chosen.has(norm(cardName(e))) || clusterBlocked(e.card)) continue;
+  if (chosen.has(norm(cardName(e)))) continue;
   take(e);
   taken++;
 }
@@ -148,7 +119,7 @@ const cutVictim = (type) => selected
   .filter((e) => !protectedNames(e) && isCreature(e.card) === (type === 'creature'))
   .sort(cutCmp)[0];
 const addCandidate = (type) => pool
-  .find((c) => !chosen.has(norm(cardName(c))) && !clusterBlocked(c.card) && isCreature(c.card) === (type === 'creature'));
+  .find((c) => !chosen.has(norm(cardName(c))) && isCreature(c.card) === (type === 'creature'));
 function swap(cutType, addType, reason) {
   const victim = cutVictim(cutType);
   if (!victim) return `no ${cutType} to cut`;

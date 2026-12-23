@@ -17,7 +17,7 @@ export const ORACLE_TAG_CHECKS = [
   { id: '8c0894c6-7275-4ea9-afbb-fe621e588b5b', slug: 'copy', rule: 'R3', label: 'copies a card or spell' },
 ];
 
-// Narrow functional oracle tags used as an extra near-duplicate signal (exact tag IDs, no hierarchy expansion).
+// Narrow functional oracle tags used for the advisory functional-family warning (exact tag IDs, no hierarchy expansion).
 // Broad tags (sweeper, burn-any, removal-exile, counterspell-soft, spot-removal) are too noisy to cluster on.
 export const FUNCTIONAL_TAG_FAMILIES = [
   { id: 'd4c5578c-e9a9-41b5-beb3-0fbcd4068094', slug: 'banish' },
@@ -174,61 +174,6 @@ export function cardTexts(card) {
 
 export function cardType(card) {
   return [card.t || '', ...(card.faces || []).map((f) => f.t || '')].join(' ');
-}
-
-// Exact oracle-text signature for near-duplicate clustering: reminder text and self-references
-// are ignored; numbers, clause order, keywords, and creature stats are kept as printed.
-export function effectSignature(card) {
-  const names = [card.n, ...(card.faces || []).map((f) => f.n)].filter(Boolean);
-  const texts = cardTexts(card).map((raw) => {
-    let text = stripReminder(raw).toLowerCase();
-    for (const name of names) text = text.replace(new RegExp(escapeRe(name.toLowerCase()), 'g'), '~');
-    text = text.replace(/\bthis (?:creature|enchantment|artifact|permanent|spell|land|card)\b/g, '~');
-    return text.replace(/\s+/g, ' ').trim();
-  });
-  const keywords = (card.k || []).map((k) => String(k).toLowerCase()).sort().join(',');
-  const type = cardType(card).toLowerCase();
-  const pt = /\bcreature\b/.test(type) ? `${card.p || ''}/${card.u || ''}` : '';
-  return [texts.join('|'), keywords, pt].join(';');
-}
-
-// Clusters of functionally near-duplicate cards: same color identity and card class
-// (creature/land/spell), equal mana value, and matching exact oracle text or a pinned functional tag family.
-export function nearDuplicateClusters(cards, functionalTags = {}) {
-  const colorIdentity = (card) => [...new Set(card.i?.length ? card.i : (card.c || []))].filter((c) => COLORS.includes(c)).sort().join('');
-  const cardClass = (card) => {
-    const type = cardType(card).toLowerCase();
-    return /\bcreature\b/.test(type) ? 'creature' : /\bland\b/.test(type) ? 'land' : 'spell';
-  };
-  const unique = new Map();
-  for (const card of cards) unique.set(card.n, card);
-  const buckets = new Map();
-  for (const card of unique.values()) {
-    const key = `${colorIdentity(card)}||${cardClass(card)}`;
-    if (!buckets.has(key)) buckets.set(key, []);
-    buckets.get(key).push(card);
-  }
-  const keysOf = (card) => [
-    `text:${effectSignature(card)}`,
-    ...(functionalTags[card.o] || []).map((tag) => `tag:${tag}`),
-  ];
-  const clusters = [];
-  for (const list of buckets.values()) {
-    list.sort((a, b) => cardMv(a) - cardMv(b) || String(a.n).localeCompare(String(b.n)));
-    const open = [];
-    for (const card of list) {
-      const keys = keysOf(card);
-      const hit = open.find((cl) => cardMv(card) === cl.anchorMv && keys.some((k) => cl.keys.has(k)));
-      if (hit) {
-        hit.cards.push(card);
-        for (const k of keys) hit.keys.add(k);
-      } else {
-        open.push({ anchorMv: cardMv(card), cards: [card], keys: new Set(keys) });
-      }
-    }
-    for (const cl of open) if (cl.cards.length > 1) clusters.push(cl.cards);
-  }
-  return clusters;
 }
 
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
