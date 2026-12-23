@@ -413,7 +413,7 @@ export function classify(card, signals = null) {
     add('r1-leveler', '§1', 'permanent type/base-P/T change needs tracking');
   }
 
-  // §2: no library manipulation. Milling/taking from the top in order is allowed.
+  // §2: the shared library is fixed and opaque. Removing top cards in order is allowed; peeking, revealing-and-leaving, and reordering are not.
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
   if (cyclingVariant || hasSig('search') || /\bshuffl\w*\b/i.test(allText) ||
       (signals === null && /\bsearch\w*\b[^.;\n]{0,80}\blibrary\b/i.test(allText))) add('r2-search', '§2', 'searches or shuffles a library');
@@ -421,8 +421,11 @@ export function classify(card, signals = null) {
   const putIntoLibrary = /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}?\b(?:onto|into|on top of|on the top of|on the bottom of|at the bottom of|to the top of|to the bottom of)\s+(?:(?!\bfrom\b)[^.;\n]){0,35}?\blibrary\b/i;
   const oldTop = /\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
     /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text);
-  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top') || putIntoLibrary.test(text) || (signals === null && oldTop)) {
-    add('r2-top', '§2', 'scries, surveils, tucks, reorders, or puts a card into a library');
+  // shortcut: text checks cover private looks and persistent top reveals; conditional reveal-and-leave wording relies on other flags or review, upgrade if a legal card slips through.
+  const privateLook = /\blook\w*\b[^.;\n]{0,60}\btop\b/i.test(text);
+  const topRevealed = /\btop card\b[^.;\n]{0,60}\brevealed\b/i.test(text);
+  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top') || putIntoLibrary.test(text) || privateLook || topRevealed || (signals === null && oldTop)) {
+    add('r2-top', '§2', 'privately looks at or leaves top cards revealed, scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
   // §3: no mana acceleration; station lands untouchable; max 3 pips of one color.

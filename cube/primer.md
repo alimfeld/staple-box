@@ -24,10 +24,11 @@ The cards are the only components: play them as printed, with all game state rea
 
 ### §2 No library manipulation
 
-The library is shared and its order never changes.
+The library is shared and belongs to both players. Its contents and order never change except by cards leaving from the top, and cards in it are unknown until they leave it.
 
-- No searching, shuffling, scrying, surveilling, tucking, reordering, or otherwise putting a card into a library; no cascade (it randomizes the bottom).
-- Looking at or revealing top cards and moving them to another zone in their existing order is fine, including milling and dredge: cards may leave the top of the library into a hand, battlefield, graveyard, or exile without changing the order of the remaining library.
+- No searching, shuffling, scrying, surveilling, fatesealing, tucking, bottoming, reordering, cascade, or otherwise putting a card into a library.
+- No private looks at cards in the library, and no revealing a top card and leaving it there.
+- Cards may leave the top into a hand, battlefield, graveyard, or exile in their existing order, including milling and dredge. Public reveal-and-remove effects are fine, but every revealed card must leave the library.
 
 ### §3 No mana acceleration
 
