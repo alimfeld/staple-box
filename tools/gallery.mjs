@@ -460,14 +460,9 @@ function renderLands() {
   const sec = el('section');
   sec.appendChild(el('h2', null, 'Lands (station, fixed) — ' + list.length));
   sec.appendChild(el('h3', null, '10 fixed station entries, outside the 180-card Mainboard'));
-  const groups = [...new Set(list.map((c) => c.subgroup))].sort();
-  for (const name of groups) {
-    const group = list.filter((c) => c.subgroup === name);
-    sec.appendChild(el('h3', null, name + ' — ' + group.length));
-    const grid = el('div', 'grid');
-    for (const c of group) renderCard(c, grid);
-    sec.appendChild(grid);
-  }
+  const grid = el('div', 'grid');
+  for (const c of list) renderCard(c, grid);
+  sec.appendChild(grid);
   root.appendChild(sec);
 }
 
