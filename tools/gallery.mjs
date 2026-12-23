@@ -162,8 +162,9 @@ for (const card of cache.cards) {
 const popularity = (a, b) => comparePopularity(a.card, b.card, cache.stats);
 const legalAll = candidatePool.filter((r) => !r.land && r.activeCount === 0).sort(popularity);
 const blockedAll = candidatePool.filter((r) => !r.land && r.activeCount > 0).sort(popularity);
-const maybeCards = legalAll.filter((r) => !r.excluded && !r.included && !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => cacheDisplay(r.card));
-const missedCards = blockedAll.filter((r) => !r.excluded && !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => cacheDisplay(r.card));
+// Excluded cards keep their ranked slot and are marked, so their would-be placement is visible.
+const maybeCards = legalAll.filter((r) => !r.included && !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => cacheDisplay(r.card));
+const missedCards = blockedAll.filter((r) => !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => cacheDisplay(r.card));
 
 // Overrides tab: every overridden card once, with the natural placement it would have without the override.
 const recByName = new Map(candidatePool.map((r) => [norm(r.card.n), r]));
@@ -257,6 +258,8 @@ const html = `<!doctype html>
   section h3 { font-size: 13px; margin: 16px 0 6px; color: var(--muted); font-weight: 600; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .card.excluded { border-color: #d35400; }
+  .card.excluded img { opacity: 0.75; }
   .card img { width: 100%; aspect-ratio: 488 / 680; object-fit: cover; background: var(--line); display: block; }
   .meta { padding: 8px 10px 10px; }
   .name { font-weight: 600; }
@@ -292,7 +295,7 @@ const html = `<!doctype html>
   <input id="q" type="search" placeholder="Search name, type, set…" aria-label="Search cards">
   <nav class="tabs" id="tabs" aria-label="Card lists"></nav>
   <div class="legend">Staple = share of active cubes · Power = Cube Cobra Elo (advisory) · Sets = distinct paper English sets · Bars: position within current Mainboard min–max, blue = low → red = high · Roles and theme tags are heuristic summaries in the Stats tab · Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}</div>
-  <div class="legend">${cards.length} library cards · ${stationCards.length} fixed station entries · Maybeboard/Missed = top ${TOP_N} by staple share</div>
+  <div class="legend">${cards.length} library cards · ${stationCards.length} fixed station entries · Maybeboard/Missed = top ${TOP_N} by staple share (excluded cards keep their slot and are marked)</div>
 </header>
 <main id="root"></main>
 <script>
@@ -504,7 +507,8 @@ function renderStats() {
 }
 
 function renderCard(c, grid) {
-  const card = el('article', 'card');
+  const excluded = (c.overrides || []).some((o) => o.action === 'exclude') || (c.overrideRows || []).some((o) => o.action === 'exclude');
+  const card = el('article', 'card' + (excluded ? ' excluded' : ''));
   if (c.image) {
     const img = el('img');
     img.loading = 'lazy';
@@ -558,7 +562,7 @@ function renderCard(c, grid) {
   if (c.overrides && c.overrides.length) {
     const flags = el('div', 'flags');
     for (const o of c.overrides) {
-      const badge = el('span', 'flag override', o.action + ' override' + (o.rule ? ' ' + o.rule : ''));
+      const badge = el('span', 'flag override', (o.action === 'exclude' ? 'excluded' : o.action + ' override') + (o.rule ? ' ' + o.rule : ''));
       badge.title = o.reason;
       flags.appendChild(badge);
     }
