@@ -4,7 +4,7 @@ The Staple Box is a 180-card singleton Battle Box for two players: one shared sp
 
 ## Setup
 
-- Each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Station lands are the only lands; no land cards exist in libraries, hands, graveyards, or exile. Play one station land per turn; it enters directly and never leaves.
+- Each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Station lands are the only lands; no land cards exist in libraries, hands, graveyards, or exile. No card may reference a land card outside the battlefield (reminder text does not count). Play one station land per turn; it enters directly and never leaves.
 - Shuffle the shared library once. Opening hand 4, no mulligans, 20 life, max hand size 7, no sideboard. A card belongs to whoever most recently took it from the shared library; graveyards are separate.
 - No drafting or booster packs; draft-matters cards do nothing.
 - Otherwise normal Magic rules apply.
@@ -20,7 +20,7 @@ The cards are the only components: play them as printed, with all game state rea
 - No tokens, counters, energy, poison, dice, coins, markers, stickers or other accessories; planeswalkers, sagas, battles and suspend are out because they need counters.
 - No sleeves, proxies, double-faced or flip cards, or anything that turns a card face down or over; split and aftermath cards are fine.
 - No hidden state or memory: no clones or permanent copy effects, adventures, permanent type or base-power/toughness changes, lasting chosen names/types/colors (choices ending at cleanup are fine), class levels, phasing, monarch/initiative/dungeons/day-night, companions, "for the rest of the game", or graveyard-order tracking. Linked exile and "for as long as" effects are fine; memory must end at a named event, phase, step or turn.
-- No card may reference anything excluded by these rules (reminder text does not count; inert wording such as "nontoken" is fine), including a land card in a zone where none can exist.
+- No card may reference anything excluded by these rules (reminder text does not count; inert wording such as "nontoken" is fine).
 
 ### §2 No library manipulation
 
