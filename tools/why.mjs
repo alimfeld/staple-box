@@ -50,7 +50,7 @@ if (!row || row.board === 'mainboard') {
     }
   }
 } else {
-  console.log('Station entry: fixed outside the 180-card pool; not subject to card rules.');
+  console.log('Station entry: fixed outside the mainboard pool; not subject to card rules.');
 }
 if (cardOverrides.length) {
   console.log('Overrides:');

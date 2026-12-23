@@ -1,7 +1,7 @@
 // Build a self-contained static gallery page from the Cube Cobra CSV.
 import { writeFileSync } from 'node:fs';
 import {
-  ROOT, readCsv, loadCache, loadOverrides, overridesFor, resolveFlags,
+  ROOT, readCsv, loadConfig, loadCache, loadOverrides, overridesFor, resolveFlags,
   stapleInfo, mainboardRows, fixedStationRows, norm, BALANCE,
   isCreature, classifyCard, comparePopularity,
 } from './lib.mjs';
@@ -12,11 +12,12 @@ const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
 const cache = loadCache();
 const overrides = loadOverrides();
+const config = loadConfig();
 
 const WUBRG = ['W', 'U', 'B', 'R', 'G'];
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
 const MANA_COLORS = { W: '#d8c56e', U: '#4a90e2', B: '#6e6e8a', R: '#e05a4a', G: '#4a9e5c', M: '#b08bd0', C: '#9aa0a6' };
-const SUPERTYPES = ['Snow', 'Legendary', 'Tribal', 'Basic', 'Elite', 'Host', 'Ongoing', 'World'];
+const SUPERTYPES = ['Snow', 'Legendary', 'Kindred', 'Tribal', 'Basic', 'Elite', 'Host', 'Ongoing', 'World'];
 const CARD_TYPES = ['Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Conspiracy', 'Contraption', 'Phenomenon', 'Plane', 'Scheme', 'Vanguard', 'Land', 'Battle'];
 const GUILD_MAP = { WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: 'Selesnya', WB: 'Orzhov', UR: 'Izzet', BG: 'Golgari', WR: 'Boros', UG: 'Simic' };
 const SHARD_MAP = { WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur' };
@@ -35,7 +36,7 @@ function subtypeOf(type, colors) {
     if (colors.length === 4) return WUBRG.filter((c) => !colors.includes(c)).map((c) => `Non-${COLOR_NAMES[c]}`).join('/');
     return 'Five Color';
   }
-  const left = String(type).split(/[-–—]/)[0] || '';
+  const left = String(type).split('//')[0].split(/\s*[—–]\s*/)[0] || '';
   const types = left.trim().split(/\s+/).map((t) => t.trim()).filter((t) => t && !SUPERTYPES.includes(t));
   return types[types.length - 1] || 'Unknown';
 }
@@ -193,8 +194,8 @@ function overrideStatus(o) {
     return i >= 0 && i < TOP_N ? `excluded — would be Missed #${i + 1}` : `excluded — rule-blocked (outside Missed top ${TOP_N})`;
   }
   const i = legalAll.findIndex((x) => norm(x.card.n) === key);
-  if (i >= 0 && i < 180) return `excluded — would be Mainboard #${i + 1}`;
-  if (i >= 0 && i < 180 + TOP_N) return `excluded — would be Maybeboard #${i - 179}`;
+  if (i >= 0 && i < config.total) return `excluded — would be Mainboard #${i + 1}`;
+  if (i >= 0 && i < config.total + TOP_N) return `excluded — would be Maybeboard #${i - config.total + 1}`;
   return `excluded — outside Mainboard/Maybeboard top ${TOP_N}`;
 }
 const overrideCards = [];
@@ -215,29 +216,7 @@ for (const o of overrides) {
 // Stats: same audit as check.mjs + plan status from plan.mjs.
 const audit = runAudit();
 const WARNING_GROUPS = ['Plan', 'Overrides', 'Rules', 'Oracle tags', 'Functional families', 'Color', 'Balance', 'Composition', 'Curve', 'Themes', 'Other'];
-function warningGroup(text) {
-  if (/^plan\.mjs/.test(text)) return 'Plan';
-  if (/^override/.test(text) || /^stale/.test(text)) return 'Overrides';
-  if (/oracle tag/.test(text)) return 'Oracle tags';
-  if (/^functional family/.test(text)) return 'Functional families';
-  if (/^color guardrail/.test(text)) return 'Color';
-  if (/^balance:/.test(text)) return 'Balance';
-  if (/^theme /.test(text)) return 'Themes';
-  if (/^(creature|removal|sweeper|counterspell|multirole|core role) /.test(text) || /share/.test(text)) return 'Composition';
-  if (/^(curve|average MV|MV 5\+)/.test(text)) return 'Curve';
-  if (/^CSV row/.test(text) || /^mainboard/.test(text) || /^station/.test(text)) return 'Rules';
-  return 'Other';
-}
-function warningAction(text) {
-  const cm = text.match(/^color guardrail: ([WUBRG]) /);
-  if (cm && COLOR_NAMES[cm[1]]) return { type: 'category', value: COLOR_NAMES[cm[1]], label: `Show ${COLOR_NAMES[cm[1]]}` };
-  const om = text.match(/^balance: power outlier (.+?) \(Elo /);
-  if (om) return { type: 'search', value: om[1], label: 'Find card' };
-  const prefix = text.match(/^(.+?): /);
-  if (prefix && mainNames.has(norm(prefix[1]))) return { type: 'search', value: prefix[1], label: 'Find card' };
-  return null;
-}
-const warningItems = audit.warnings.map((text) => ({ text, group: warningGroup(text), action: warningAction(text) }));
+const warningItems = audit.warnings;
 const stats = { summary: audit.summary, errors: audit.errors, warnings: warningItems, plan: audit.plan, checks: CHECKS };
 
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -459,7 +438,7 @@ function renderLands() {
   if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
   const sec = el('section');
   sec.appendChild(el('h2', null, 'Lands (station, fixed) — ' + list.length));
-  sec.appendChild(el('h3', null, '10 fixed station entries, outside the 180-card Mainboard'));
+  sec.appendChild(el('h3', null, '${stationCards.length} fixed station entries, outside the ${config.total}-card Mainboard'));
   const grid = el('div', 'grid');
   for (const c of list) renderCard(c, grid);
   sec.appendChild(grid);

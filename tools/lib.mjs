@@ -104,7 +104,7 @@ export function exactTagMap(tags, tagRecords, oracleIds) {
   return out;
 }
 
-export const norm = (s) => String(s || '').trim().toLowerCase();
+export const norm = (s) => String(s || '').normalize('NFC').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
 
 export const isCreature = (card) => /\bcreature\b/i.test(cardType(card));
 
@@ -167,10 +167,19 @@ function csvField(v) {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+const REQUIRED_CSV_COLUMNS = ['name', 'board', 'maybeboard', 'Color', 'Set', 'Collector Number', 'Rarity', 'CMC', 'Type'];
+
 export function readCsv(path = PATHS.csv) {
-  const table = parseCsv(readFileSync(path, 'utf8'));
-  const header = table[0];
-  const rows = table.slice(1).map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
+  const table = parseCsv(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
+  const header = table[0] || [];
+  const missing = REQUIRED_CSV_COLUMNS.filter((h) => !header.includes(h));
+  if (missing.length) throw new Error(`${path}: missing CSV column(s): ${missing.join(', ')}`);
+  const rows = table.slice(1).map((r) => {
+    const row = Object.fromEntries(header.map((h, i) => [h, r[i] ?? '']));
+    row.board = row.board.trim().toLowerCase();
+    row.maybeboard = row.maybeboard.trim().toLowerCase();
+    return row;
+  });
   return { header, rows };
 }
 

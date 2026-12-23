@@ -1,4 +1,4 @@
-// Audit cube/cubecobra-import.csv against cube/primer.md's rules, creature guardrail, and station entries.
+// Audit cube/cubecobra-import.csv against the rules (documented in cube/primer.md, implemented in rules.mjs).
 import { COLORS } from './rules.mjs';
 import { runAudit } from './audit.mjs';
 
@@ -18,7 +18,7 @@ console.log(`include overrides waived: ${waivedLog.length}`);
 for (const line of waivedLog) console.log(`  included: ${line}`);
 if (warnings.length) {
   console.log(`\nWARNINGS (${warnings.length}):`);
-  for (const w of warnings) console.log(`  WARN: ${w}`);
+  for (const w of warnings) console.log(`  WARN: ${w.text}`);
   if (strict) process.exitCode = 1;
 }
 if (errors.length) {

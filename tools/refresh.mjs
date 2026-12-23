@@ -85,7 +85,8 @@ async function main() {
     fetchBuffer(`${CUBE}manifest.json`).then((r) => JSON.parse(r.buf.toString('utf8'))),
     fetchBuffer(SCRY).then((r) => JSON.parse(r.buf.toString('utf8')).data),
   ]);
-const cubeVersion = String(manifest.exportedAt ?? '');
+if (!manifest.exportedAt) throw new Error('Cube Cobra manifest missing exportedAt');
+const cubeVersion = String(manifest.exportedAt);
 const oracleItem = bulk.find((x) => x.type === 'oracle_cards');
 const defItem = bulk.find((x) => x.type === 'default_cards');
 const tagItem = bulk.find((x) => x.type === 'oracle_tags');
@@ -154,6 +155,7 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
       ...(faces ? { faces } : {}),
     });
   });
+  if (!kept.length) throw new Error('no cards matched the Scryfall oracle data');
   const missingCurrent = [...currentNames].filter((n) => !foundNames.has(n));
   if (missingCurrent.length) console.warn(`current CSV/override names not found in Scryfall oracle data: ${missingCurrent.join(', ')}`);
 
@@ -163,6 +165,7 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
     const e = simpleDict[c.o]?.elo;
     if (Number.isFinite(e)) { c.elo = Math.round(e * 100) / 100; eloCount++; }
   }
+  if (!eloCount) throw new Error('Cube Cobra Elo data missing from simpleCardDict.json');
 
   // First paper English non-foil printing for cards we cache.
   const neededIds = new Set(kept.map((c) => c.o));

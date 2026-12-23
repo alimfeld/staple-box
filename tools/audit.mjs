@@ -1,12 +1,15 @@
-// Shared audit of cube/cubecobra-import.csv against cube/primer.md's setup/hard rules, creature guardrail, and station entries.
+// Shared audit of cube/cubecobra-import.csv against the setup/hard rules, creature guardrail, and station entries
+// (documented in cube/primer.md, implemented in rules.mjs).
 import { execFileSync } from 'node:child_process';
 import {
   ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
   resolveFlags, mainboardRows, fixedStationRows, groupOfRow,
-  groupLabel, groupOfCard, norm, structureCounts, eloSummary, BALANCE,
+  groupLabel, groupOfCard, norm, structureCounts, eloSummary, BALANCE, isCreature,
   classifyCard, cardSignals,
 } from './lib.mjs';
-import { cardType, themeTags, ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, COLORS } from './rules.mjs';
+import { themeTags, ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, COLORS } from './rules.mjs';
+
+const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
 
 // Soft sanity thresholds (percentages of the mainboard unless noted).
 export const CHECKS = {
@@ -32,8 +35,9 @@ export function runAudit({ checkPlan = true } = {}) {
   const fixed = fixedStationRows(csv.rows);
   const errors = [];
   const warnings = [];
+  const warn = (text, group, action = null) => warnings.push({ text, group, action });
   const waivedLog = [];
-  if (!cache.tagsLoaded) warnings.push('oracle tag cache missing; run node tools/refresh.mjs to enable tag warnings');
+  if (!cache.tagsLoaded) warn('oracle tag cache missing; run node tools/refresh.mjs to enable tag warnings', 'Oracle tags');
   const tagCheckBySlug = new Map(ORACLE_TAG_CHECKS.map((t) => [t.slug, t]));
 
   // Station entries are fixed and outside the 180.
@@ -72,12 +76,12 @@ export function runAudit({ checkPlan = true } = {}) {
     const key = norm(o.card);
     if (!overridesByCard.has(key)) overridesByCard.set(key, []);
     overridesByCard.get(key).push(o);
-    if (!cache.byName.get(key)) warnings.push(`override card not in cache: ${o.card}`);
+    if (!cache.byName.get(key)) warn(`override card not in cache: ${o.card}`, 'Overrides');
   }
   for (const list of overridesByCard.values()) {
     const actions = new Set(list.map((o) => o.action));
     const name = list[0].card;
-    if (actions.has('include') && actions.has('exclude')) warnings.push(`overrides conflict for ${name}: include + exclude`);
+    if (actions.has('include') && actions.has('exclude')) warn(`overrides conflict for ${name}: include + exclude`, 'Overrides');
   }
 
   // Per-card rules.
@@ -90,7 +94,7 @@ export function runAudit({ checkPlan = true } = {}) {
     const cls = classifyCard(cache, card);
     classes.push(cls);
     cardTags.push(themeTags(card, cardSignals(cache, card)));
-    if (/\bcreature\b/i.test(cardType(card))) creatureCount++;
+    if (isCreature(card)) creatureCount++;
     const cardOverrides = overridesFor(overrides, card.n);
     const includeReason = cardOverrides.find((o) => o.action === 'include')?.reason || '';
     const { active, waived } = resolveFlags(cls, cardOverrides);
@@ -102,10 +106,10 @@ export function runAudit({ checkPlan = true } = {}) {
       const t = tagCheckBySlug.get(slug);
       if (!t) continue;
       const hint = /^§/.test(t.rule) ? 'review (use an include override if intended)' : 'advisory (guiding principle, not enforced)';
-      warnings.push(`${card.n}: oracle tag ${t.slug} (${t.rule}: ${t.label}) — ${hint}`);
+      warn(`${card.n}: oracle tag ${t.slug} (${t.rule}: ${t.label}) — ${hint}`, 'Oracle tags', { type: 'search', value: card.n, label: 'Find card' });
     }
-    if (!row.Set || !row['Collector Number']) warnings.push(`CSV row missing Set/Collector Number: ${row.name}`);
-    if (row.Color && !/^[WUBRG]{1,5}$/.test(row.Color)) warnings.push(`CSV row invalid Color for ${row.name}: ${row.Color}`);
+    if (!row.Set || !row['Collector Number']) warn(`CSV row missing Set/Collector Number: ${row.name}`, 'Rules');
+    if (row.Color && !/^[WUBRG]{1,5}$/.test(row.Color)) warn(`CSV row invalid Color for ${row.name}: ${row.Color}`, 'Rules');
   }
 
   // Creature guardrail (enforced), color guardrails and power balance (advisory).
@@ -121,23 +125,23 @@ export function runAudit({ checkPlan = true } = {}) {
   for (const [key, n] of Object.entries(familyCounts)) {
     if (n > CHECKS.functionalFamilyMax) {
       const [tag, g] = key.split('|');
-      warnings.push(`functional family ${tag}: ${n} cards in ${groupLabel(g)} (> ${CHECKS.functionalFamilyMax})`);
+      warn(`functional family ${tag}: ${n} cards in ${groupLabel(g)} (> ${CHECKS.functionalFamilyMax})`, 'Functional families');
     }
   }
   const sc = structureCounts(mainCards);
   if (sc.creatures < config.structure.creaturesMin || sc.creatures > config.structure.creaturesMax) errors.push(`structure: ${sc.creatures} creatures outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
   for (const c of COLORS) {
     const n = colorCounts[c];
-    if (n < CHECKS.colorMin) warnings.push(`color guardrail: ${c} has ${n} cards (< ${CHECKS.colorMin})`);
-    if (n > CHECKS.colorMax) warnings.push(`color guardrail: ${c} has ${n} cards (> ${CHECKS.colorMax})`);
+    if (n < CHECKS.colorMin) warn(`color guardrail: ${c} has ${n} cards (< ${CHECKS.colorMin})`, 'Color', { type: 'category', value: COLOR_NAMES[c], label: `Show ${COLOR_NAMES[c]}` });
+    if (n > CHECKS.colorMax) warn(`color guardrail: ${c} has ${n} cards (> ${CHECKS.colorMax})`, 'Color', { type: 'category', value: COLOR_NAMES[c], label: `Show ${COLOR_NAMES[c]}` });
   }
   const elo = eloSummary(mainCards);
   if (elo.spread > BALANCE.eloSpreadMax) {
     const byColor = Object.entries(elo.perColor).sort((a, b) => b[1] - a[1]);
-    warnings.push(`balance: per-color average Elo spread ${elo.spread} > ${BALANCE.eloSpreadMax} (${byColor.map(([c, v]) => `${c} ${v}`).join(', ')})`);
+    warn(`balance: per-color average Elo spread ${elo.spread} > ${BALANCE.eloSpreadMax} (${byColor.map(([c, v]) => `${c} ${v}`).join(', ')})`, 'Balance');
   }
   for (const card of elo.outliers) {
-    warnings.push(`balance: power outlier ${card.n} (Elo ${Math.round(card.elo)} > median ${Math.round(elo.median)} + ${BALANCE.eloOutlierDelta})`);
+    warn(`balance: power outlier ${card.n} (Elo ${Math.round(card.elo)} > median ${Math.round(elo.median)} + ${BALANCE.eloOutlierDelta})`, 'Balance', { type: 'search', value: card.n, label: 'Find card' });
   }
 
   // Descriptive stats for the qualitative principles.
@@ -167,49 +171,53 @@ export function runAudit({ checkPlan = true } = {}) {
   for (const [label, targets, dedicated, flex] of themes) {
     const answers = dedicated + flex;
     themeSummary.push({ label, targets, dedicated, flex });
-    if (targets === 0 && answers > 0) warnings.push(`theme ${label}: ${answers} answer(s) but 0 targets`);
-    else if (targets > 0 && answers === 0) warnings.push(`theme ${label}: ${targets} target(s) but 0 answers`);
-    else if (dedicated > targets) warnings.push(`theme ${label}: ${dedicated} dedicated answers for ${targets} target(s)`);
+    if (targets === 0 && answers > 0) warn(`theme ${label}: ${answers} answer(s) but 0 targets`, 'Themes');
+    else if (targets > 0 && answers === 0) warn(`theme ${label}: ${targets} target(s) but 0 answers`, 'Themes');
+    else if (dedicated > targets) warn(`theme ${label}: ${dedicated} dedicated answers for ${targets} target(s)`, 'Themes');
   }
 
   // Composition guardrails.
   const shareCheck = (label, count, [lo, hi]) => {
-    if (pct(count) < lo || pct(count) > hi) warnings.push(`${label} share ${pctStr(count)} outside ${lo}-${hi}%`);
+    if (pct(count) < lo || pct(count) > hi) warn(`${label} share ${pctStr(count)} outside ${lo}-${hi}%`, 'Composition');
   };
   shareCheck('creature', creatureCount, CHECKS.creatures);
   shareCheck('removal', countRole('removal'), CHECKS.removal);
-  if (pct(countRole('sweeper')) > CHECKS.sweepersMax) warnings.push(`sweeper share ${pctStr(countRole('sweeper'))} > ${CHECKS.sweepersMax}%`);
-  if (pct(countRole('counterspell')) > CHECKS.counterspellsMax) warnings.push(`counterspell share ${pctStr(countRole('counterspell'))} > ${CHECKS.counterspellsMax}%`);
-  if (pct(countRole('multirole')) < CHECKS.multiroleMin) warnings.push(`multirole share ${pctStr(countRole('multirole'))} < ${CHECKS.multiroleMin}%`);
+  if (pct(countRole('sweeper')) > CHECKS.sweepersMax) warn(`sweeper share ${pctStr(countRole('sweeper'))} > ${CHECKS.sweepersMax}%`, 'Composition');
+  if (pct(countRole('counterspell')) > CHECKS.counterspellsMax) warn(`counterspell share ${pctStr(countRole('counterspell'))} > ${CHECKS.counterspellsMax}%`, 'Composition');
+  if (pct(countRole('multirole')) < CHECKS.multiroleMin) warn(`multirole share ${pctStr(countRole('multirole'))} < ${CHECKS.multiroleMin}%`, 'Composition');
   for (const [role, label] of [['removal', 'removal'], ['selection', 'card selection'], ['evasion', 'evasion'], ['counterspell', 'counterspells']]) {
-    if (countRole(role) === 0) warnings.push(`core role missing: ${label}`);
+    if (countRole(role) === 0) warn(`core role missing: ${label}`, 'Composition');
   }
 
   // Curve sanity.
-  if (!curve[1]) warnings.push('curve has no 1-mana cards');
-  if (!curve[2]) warnings.push('curve has no 2-mana cards');
+  if (!curve[1]) warn('curve has no 1-mana cards', 'Curve');
+  if (!curve[2]) warn('curve has no 2-mana cards', 'Curve');
   for (const [mv, n] of Object.entries(curve)) {
-    if (pct(n) > CHECKS.curveBucketMax) warnings.push(`curve bucket MV ${mv} is ${pctStr(n)} (> ${CHECKS.curveBucketMax}%)`);
+    if (pct(n) > CHECKS.curveBucketMax) warn(`curve bucket MV ${mv} is ${pctStr(n)} (> ${CHECKS.curveBucketMax}%)`, 'Curve');
   }
   const avg = classes.length ? mvSum / classes.length : 0;
-  if (avg < CHECKS.avgMv[0] || avg > CHECKS.avgMv[1]) warnings.push(`average MV ${avgMv} outside ${CHECKS.avgMv[0]}-${CHECKS.avgMv[1]}`);
+  if (avg < CHECKS.avgMv[0] || avg > CHECKS.avgMv[1]) warn(`average MV ${avgMv} outside ${CHECKS.avgMv[0]}-${CHECKS.avgMv[1]}`, 'Curve');
   const expensive = classes.filter((c) => c.mv >= 5).length;
-  if (pct(expensive) > CHECKS.expensiveMax) warnings.push(`MV 5+ share ${pctStr(expensive)} > ${CHECKS.expensiveMax}%`);
+  if (pct(expensive) > CHECKS.expensiveMax) warn(`MV 5+ share ${pctStr(expensive)} > ${CHECKS.expensiveMax}%`, 'Curve');
 
   // The list should be a fixed point of the planning tool.
   const plan = { status: 'skipped', output: '' };
   if (checkPlan) {
     try {
-      const planOut = execFileSync(process.execPath, [`${ROOT}tools/plan.mjs`], { encoding: 'utf8' });
-      plan.output = planOut;
-      if (!/No changes proposed\./.test(planOut)) {
+      const planOut = execFileSync(process.execPath, [`${ROOT}tools/plan.mjs`, '--json'], { encoding: 'utf8' });
+      const res = JSON.parse(planOut);
+      plan.output = res.output;
+      if (res.errors?.length) {
+        plan.status = 'conflicts';
+        warn('plan.mjs reported conflicts; run node tools/plan.mjs to review', 'Plan');
+      } else if (res.cuts || res.adds) {
         plan.status = 'changes';
-        warnings.push('plan.mjs proposes changes; run node tools/plan.mjs to review');
+        warn('plan.mjs proposes changes; run node tools/plan.mjs to review', 'Plan');
       } else plan.status = 'clean';
     } catch (e) {
       plan.status = 'conflicts';
       plan.output = e.stdout || e.stderr || '';
-      warnings.push('plan.mjs reported conflicts; run node tools/plan.mjs to review');
+      warn('plan.mjs reported conflicts; run node tools/plan.mjs to review', 'Plan');
     }
   }
 

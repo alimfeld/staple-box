@@ -7,6 +7,7 @@ import {
 
 const args = process.argv.slice(2);
 const write = args.includes('--write') || args.includes('--apply');
+const json = args.includes('--json');
 const config = loadConfig();
 const overrides = loadOverrides();
 const cache = loadCache();
@@ -154,27 +155,30 @@ for (const e of selected) {
 }
 
 // Report.
-console.log(`=== Plan (${write ? 'apply' : 'proposal only; pass --write to update the CSV'}) ===`);
-console.log(`baseline ${baselineRows.length} cards -> ${selected.length} cards | targets ${config.total} | cuts ${cuts.length} | adds ${adds.length}`);
-if (!cuts.length && !adds.length && !planErrors.length) console.log('No changes proposed.');
+const out = [];
+out.push(`=== Plan (${write ? 'apply' : 'proposal only; pass --write to update the CSV'}) ===`);
+out.push(`baseline ${baselineRows.length} cards -> ${selected.length} cards | targets ${config.total} | cuts ${cuts.length} | adds ${adds.length}`);
+if (!cuts.length && !adds.length && !planErrors.length) out.push('No changes proposed.');
 if (cuts.length) {
-  console.log('\nCUTS:');
+  out.push('\nCUTS:');
   for (const e of cuts) {
     const name = e.card?.n || e.row?.name;
-    console.log(`  - ${name} [${groupLabel(e.group)}] staple ${e.si ? formatPct(e.si.pct) : '?'}: ${e.reason}`);
+    out.push(`  - ${name} [${groupLabel(e.group)}] staple ${e.si ? formatPct(e.si.pct) : '?'}: ${e.reason}`);
   }
 }
 if (adds.length) {
-  console.log('\nADDS:');
+  out.push('\nADDS:');
   for (const e of adds) {
     const pr = e.card.pr ? `${e.card.pr.s} ${e.card.pr.c}` : 'no printing';
-    console.log(`  + ${e.card.n} [${groupLabel(e.group)}] staple ${formatPct(e.si.pct)} (${pr}): ${e.reason}`);
+    out.push(`  + ${e.card.n} [${groupLabel(e.group)}] staple ${formatPct(e.si.pct)} (${pr}): ${e.reason}`);
   }
 }
 if (planErrors.length) {
-  console.log(`\nCONFLICTS (${planErrors.length}):`);
-  for (const e of planErrors) console.log(`  ! ${e}`);
+  out.push(`\nCONFLICTS (${planErrors.length}):`);
+  for (const e of planErrors) out.push(`  ! ${e}`);
 }
+if (json) console.log(JSON.stringify({ cuts: cuts.length, adds: adds.length, errors: planErrors, output: out.join('\n') }));
+else console.log(out.join('\n'));
 
 if (write) {
   if (planErrors.length) {

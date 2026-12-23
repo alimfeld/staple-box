@@ -1,6 +1,6 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
-import { classify, themeTags } from './rules.mjs';
+import { classify, themeTags, stripReminder } from './rules.mjs';
 import { groupOfColors, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
@@ -80,6 +80,10 @@ not(card('Scry 1', { t: 'Creature — Human Wizard' }), 'setup-land');
 has(card('Draft this card face up.\nAs you draft a card, you may draft an additional card from that booster pack.'), 'setup-draft');
 has(card('Open a sealed Magic booster pack, reveal the cards, and put one of them into your hand.'), 'setup-draft');
 not(card('When CARD enters, draw a card.'), 'setup-draft');
+
+// Reminder stripping handles nested parens; state patterns stay in one list.
+assert.equal(stripReminder('Draw a card. (Outer (nested) reminder.) End.').replace(/\s+/g, ' ').trim(), 'Draw a card. End.');
+has(card('X', { t: 'Enchantment — Class' }), 'r1-state');
 
 // Keyword priority fixes.
 has(card('', { t: 'Artifact — Equipment', k: ['For Mirrodin!', 'Equip'] }), 'r1-token');

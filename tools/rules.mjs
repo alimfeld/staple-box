@@ -189,7 +189,16 @@ const FLEX_KEYWORDS = new Set(['kicker', 'multikicker', 'cycling', 'flashback', 
 const FACE_LAYOUTS = new Set(['transform', 'modal_dfc', 'meld', 'flip', 'reversible', 'double_faced_token']);
 const FACE_KEYWORDS = new Set(['morph', 'megamorph', 'manifest', 'manifest dread', 'disguise', 'cloak', 'foretell', 'transform']);
 
-export const stripReminder = (s = '') => s.replace(/\([^()]*\)/g, ' ').replace(/\([^()]*\)/g, ' ');
+export function stripReminder(s = '') {
+  let out = '';
+  let depth = 0;
+  for (const ch of String(s)) {
+    if (ch === '(') depth++;
+    else if (ch === ')') { if (depth && --depth === 0) out += ' '; }
+    else if (!depth) out += ch;
+  }
+  return out;
+}
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const costValue = (cost = '') => (cost.match(/\{[^}]+\}/g) || []).reduce((n, sym) => {
@@ -376,16 +385,17 @@ export function classify(card, signals = null) {
   if (choiceAsEnters.test(text) || tagOnly(['choice'], () => oldChoice.test(text))) {
     add('r1-choice', '§1', 'needs a chosen name, type, or color');
   }
-  const stateText = /\bclass\b|\brooms?\b/i.test(type) ||
-    /\blevel\s+\d+\b/i.test(text) ||
-    /\bphases?\s+(?:out|in)\b|\bphasing\b/i.test(text) ||
-    /\bmonarch\b|\bthe initiative\b|\bdungeon\b|\bventure into\b|\bdaybound\b|\bnightbound\b|\bday or night\b|\bday becomes night\b|\bnight becomes day\b/i.test(text) ||
-    /\b(?:top|bottom)\b[^.;\n]{0,30}\b(?:card|cards)\b[^.;\n]{0,20}\bgraveyard\b/i.test(text) ||
-    /\bunlock\b/i.test(text) ||
-    /\b(?:for the rest of the game|until end of game|outside the game)\b/i.test(text);
-  const oldState = GY_ORDER.test(text) ||
-    /\bphases?\s+(?:out|in)\b|\bphasing\b|\blevel\s+\d+\b|\bmonarch\b|\bthe initiative\b|\bdungeon\b|\bventure into\b|\bday or night\b|\bday becomes night\b|\bnight becomes day\b|\bcompanion\b|\boutside the game\b|\bfor the rest of the game\b|\buntil end of game\b|\bunlock\b/i.test(text) ||
-    /\bclass\b|\brooms?\b/i.test(type);
+  const stateInType = /\bclass\b|\brooms?\b/i.test(type);
+  const stateInText = [
+    /\blevel\s+\d+\b/i,
+    /\bphases?\s+(?:out|in)\b|\bphasing\b/i,
+    /\bmonarch\b|\bthe initiative\b|\bdungeon\b|\bventure into\b|\bdaybound\b|\bnightbound\b|\bday or night\b|\bday becomes night\b|\bnight becomes day\b/i,
+    /\b(?:top|bottom)\b[^.;\n]{0,30}\b(?:card|cards)\b[^.;\n]{0,20}\bgraveyard\b/i,
+    /\bunlock\b/i,
+    /\b(?:for the rest of the game|until end of game|outside the game)\b/i,
+  ].some((re) => re.test(text));
+  const stateText = stateInType || stateInText;
+  const oldState = stateInType || stateInText || GY_ORDER.test(text) || /\bcompanion\b/i.test(text);
   if (hasKw('daybound', 'nightbound', 'companion') || hasSig('state') || stateText || (signals === null && oldState)) {
     add('r1-state', '§1', 'state or memory not readable from the cards');
   }
@@ -503,7 +513,7 @@ export function themeTags(card, signals = null) {
   const kw = (card.k || []).map((k) => String(k).toLowerCase());
   const kset = new Set(kw);
   const hasSig = (...names) => signals !== null && names.some((n) => signals.includes(n));
-  const bySignal = (names, regexFallback) => (signals !== null ? hasSig(...names) : regexFallback());
+  const tagOnly = (names, regexFallback) => (signals !== null ? hasSig(...names) : regexFallback());
   const allText = `${text}\n${kw.join(' ')}`;
   const tags = new Set();
 
@@ -511,9 +521,9 @@ export function themeTags(card, signals = null) {
   if (/\benchantment\b/.test(type)) tags.add('enchantment-target');
   if (/\bgraveyards?\b/i.test(text)) tags.add('graveyard-target');
 
-  const lifegainHate = bySignal(['lifegain-hate'], () => /\bwould gain life\b|\bcan'?t gain life\b|\bcan'?t cause\b[^.;\n]{0,40}\bgain life\b/i.test(text));
+  const lifegainHate = tagOnly(['lifegain-hate'], () => /\bwould gain life\b|\bcan'?t gain life\b|\bcan'?t cause\b[^.;\n]{0,40}\bgain life\b/i.test(text));
   if (lifegainHate) tags.add('lifegain-hate');
-  else if (bySignal(['lifegain'], () => /\bgains?\b[^.;\n]{0,30}\blife\b|\bgain life\b|\blifelink\b/i.test(allText))) tags.add('lifegain-target');
+  else if (tagOnly(['lifegain'], () => /\bgains?\b[^.;\n]{0,30}\blife\b|\bgain life\b|\blifelink\b/i.test(allText))) tags.add('lifegain-target');
 
   if (/\bcreature\b/.test(type) && (kset.has('flying') || /\bflying\b/i.test(allText))) tags.add('flying-target');
   if (kset.has('reach') || /\breach\b/i.test(allText)) tags.add('flying-reach');
@@ -526,7 +536,7 @@ export function themeTags(card, signals = null) {
   if (dual || artifactSpecific) { tags.add('artifact-dedicated'); tags.add('artifact-answer'); }
   if (dual || enchantmentSpecific) { tags.add('enchantment-dedicated'); tags.add('enchantment-answer'); }
   if (universal) { tags.add('artifact-answer'); tags.add('enchantment-answer'); }
-  if (bySignal(['graveyard-hate'], () => /\bexile all graveyards\b|\bexile (?:all cards from )?(?:target player's|each opponent's) graveyard\b|\bexile target card from a graveyard\b/i.test(text))) tags.add('graveyard-hate');
+  if (tagOnly(['graveyard-hate'], () => /\bexile all graveyards\b|\bexile (?:all cards from )?(?:target player's|each opponent's) graveyard\b|\bexile target card from a graveyard\b/i.test(text))) tags.add('graveyard-hate');
 
   return tags;
 }
