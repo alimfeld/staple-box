@@ -25,9 +25,9 @@ export const FUNCTIONAL_TAG_FAMILIES = [
   { id: 'fcbd585a-d194-4d06-bdbb-5880be549c8e', slug: 'giant-growth' },
 ];
 
-// Scryfall Tagger oracle tag roots grouped into signals for classify()/themeTags().
-// Roots expand through the tag hierarchy in refresh. Keywords are checked first, then these
-// signals, then the regex fallbacks in classify().
+// Scryfall Tagger oracle tag groups for classify()/themeTags().
+// `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
+// Keywords are checked first, then these tag signals, then the regex fallbacks in classify().
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
   { name: 'sweeper', roots: [{ id: '3fb7e4fd-5304-4120-b7c4-8a89f70ad3f0', slug: 'sweeper' }] },
@@ -69,36 +69,55 @@ export const TAG_SIGNAL_GROUPS = [
     { id: '0a46847b-c39d-4e65-a621-582cd82c1299', slug: 'exile-with-counter' },
     { id: '2979fdca-0861-4939-adb4-b8c7cc6e8dcf', slug: 'temporary-counter' },
     { id: 'cc912656-660a-46e8-8d31-782319006946', slug: 'unique-counter' },
+  ], slugs: [
+    'repeatable-p1-p1-counters', 'p1-p1-counters-matter', 'm1-m1-counters-matter', 'charge-counters-matter',
+    'oil-counters-matter', 'stun-counters-matter', 'counter-fuel-charge', 'counter-fuel-energy',
+    'counter-fuel-pp', 'counter-fuel-fade', 'counter-fuel-keyword', 'counter-fuel-pt', 'counter-fuel-shield',
+    'counter-fuel-stun', 'counter-fuel-time', 'counter-fuel-aesthetic', 'finality-counter',
+    'gives-charge-counter', 'mm-counter-cost', 'counter-doubler', 'counter-increaser', 'counter-preservation',
+    'counter-preservation-self', 'removes-mm-counters', 'remove-counters-other', 'remove-counters-player',
+    'remove-counters-you', 'lifelink-counter', 'flying-counter', 'gives-p1-p1-counters-to-all',
   ] },
   { name: 'energy', roots: [
     { id: 'eeee4e98-b0c7-40ed-8d6d-5ebb2958ac15', slug: 'energy-generator' },
     { id: '7ca2733e-747f-4471-a8b5-530409d67dcd', slug: 'energy-increaser' },
     { id: '0c50f595-a5c0-4e71-b90c-ea45298907af', slug: 'counter-fuel-energy' },
-  ] },
+  ], slugs: ['synergy-energy'] },
   { name: 'dice', roots: [
     { id: '5de06c91-5a7b-42ab-8f55-9d1fbb68cfa7', slug: 'dice-roll' },
     { id: '286edc99-2b19-4a90-8c82-12a6c32f180d', slug: 'coin-flip' },
-  ] },
-  { name: 'poison', roots: [{ id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics' }] },
-  { name: 'face', roots: [{ id: '79a091cf-7720-47ca-93ef-5265659ed013', slug: 'face-up-face-down-effects' }] },
+  ], slugs: ['coin-flips-matter', 'dice-reroll', 'synergy-dice', 'exchange-dice-roll', 'scooch-dice', 'hate-dice', 'roll-to-visit'] },
+  { name: 'poison', roots: [{ id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics' }],
+    slugs: ['synergy-infect', 'synergy-toxic', 'hate-infect', 'hate-toxic', 'removes-toxic', 'removes-infect'] },
+  { name: 'face', roots: [{ id: '79a091cf-7720-47ca-93ef-5265659ed013', slug: 'face-up-face-down-effects' }],
+    slugs: ['synergy-foretell', 'day-night', 'night-matters'] },
   { name: 'search', roots: [
     { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor' },
     { id: '2985debe-a8e9-490b-87ba-56a673d87bda', slug: 'force-shuffle' },
+  ], slugs: ['just-shuffle', 'titan-immortality', 'donate-rampant-growth'] },
+  { name: 'draft', roots: [{ id: '7788297d-aa4c-4c2d-b5ca-eff40f1e6ba9', slug: 'draft-matters' }], slugs: ['booster-tutor'] },
+  { name: 'top', slugs: [
+    'tuck', 'counterspell-tuck', 'tuck-self', 'removal-tuck', 'scry', 'scry-like', 'repeatable-scry',
+    'fateseal', 'soothsaying', 'brainstorm', 'consult', 'tutor-to-top', 'impulse-to-top', 'restock-to-top',
+    'bottom-deck-manipulation', 'restock-to-bottom', 'rummage-to-library', 'discard-to-library',
   ] },
-  { name: 'draft', roots: [{ id: '7788297d-aa4c-4c2d-b5ca-eff40f1e6ba9', slug: 'draft-matters' }] },
-  { name: 'top', roots: [{ id: 'f2486826-9b36-4aba-88bb-c2482e72f9ec', slug: 'library-manipulation' }] },
   { name: 'cascade', roots: [
     { id: 'a9e54ad1-076b-4a02-ad34-4e520ef95248', slug: 'gives-cascade' },
     { id: '4197aed6-97bc-4a55-be39-09c29ce79b26', slug: 'gains-cascade' },
     { id: '9b942e73-cdc5-4a54-96fb-09973b0dd56d', slug: 'synergy-cascade' },
   ] },
-  { name: 'mana', roots: [
-    { id: '5f1260dd-e1dc-435a-a9ff-ce7172b7a5cd', slug: 'mana-producer' },
-    { id: 'e6ca4e8a-7261-4e96-afb0-9b07777b2481', slug: 'ritual' },
+  { name: 'mana', slugs: [
+    'ramp', 'mana-producer', 'ritual', 'adds-multiple-mana', 'mana-ability-with-extra-effect',
+    'non-mana-ability-mana', 'gives-mana-ability', 'mana-storage', 'mana-filter', 'offcolor-mana-generation',
+    'mana-increaser', 'mana-dork', 'mana-rock', 'mana-dork-egg', 'moxen', 'cycle-lea-moxen',
+    'utility-mana-rock', 'mana-rock-with-set-s-mechanic', 'combat-ramp', 'firebend-like', 'gives-firebending',
+    'gains-firebending', 'powerstone-mana', 'chromatic-lantern', 'mana-abilities-matter', 'mana-source-type',
+    'mana-egg',
   ] },
   { name: 'landplay', roots: [
     { id: '88e643b3-9fd4-4f46-9f36-cb1a72a7bc3c', slug: 'extra-land' },
-  ] },
+    { id: '96bf3655-ba91-47b6-a6d7-ad96f41be43c', slug: 'reanimate-land' },
+  ], slugs: ['tutor-land-to-battlefield', 'donate-rampant-growth', 'precognition-engine', 'future-sight-engine', 'repeatable-landers'] },
   { name: 'station', roots: [
     { id: 'd2a563f5-66f7-442c-91cd-3e8b6c0fc0c5', slug: 'removal-land' },
     { id: '0b3dc294-4a73-4fe6-b2b6-f1560df64e82', slug: 'untapper-land' },
@@ -118,12 +137,15 @@ export const TAG_SIGNAL_GROUPS = [
   { name: 'tax', roots: [
     { id: 'ba520586-7a1b-43bb-86ea-847385a9654a', slug: 'cost-increaser' },
     { id: 'ad4c8156-1a70-4da1-93b6-f59ddd86be8c', slug: 'cast-tax' },
-  ] },
+  ], slugs: ['strive'] },
   { name: 'clone', roots: [
     { id: '8873d737-51bf-416b-8124-9db521e00541', slug: 'clone' },
     { id: '7a6f7b6d-45b1-423f-97a7-4d083ea47ea0', slug: 'copy-creature' },
     { id: '22009eba-4c66-4c7b-9d7f-accb19f7f099', slug: 'copy-nonland' },
     { id: '2b357c24-a179-4322-8e81-17691874888f', slug: 'shapesharing' },
+  ], slugs: [
+    'copy-permanent', 'copy-artifact', 'copy-enchantment', 'copy-aura', 'copy-equipment', 'copy-planeswalker',
+    'copy-land', 'copy-token', 'copy-from-graveyard', 'copy-noncreature', 'copy-legendary', 'multi-copy',
   ] },
   { name: 'phasing', roots: [{ id: '27f2eb0a-135c-4e53-81a5-29149a2b74b6', slug: 'phasing' }] },
   { name: 'graveyard-hate', roots: [
@@ -139,11 +161,33 @@ export const TAG_SIGNAL_GROUPS = [
     { id: '72cb9a08-aeff-4928-aed0-56523d308edb', slug: 'lifegain-matters' },
     { id: '33aff104-fb99-4b0f-936a-5296bba57701', slug: 'opponent-lifegain' },
   ] },
+  { name: 'token', slugs: [
+    'repeatable-creature-tokens', 'repeatable-artifact-tokens', 'repeatable-noncreature-tokens', 'multiple-bodies',
+    'creates-bigger-body', 'splits-on-death', 'leaves-body-behind', 'donate-token', 'temporary-token',
+    'token-errata', 'token-without-a-card', 'creates-token-of-a-card', 'creates-oracle-copy', 'predefined-token',
+    'repeatable-treasures', 'repeatable-food', 'repeatable-clues', 'repeatable-maps', 'repeatable-blood',
+    'unprinted-token', 'unique-token', 'token-doubler', 'token-increaser', 'token-replacer', 'synergy-token',
+    'synergy-token-creature', 'tokenfall', 'hate-token', 'out-of-color-token', 'copy-token',
+    'young-pyromancer-ability', 'synergy-treasure', 'synergy-food', 'synergy-clue', 'synergy-blood',
+    'karnstructs', 'living-weapon',
+  ] },
+  { name: 'marker', slugs: [
+    'place-sticker', 'synergy-sticker', 'open-attraction', 'synergy-attraction', 'planechase-mechanic',
+    'synergy-contraption', 'roll-to-visit', 'un-design',
+  ] },
+  { name: 'suspend', slugs: ['gives-suspend', 'gains-suspend', 'recurring-suspend', 'synergy-suspend', 'hate-suspend'] },
+  { name: 'state', slugs: [
+    'leveler', 'graveyard-order-matters', 'monarch-matters', 'deck-requirement', 'day-night', 'synergy-dungeon',
+    'take-the-initiative', 'phasing', 'phasing-matters', 'gives-phasing', 'restart-game', 'restart-turn',
+    'noted-tracked-information', 'emblem-lite', 'synergy-class',
+  ] },
+  { name: 'leveler', slugs: ['shapechange', 'pseudo-leveler'] },
+  { name: 'choice', slugs: ['color-choose-land', 'hate-named', 'nemesis-mega-cycle'] },
 ];
 
 // Scryfall keywords used directly where a keyword fully answers the question.
-const TOKEN_KEYWORDS = new Set(['living weapon', 'investigate', 'incubate', 'amass', 'for mirrodin!', 'eternalize', 'embalm', 'afterlife', 'mobilize']);
-const COUNTER_KEYWORDS = new Set(['undying', 'persist', 'infect', 'toxic', 'poisonous', 'wither', 'graft', 'modular', 'sunburst', 'fabricate', 'evolve', 'adapt', 'bolster', 'support', 'outlast', 'scavenge', 'unleash', 'monstrosity', 'tribute', 'bloodthirst', 'renown', 'mentor', 'training', 'backup', 'riot', 'devour', 'amass', 'incubate', 'vanishing', 'fading', 'connive', 'proliferate']);
+const TOKEN_KEYWORDS = new Set(['living weapon', 'investigate', 'incubate', 'amass', 'for mirrodin!', 'eternalize', 'embalm', 'afterlife', 'mobilize', 'fabricate', 'offspring', 'endure', 'treasure', 'food', 'clue', 'blood', 'map', 'role token']);
+const COUNTER_KEYWORDS = new Set(['undying', 'persist', 'infect', 'toxic', 'poisonous', 'wither', 'graft', 'modular', 'sunburst', 'fabricate', 'evolve', 'adapt', 'bolster', 'support', 'outlast', 'scavenge', 'unleash', 'monstrosity', 'tribute', 'bloodthirst', 'renown', 'mentor', 'training', 'backup', 'riot', 'devour', 'amass', 'incubate', 'vanishing', 'fading', 'connive', 'proliferate', 'level up', 'cumulative upkeep', 'earthbend', 'endure', 'ravenous', 'suspend']);
 const EVASION_KEYWORDS = new Set(['flying', 'trample', 'menace', 'intimidate', 'fear', 'shadow', 'horsemanship']);
 const FLEX_KEYWORDS = new Set(['kicker', 'multikicker', 'cycling', 'flashback', 'jump-start', 'evoke', 'escape', 'aftermath', 'unearth', 'dash', 'overload', 'cleave', 'spree', 'entwine', 'escalate', 'bargain', 'rebound', 'investigate', 'convoke', 'delve', 'affinity', 'emerge']);
 const FACE_LAYOUTS = new Set(['transform', 'modal_dfc', 'meld', 'flip', 'reversible', 'double_faced_token']);
@@ -275,7 +319,7 @@ function drawInfo(card) {
   return { maxNet, engine };
 }
 
-const COUNTER_SPELL = /\bcounters?\s+(?:target|that|this|it|them)(?:\s+[\w'-]+){0,4}\s+(?:spell|ability)\b|\bcountered\b|\bcountering\b/gi;
+const COUNTER_SPELL = /\bcounters?\s+(?:up to\s+(?:one|two|three|\d+)\s+)?(?:target|that|this|it|them)(?:\s+[\w'-]+){0,6}\s+(?:spell|ability)\b|\bcountered\b|\bcountering\b/gi;
 
 function hasCounters(text) {
   const s = text.replace(COUNTER_SPELL, ' ');
@@ -303,24 +347,26 @@ export function classify(card, signals = null) {
   const kset = new Set(kw);
   const hasKw = (...words) => words.some((w) => kset.has(w));
   const hasSig = (...names) => signals !== null && names.some((n) => signals.includes(n));
-  // Tag signals when present, always falling back to regex for untagged cards.
+  // Tag signals are authoritative when the tag cache is loaded; regex is only the missing-cache fallback.
+  const tagOnly = (names, regexFallback) => (signals !== null ? hasSig(...names) : regexFallback());
+  // Role/theme signals keep the old OR-with-regex behavior while stats remain descriptive.
   const bySignal = (names, regexFallback) => hasSig(...names) || regexFallback();
   const layout = (card.l || '').toLowerCase();
   const allText = `${text}\n${kw.join(' ')}`;
   const isCreatureType = /\bcreature\b/i.test(type);
 
   // §1: no accessories.
-  if (/\btokens?\b/i.test(text) || kw.some((k) => TOKEN_KEYWORDS.has(k))) add('r1-token', '§1', 'creates or references tokens');
+  if (/\btokens?\b/i.test(text) || kw.some((k) => TOKEN_KEYWORDS.has(k)) || hasSig('token')) add('r1-token', '§1', 'creates or references tokens');
   if (hasCounters(text) || kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter')) add('r1-counter', '§1', 'uses counters');
-  if (bySignal(['energy'], () => /\{E\}|\benergy\b/i.test(text))) add('r1-energy', '§1', 'uses energy');
-  if (hasKw('infect', 'toxic') || bySignal(['poison'], () => /\bpoison(?:ed|ous)?\b|\btoxic\b|\binfect\b/i.test(allText))) add('r1-poison', '§1', 'uses poison');
-  if (hasSig('dice') || /\bcoin\b|\bdice\b|\bd\d+\b|\broll\s+(?:a|one|two|three|\d+)\s+(?:d\d+|six-sided die|die)\b/i.test(text)) add('r1-dice', '§1', 'flips coins or rolls dice');
-  if (/\b(?:stickers?|attractions?|contraptions?|emblems?|markers?|tickets?|planechase|scheme|vanguard)\b/i.test(text)) add('r1-marker', '§1', 'needs another accessory');
+  if (tagOnly(['energy'], () => /\{E\}|\benergy\b/i.test(text))) add('r1-energy', '§1', 'uses energy');
+  if (hasKw('infect', 'toxic') || tagOnly(['poison'], () => /\bpoison(?:ed|ous)?\b|\btoxic\b|\binfect\b/i.test(allText))) add('r1-poison', '§1', 'uses poison');
+  if (hasKw('suspend') || tagOnly(['suspend'], () => /\bsuspend\b/i.test(allText))) add('r1-suspend', '§1', 'uses suspend');
+  if (tagOnly(['dice'], () => /\bcoin\b|\bdice\b|\bd\d+\b|\broll\s+(?:a|one|two|three|\d+)\s+(?:d\d+|six-sided die|die)\b/i.test(text))) add('r1-dice', '§1', 'flips coins or rolls dice');
+  if (tagOnly(['marker'], () => /\b(?:stickers?|attractions?|contraptions?|emblems?|markers?|tickets?|planechase|scheme|vanguard)\b/i.test(text))) add('r1-marker', '§1', 'needs another accessory');
   if (/\bland cards?\b/i.test(text)) add('r1-land-card', '§1', 'references a land card outside the battlefield');
   const refText = kw.reduce((s, k) => s.replace(new RegExp(`\\b${escapeRe(k)}\\b`, 'gi'), ' '), text);
   const excludedTypeRef = /\b(?:planeswalkers?|sagas?|rooms?|battles?)\b/i;
   if (excludedTypeRef.test(type) || excludedTypeRef.test(refText)) add('r1-type', '§1', 'references an excluded card type');
-  if (hasKw('suspend') || /\bsuspend\b/i.test(allText)) add('r1-suspend', '§1', 'uses suspend');
 
   // §1: no sleeves or proxies; play as printed.
   if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k)) || hasSig('face') ||
@@ -329,17 +375,22 @@ export function classify(card, signals = null) {
   }
 
   // §1: state lives on the cards, no hidden memory.
-  if (/\bchoose\s+(?:a|an|one)\s+(?:nonland\s+)?(?:card name|creature type|basic land type|land type|card type|type|color|name|word|number)\b|\bas\b[^.;\n]{0,80}\benters\b[^.;\n]{0,80}\bchoose\b|\bchosen\s+(?:color|type|name|creature type|card name)\b/i.test(text)) {
+  const choiceAsEnters = /\bas\b[^.;\n]{0,80}\benters\b[^.;\n]{0,80}\bchoose\b/i;
+  const oldChoice = /\bchoose\s+(?:a|an|one)\s+(?:nonland\s+)?(?:card name|creature type|basic land type|land type|card type|type|color|name|word|number)\b|\bchosen\s+(?:color|type|name|creature type|card name)\b/i;
+  if (choiceAsEnters.test(text) || tagOnly(['choice'], () => oldChoice.test(text))) {
     add('r1-choice', '§1', 'needs a chosen name, type, or color');
   }
-  if (hasKw('daybound', 'nightbound', 'companion') || hasSig('phasing') ||
-      /\bclass\b/i.test(type) || /\blevel\s+\d+\b/i.test(text) ||
-      /\bphases?\s+(?:out|in)\b|\bphasing\b/i.test(text) ||
-      /\bmonarch\b|\bthe initiative\b|\bdungeon\b|\bventure into\b|\bdaybound\b|\bnightbound\b|\bday or night\b|\bday becomes night\b|\bnight becomes day\b/i.test(text) ||
-      /\bcompanion\b|\boutside the game\b/i.test(allText) ||
-      /\bfor the rest of the game\b|\buntil end of game\b/i.test(text) ||
-      GY_ORDER.test(text) ||
-      /\brooms?\b/i.test(type) || /\bunlock\b/i.test(text)) {
+  const stateText = /\bclass\b|\brooms?\b/i.test(type) ||
+    /\blevel\s+\d+\b/i.test(text) ||
+    /\bphases?\s+(?:out|in)\b|\bphasing\b/i.test(text) ||
+    /\bmonarch\b|\bthe initiative\b|\bdungeon\b|\bventure into\b|\bdaybound\b|\bnightbound\b|\bday or night\b|\bday becomes night\b|\bnight becomes day\b/i.test(text) ||
+    /\b(?:top|bottom)\b[^.;\n]{0,30}\b(?:card|cards)\b[^.;\n]{0,20}\bgraveyard\b/i.test(text) ||
+    /\bunlock\b/i.test(text) ||
+    /\b(?:for the rest of the game|until end of game|outside the game)\b/i.test(text);
+  const oldState = GY_ORDER.test(text) ||
+    /\bphases?\s+(?:out|in)\b|\bphasing\b|\blevel\s+\d+\b|\bmonarch\b|\bthe initiative\b|\bdungeon\b|\bventure into\b|\bday or night\b|\bday becomes night\b|\bnight becomes day\b|\bcompanion\b|\boutside the game\b|\bfor the rest of the game\b|\buntil end of game\b|\bunlock\b/i.test(text) ||
+    /\bclass\b|\brooms?\b/i.test(type);
+  if (hasKw('daybound', 'nightbound', 'companion') || hasSig('state') || stateText || (signals === null && oldState)) {
     add('r1-state', '§1', 'state or memory not readable from the cards');
   }
 
@@ -349,60 +400,61 @@ export function classify(card, signals = null) {
   }
 
   // Copy/clone effects hide the card's own characteristics and need memory to track.
-  if (hasSig('clone') || /\bcopy of\b/i.test(text)) add('r1-copy', '§1', 'copy/clone effect hides the card\'s characteristics');
+  if (hasSig('clone') || /\bcop(?:y|ies)\s+of\b/i.test(text)) add('r1-copy', '§1', 'copy/clone effect hides the card\'s characteristics');
 
   // Leveler-style permanent type/base-P/T changes need an accessory to track; temporary ones end at cleanup.
-  if (text.split(/[.\n]/).some((clause) => /\bbecomes?\b[^.\n]*\bwith base power and toughness\b/i.test(clause) && !/\buntil end of turn\b|\bthis turn\b/i.test(clause))) {
+  if (tagOnly(['leveler'], () => text.split(/[.\n]/).some((clause) => /\bbecomes?\b[^.\n]*\bwith base power and toughness\b/i.test(clause) && !/\buntil end of turn\b|\bthis turn\b/i.test(clause)))) {
     add('r1-leveler', '§1', 'permanent type/base-P/T change needs tracking');
   }
 
-  // §2: no library manipulation.
+  // §2: no library manipulation. Milling/taking from the top in order is allowed.
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
-  if (cyclingVariant || hasSig('search') ||
-      /\bsearch\w*\b[^.;\n]{0,80}\blibrary\b|\bshuffl\w*\b/i.test(allText)) add('r2-search', '§2', 'searches or shuffles a library');
-  // Keyword actions: Mill covers dredge; Cascade randomizes the bottom of the shared library.
-  if (hasKw('mill') ||
-      /\b(?:puts?|putting|places?|mills?)\b[^.;\n]{0,120}\blibrary\b[^.;\n]{0,80}\bgraveyard\b/i.test(text)) add('r2-mill', '§2', 'mills from the shared library');
+  if (cyclingVariant || hasSig('search') || /\bshuffl\w*\b/i.test(allText) ||
+      (signals === null && /\bsearch\w*\b[^.;\n]{0,80}\blibrary\b/i.test(allText))) add('r2-search', '§2', 'searches or shuffles a library');
   if (hasKw('cascade') || hasSig('cascade')) add('r2-cascade', '§2', 'randomizes the bottom of the shared library');
-  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top') ||
-      /\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
-      /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text)) {
+  const putIntoLibrary = /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}?\b(?:onto|into|on top of|on the top of|on the bottom of|at the bottom of|to the top of|to the bottom of)\s+(?:(?!\bfrom\b)[^.;\n]){0,35}?\blibrary\b/i;
+  const oldTop = /\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
+    /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text);
+  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top') || putIntoLibrary.test(text) || (signals === null && oldTop)) {
     add('r2-top', '§2', 'scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
   // §3: no mana acceleration; station lands untouchable; max 3 pips of one color.
-  if (hasSig('mana') ||
-      /\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text)) {
+  if (tagOnly(['mana'], () =>
+      /\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text))) {
     add('r3-mana', '§3', 'adds mana');
   }
-  if (hasSig('landplay') ||
-      /\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bplay\s+any\s+number\s+of\s+lands?\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bland(?: card)?\b[^.;\n]{0,100}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i.test(text)) {
+  const playLandsFrom = /\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i;
+  const oldLandplay = /\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bplay\s+any\s+number\s+of\s+lands?\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bland(?: card)?\b[^.;\n]{0,100}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i;
+  if (hasSig('landplay') || playLandsFrom.test(text) || (signals === null && oldLandplay.test(text))) {
     add('r3-landplay', '§3', 'adds land plays or moves a land onto the battlefield');
   }
   let station = hasSig('station');
-  const LAND_NOUN = '(?:land(?:\\s+card)?|plains|island|swamp|mountain|forest)s?';
-  if (new RegExp(`\\btarget\\s+(?:a\\s+|an\\s+|up to one\\s+|up to two\\s+)?(?:basic\\s+)?${LAND_NOUN}\\b|\\btarget\\b[^.;\\n]{0,60}\\b(?:or|and)\\s+(?:a\\s+|one\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
-  for (const m of text.matchAll(/\btarget\b[^.;,\n]{0,90}\bpermanent\b(?:\s+card\b)?/gi)) {
-    if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
+  if (/\benchant\s+(?:a\s+|an\s+)?(?:basic\s+)?land\b/i.test(text) || /\btarget\s+(?:a\s+|an\s+|up to one\s+|up to two\s+)?(?:(?:basic|nonbasic|noncreature)\s+)?land\b(?!\s+card)/i.test(text)) station = true;
+  if (signals === null) {
+    const LAND_NOUN = '(?:land(?:\\s+card)?|plains|island|swamp|mountain|forest)s?';
+    if (new RegExp(`\\btarget\\s+(?:a\\s+|an\\s+|up to one\\s+|up to two\\s+)?(?:basic\\s+)?${LAND_NOUN}\\b|\\btarget\\b[^.;\\n]{0,60}\\b(?:or|and)\\s+(?:a\\s+|one\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
+    for (const m of text.matchAll(/\btarget\b[^.;,\n]{0,90}\bpermanent\b(?:\s+card\b)?/gi)) {
+      if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
+    }
+    if (new RegExp(`\\bsacrifices?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b|\\bsacrifices?\\b[^.;\\n]{0,60}\\bpermanents?\\b|\\b${LAND_NOUN}\\b[^.;\\n]{0,120}\\bsacrifices?\\s+(?:the rest|them|it|any number of them)\\b`, 'i').test(text)) station = true;
+    if (new RegExp(`\\b(?:destroys?|exiles?)\\s+(?:target|all|each|any number of)?\\s*(?:basic\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
+    if (new RegExp(`\\breturns?\\b[^.;,\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,40}\\b(?:to|from)\\b`, 'i').test(text)) station = true;
+    for (const m of text.matchAll(/\breturns?\b[^.;\n]{0,80}\bpermanents?\b(?:\s+card\b)?/gi)) {
+      if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
+    }
+    if (new RegExp(`\\bputs?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\\b`, 'i').test(text)) station = true;
+    for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce|untaps?)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
+      if (!/\bnonland\b/i.test(m[0])) station = true;
+    }
+    for (const m of text.matchAll(new RegExp(`\\buntaps?\\b[^.;,\\n]{0,90}\\b(?:${LAND_NOUN}|permanents?)\\b`, 'gi'))) {
+      if (!/\bnonland\b/i.test(m[0])) station = true;
+    }
+    if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreatures?\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
   }
-  if (new RegExp(`\\bsacrifices?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b|\\bsacrifices?\\b[^.;\\n]{0,60}\\bpermanents?\\b|\\b${LAND_NOUN}\\b[^.;\\n]{0,120}\\bsacrifices?\\s+(?:the rest|them|it|any number of them)\\b`, 'i').test(text)) station = true;
-  if (new RegExp(`\\b(?:destroys?|exiles?)\\s+(?:target|all|each|any number of)?\\s*(?:basic\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
-  if (new RegExp(`\\breturns?\\b[^.;,\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,40}\\b(?:to|from)\\b`, 'i').test(text)) station = true;
-  for (const m of text.matchAll(/\breturns?\b[^.;\n]{0,80}\bpermanents?\b(?:\s+card\b)?/gi)) {
-    if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
-  }
-  if (new RegExp(`\\bputs?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\\b`, 'i').test(text)) station = true;
-  for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce|untaps?)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
-    if (!/\bnonland\b/i.test(m[0])) station = true;
-  }
-  for (const m of text.matchAll(new RegExp(`\\buntaps?\\b[^.;,\\n]{0,90}\\b(?:${LAND_NOUN}|permanents?)\\b`, 'gi'))) {
-    if (!/\bnonland\b/i.test(m[0])) station = true;
-  }
-  if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreatures?\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
-  if (/\benchant\s+(?:a\s+|an\s+)?(?:basic\s+)?land\b/i.test(text)) station = true;
   if (station) add('r3-station', '§3', 'targets or changes a station land');
 
-  if (hasSig('tax') || /\bcosts?\b[^.;\n]{0,60}\bmore to (?:cast|activate)\b/i.test(text)) {
+  if (tagOnly(['tax'], () => /\bcosts?\b[^.;\n]{0,60}\bmore to (?:cast|activate)\b/i.test(text))) {
     add('r3-tax', '§3', 'increases spell or ability costs');
   }
 
@@ -411,7 +463,7 @@ export function classify(card, signals = null) {
 
   // Format setup: no lands in the shared library, no drafting or booster packs.
   if (/\bland\b/i.test(cardType(card))) add('setup-land', 'Setup', 'land in the library');
-  if (bySignal(['draft'], () => /\bdraft(?:s|ed|ing)?\b|\bbooster pack\b/i.test(text))) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
+  if (tagOnly(['draft'], () => /\bdraft(?:s|ed|ing)?\b|\bbooster pack\b/i.test(text))) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
 
   // Descriptive stats (not pass/fail).
   const draw = drawInfo(card);

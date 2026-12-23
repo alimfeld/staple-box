@@ -63,7 +63,7 @@ make selftest                   # same as node tools/selftest.mjs
 
 - **Change the pool size or creature guardrail**: edit `config/config.json`, keep `cube/primer.md` in sync, then run `node tools/plan.mjs` and apply. The cache candidate cutoff follows `total` automatically.
 - **Challenge a card**: add an entry to `config/overrides.json` using `include` (pin a card in Mainboard and waive rule rejection for it) or `exclude` (never add/propose it again), always with a reason.
-- **Change a hard rule**: update the rule in `cube/primer.md` and the matching detector in `tools/rules.mjs` (add an override for a one-off exception). Detection combines Scryfall keywords, grouped Tagger tags (`TAG_SIGNAL_GROUPS`) where they match the rule exactly, and oracle-text regexes for context-sensitive cases (tags alone can be noisy or incomplete). To exclude a card on a guiding principle, add an `exclude` override instead.
+- **Change a hard rule**: update the rule in `cube/primer.md` and the matching detector in `tools/rules.mjs` (add an override for a one-off exception). Detection combines Scryfall keywords, Tagger tag groups (`TAG_SIGNAL_GROUPS`: explicit `slugs` for exact rule categories and hierarchy-expanded `roots` where safe), and narrow oracle-text regexes for context-sensitive cases or a missing tag cache (tags alone can be noisy or incomplete). To exclude a card on a guiding principle, add an `exclude` override instead.
 - **Refresh staple data**: run `node tools/refresh.mjs`. It uses public exports and rebuilds the compact cache files; the raw downloads are kept in `.cache/raw/` and only re-downloaded when the upstream version changes (delete a file there or its entry in `meta.json` to force a re-download).
 
 ## Card ratings (gallery)

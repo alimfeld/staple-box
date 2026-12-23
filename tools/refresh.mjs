@@ -218,6 +218,9 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
   writeJson(PATHS.cards, { generatedAt, cards: kept });
   const tagRecords = [];
   await forEachJsonlGz(tagBuf, (line) => tagRecords.push(JSON.parse(line)));
+  const tagSlugs = new Set(tagRecords.map((r) => r.slug));
+  const missingSlugs = TAG_SIGNAL_GROUPS.flatMap((g) => (g.slugs || []).filter((s) => !tagSlugs.has(s)).map((s) => `${g.name}:${s}`));
+  if (missingSlugs.length) throw new Error(`oracle tag slugs missing from Scryfall data: ${missingSlugs.join(', ')}`);
   const tagCards = oracleTagMap(ORACLE_TAG_CHECKS, tagRecords, neededIds);
   const functionalCards = exactTagMap(FUNCTIONAL_TAG_FAMILIES, tagRecords, neededIds);
   const signalCards = tagGroupMap(TAG_SIGNAL_GROUPS, tagRecords, neededIds);

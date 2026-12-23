@@ -59,10 +59,9 @@ not(card('Exile the top card of your library. You may play it this turn.'), 'r2-
 has(card('Look at the top three cards of your library. Put one into your hand and the rest on the bottom of your library in any order.'), 'r2-top');
 has(card('When Vendilion Clique enters, look at target player\'s hand. You may choose a nonland card from it. If you do, that player reveals the chosen card, puts it on the bottom of their library, then draws a card.'), 'r2-top');
 not(card('Mill three cards.'), 'r2-top');
-has(card('Mill three cards.', { k: ['Mill'] }), 'r2-mill');
-has(card('Dredge 3', { k: ['Dredge', 'Mill'] }), 'r2-mill');
+not(card('Mill three cards.', { k: ['Mill'] }), 'r2-top');
+not(card('Dredge 3', { k: ['Dredge', 'Mill'] }), 'r2-top');
 has(card('Cascade', { k: ['Cascade'] }), 'r2-cascade');
-not(card('Draw a card.', { k: ['Draw'] }), 'r2-mill');
 has(card('Each player sacrifices a land.'), 'r3-station');
 has(card('All lands you control become 1/1 creatures until end of turn. They\'re still lands.'), 'r3-station');
 has(card('When this creature enters, return a permanent you control to its owner\'s hand.'), 'r3-station');
@@ -90,6 +89,28 @@ has(card('X', { k: ['Plainscycling'] }), 'r2-search');
 not(card('', { t: 'Creature — Eldrazi', k: ['Battle Cannon'] }), 'r1-type');
 assert.equal(classify(card('Choose two target creature cards in your graveyard. Return them to your hand.')).modal, false);
 
+// Keyword and tag-signal replacements.
+has(card('Fabricate 2', { k: ['Fabricate'] }), 'r1-token');
+has(card('Offspring {4}', { k: ['Offspring'] }), 'r1-token');
+has(card('Endure 1', { k: ['Endure'] }), 'r1-token');
+has(card('Fabricate 1', { k: ['Fabricate'] }), 'r1-counter');
+has(card('Level up {W}', { k: ['Level Up'] }), 'r1-counter');
+has(card('Ravenous', { k: ['Ravenous'] }), 'r1-counter');
+has(card('Earthbend 2', { k: ['Earthbend'] }), 'r1-counter');
+not(card('When this creature enters, counter up to one target activated or triggered ability.'), 'r1-counter');
+assert.ok(!classify(card('Counter target spell. If that spell is countered this way, put it on top of its owner\'s library instead of into that player\'s graveyard.'), []).flags.some((f) => f.id === 'r1-state'));
+has(card('You may have this creature enter as a copy of any creature on the battlefield.'), 'r1-copy');
+has(card('Create three tokens that are copies of it.'), 'r1-copy');
+assert.ok(classify(card('Add {G}.'), ['mana']).flags.some((f) => f.id === 'r3-mana'));
+assert.ok(!classify(card('Creature spells cost {1} more to cast.'), []).flags.some((f) => f.id === 'r3-mana'));
+assert.ok(classify(card('You may play lands from your graveyard.'), ['landplay']).flags.some((f) => f.id === 'r3-landplay'));
+assert.ok(classify(card('Destroy target land.'), ['station']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(!classify(card('Destroy target nonland permanent.'), []).flags.some((f) => f.id === 'r3-station'));
+assert.ok(classify(card('Enchant land'), ['station']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(!classify(card('Spells cost {1} more to cast.'), []).flags.some((f) => f.id === 'r3-tax'));
+assert.ok(classify(card('Scry 1.'), ['top']).flags.some((f) => f.id === 'r2-top'));
+assert.ok(!classify(card('Mill three cards.'), []).flags.some((f) => f.id === 'r2-top'));
+
 // Signals: tags when present, regex fallback always runs for untagged cards.
 assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
 assert.ok(classify(card(''), ['draft']).flags.some((f) => f.id === 'setup-draft'));
@@ -107,6 +128,14 @@ const sigTags = tagGroupMap(
   new Set(['a', 'b', 'c', 'z']),
 );
 assert.deepEqual(sigTags, { a: ['removal'], b: ['removal'] });
+assert.deepEqual(tagGroupMap(
+  [{ name: 'exact', slugs: ['leaf'] }],
+  [
+    { id: 't1', slug: 'leaf', parent_ids: [], taggings: [{ oracle_id: 'a', weight: 'strong' }, { oracle_id: 'b', weight: 'weak' }] },
+    { id: 't2', slug: 'child', parent_ids: ['t1'], taggings: [{ oracle_id: 'b', weight: 'strong' }] },
+  ],
+  new Set(['a', 'b']),
+), { a: ['exact'] });
 
 const dualTags = themeTags(card('Destroy target artifact or enchantment.'));
 assert.ok(dualTags.has('artifact-dedicated') && dualTags.has('enchantment-dedicated'));

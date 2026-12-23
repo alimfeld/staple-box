@@ -26,8 +26,8 @@ The cards are the only components: play them as printed, with all game state rea
 
 The library is shared and its order never changes.
 
-- No searching, shuffling, scrying, surveilling, tucking, reordering, or otherwise putting a card into a library; no cascade (it randomizes the bottom) and no milling (including dredge).
-- Looking at or revealing the top card in its existing order is fine; cards leave the library only by being taken into a hand, cast, or exiled to be played.
+- No searching, shuffling, scrying, surveilling, tucking, reordering, or otherwise putting a card into a library; no cascade (it randomizes the bottom).
+- Looking at or revealing top cards and moving them to another zone in their existing order is fine, including milling and dredge: cards may leave the top of the library into a hand, battlefield, graveyard, or exile without changing the order of the remaining library.
 
 ### §3 No mana acceleration
 

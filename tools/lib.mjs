@@ -16,32 +16,39 @@ export const PATHS = {
   tags: `${ROOT}.cache/tags.json`,
 };
 
-// Map oracle_id -> group names, expanding each group's roots through the tag hierarchy. Weak taggings skipped.
+// Map oracle_id -> group names. `roots` expand through the tag hierarchy; `slugs` match only that exact tag. Weak taggings skipped.
 export function tagGroupMap(groups, tagRecords, oracleIds) {
   const children = new Map();
   const byId = new Map();
+  const bySlug = new Map();
   for (const t of tagRecords) {
     byId.set(t.id, t);
+    bySlug.set(t.slug, t);
     for (const p of t.parent_ids || []) {
       if (!children.has(p)) children.set(p, []);
       children.get(p).push(t.id);
     }
   }
   const out = {};
-  for (const group of groups) {
-    const stack = group.roots.map((r) => r.id);
-    const seen = new Set();
-    while (stack.length) {
-      const id = stack.pop();
-      if (seen.has(id)) continue;
-      seen.add(id);
-      for (const g of byId.get(id)?.taggings || []) {
-        if (!g.oracle_id || g.weight === 'weak' || !oracleIds.has(g.oracle_id)) continue;
-        const list = (out[g.oracle_id] ??= []);
-        if (!list.includes(group.name)) list.push(group.name);
-      }
-      for (const k of children.get(id) || []) stack.push(k);
+  const addTaggings = (record, groupName) => {
+    if (!record) return;
+    for (const g of record.taggings || []) {
+      if (!g.oracle_id || g.weight === 'weak' || !oracleIds.has(g.oracle_id)) continue;
+      const list = (out[g.oracle_id] ??= []);
+      if (!list.includes(groupName)) list.push(groupName);
     }
+  };
+  for (const group of groups) {
+    const seen = new Set();
+    const walk = (id, expand) => {
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      const record = byId.get(id);
+      addTaggings(record, group.name);
+      if (expand) for (const k of children.get(id) || []) walk(k, true);
+    };
+    for (const r of group.roots || []) walk(r.id, true);
+    for (const slug of group.slugs || []) walk(bySlug.get(slug)?.id, false);
   }
   return out;
 }
