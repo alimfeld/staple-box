@@ -166,7 +166,7 @@ export function runAudit({ checkPlan = true } = {}) {
   const themeSummary = [];
   for (const [label, targets, dedicated, flex] of themes) {
     const answers = dedicated + flex;
-    themeSummary.push(`${label} ${targets} targets / ${dedicated} dedicated + ${flex} flex`);
+    themeSummary.push({ label, targets, dedicated, flex });
     if (targets === 0 && answers > 0) warnings.push(`theme ${label}: ${answers} answer(s) but 0 targets`);
     else if (targets > 0 && answers === 0) warnings.push(`theme ${label}: ${targets} target(s) but 0 answers`);
     else if (dedicated > targets) warnings.push(`theme ${label}: ${dedicated} dedicated answers for ${targets} target(s)`);

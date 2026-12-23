@@ -6,7 +6,7 @@ import {
   isCreature, classifyCard, comparePopularity,
 } from './lib.mjs';
 import { ORACLE_TAG_CHECKS, cardType } from './rules.mjs';
-import { runAudit } from './audit.mjs';
+import { runAudit, CHECKS } from './audit.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
@@ -15,6 +15,7 @@ const overrides = loadOverrides();
 
 const WUBRG = ['W', 'U', 'B', 'R', 'G'];
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
+const MANA_COLORS = { W: '#d8c56e', U: '#4a90e2', B: '#6e6e8a', R: '#e05a4a', G: '#4a9e5c', M: '#b08bd0', C: '#9aa0a6' };
 const SUPERTYPES = ['Snow', 'Legendary', 'Tribal', 'Basic', 'Elite', 'Host', 'Ongoing', 'World'];
 const CARD_TYPES = ['Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Conspiracy', 'Contraption', 'Phenomenon', 'Plane', 'Scheme', 'Vanguard', 'Land', 'Battle'];
 const GUILD_MAP = { WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: 'Selesnya', WB: 'Orzhov', UR: 'Izzet', BG: 'Golgari', WR: 'Boros', UG: 'Simic' };
@@ -230,7 +231,7 @@ function warningAction(text) {
   return null;
 }
 const warningItems = audit.warnings.map((text) => ({ text, group: warningGroup(text), action: warningAction(text) }));
-const stats = { summary: audit.summary, errors: audit.errors, warnings: warningItems, plan: audit.plan };
+const stats = { summary: audit.summary, errors: audit.errors, warnings: warningItems, plan: audit.plan, checks: CHECKS };
 
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const html = `<!doctype html>
@@ -240,18 +241,17 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Staple Box — Card Gallery</title>
 <style>
-  :root { color-scheme: light dark; --bg: #121212; --fg: #eee; --muted: #9aa0a6; --panel: #1e1e1e; --line: #333; }
+  :root { color-scheme: light dark; --bg: #121212; --fg: #eee; --muted: #9aa0a6; --panel: #1e1e1e; --line: #333; --accent: #4a90e2; --warn: #d4a017; --err: #e74c3c; }
   @media (prefers-color-scheme: light) { :root { --bg: #f6f6f4; --fg: #1b1b1b; --muted: #5f6368; --panel: #fff; --line: #ddd; } }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
-  header { position: sticky; top: 0; z-index: 2; padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  header { position: sticky; top: 0; z-index: 2; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   h1 { margin: 0; font-size: 16px; margin-right: auto; }
   input[type=search] { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); min-width: 200px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; width: 100%; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
   .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
   .tab { border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
   .tab.active { border-color: currentColor; font-weight: 600; }
-  .legend { width: 100%; color: var(--muted); font-size: 12px; }
   main { padding: 0 16px 40px; }
   section h2 { font-size: 16px; margin: 24px 0 4px; }
   section h3 { font-size: 13px; margin: 16px 0 6px; color: var(--muted); font-weight: 600; }
@@ -276,12 +276,41 @@ const html = `<!doctype html>
   .flag.override { border-color: #d35400; color: #e67e22; }
   .miss { padding: 12px; color: var(--muted); }
   .empty { padding: 20px 0; color: var(--muted); }
-  .stats { max-width: 960px; }
+  .stats { max-width: 1100px; }
   .stats p { margin: 6px 0; }
   .stats ul { margin: 4px 0 12px; padding-left: 20px; }
   .stats pre { white-space: pre-wrap; background: var(--panel); border: 1px solid var(--line); padding: 8px; }
-  .stats .error-text { color: #e74c3c; }
-  .stats .warn { color: #d4a017; }
+  .stats .error-text { color: var(--err); }
+  .stats .warn { color: var(--warn); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; text-align: left; font: inherit; color: inherit; }
+  button.kpi { cursor: pointer; }
+  .kpi-val { font-size: 22px; font-weight: 600; }
+  .kpi-label { color: var(--muted); font-size: 12px; }
+  .kpi.warn .kpi-val { color: var(--warn); }
+  .kpi.err .kpi-val { color: var(--err); }
+  .hist { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 18px; }
+  .hist-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 24px; }
+  .hist-val { font-size: 11px; color: var(--muted); }
+  .hist-bar-wrap { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+  .hist-bar { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; }
+  .hist-label { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .hbars { display: grid; gap: 6px; }
+  .hbar-row { display: grid; grid-template-columns: 110px 1fr 180px; gap: 8px; align-items: center; font-size: 12px; }
+  .hbar-track { position: relative; height: 12px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .hbar-fill { height: 100%; border-radius: 3px; }
+  .hbar-val { color: var(--muted); text-align: right; }
+  .median-tick { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--fg); pointer-events: none; }
+  .stack { display: flex; height: 12px; }
+  .stack-seg { height: 100%; }
+  .caption { color: var(--muted); font-size: 12px; margin: 2px 0 6px; }
+  .themes-table { border-collapse: collapse; font-size: 13px; }
+  .themes-table th, .themes-table td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--line); }
+  .themes-table th:first-child, .themes-table td:first-child { text-align: left; }
+  .warn-group { margin: 6px 0; }
+  .warn-group summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+  .stats details { margin-top: 16px; }
+  .stats details > summary { cursor: pointer; color: var(--muted); }
   .link-btn { background: none; border: none; color: #4a90e2; cursor: pointer; padding: 0 0 0 6px; text-decoration: underline; font: inherit; }
   .override-details { margin-top: 8px; font-size: 12px; }
   .override-row { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 6px; }
@@ -293,8 +322,6 @@ const html = `<!doctype html>
   <h1>The Staple Box — Card Gallery</h1>
   <input id="q" type="search" placeholder="Search name, type, set…" aria-label="Search cards">
   <nav class="tabs" id="tabs" aria-label="Card lists"></nav>
-  <div class="legend">Staple = share of active cubes · Power = Cube Cobra Elo (advisory) · Sets = distinct paper English sets · Bars: position within current Mainboard min–max, blue = low → red = high · Roles and theme tags are heuristic summaries in the Stats tab · Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}</div>
-  <div class="legend">${cards.length} library cards · ${stationCards.length} fixed station entries · Maybeboard/Missed = top ${TOP_N} by staple share (excluded cards keep their slot and are marked)</div>
 </header>
 <main id="root"></main>
 <script>
@@ -309,6 +336,9 @@ const CARD_CATEGORIES = ${json(CARD_CATEGORIES)};
 const CARD_TYPES = ${json(CARD_TYPES)};
 const GUILDS = ${json(Object.values(GUILD_MAP))};
 const SHARDS = ${json(Object.values(SHARD_MAP))};
+const WUBRG = ${json(WUBRG)};
+const COLOR_NAMES = ${json(COLOR_NAMES)};
+const MANA_COLORS = ${json(MANA_COLORS)};
 const TABS = ${json(TABS)};
 const STATS_SUB = ${json(STATS_SUB)};
 const WARNING_GROUPS = ${json(WARNING_GROUPS)};
@@ -332,6 +362,20 @@ function el(tag, cls, text) {
   if (cls) n.className = cls;
   if (text != null) n.textContent = text;
   return n;
+}
+
+function barRow(label, value, max, text, color, title) {
+  const row = el('div', 'hbar-row');
+  row.appendChild(el('span', null, label));
+  const track = el('div', 'hbar-track');
+  const fill = el('div', 'hbar-fill');
+  fill.style.width = (max ? Math.min(1, Math.max(0, value / max)) * 100 : 0).toFixed(1) + '%';
+  fill.style.background = color;
+  track.appendChild(fill);
+  row.appendChild(track);
+  row.appendChild(el('span', 'hbar-val', text));
+  if (title) row.title = title;
+  return row;
 }
 
 function textMatch(c) {
@@ -456,8 +500,30 @@ function applyWarningAction(action) {
 
 function renderStats() {
   const s = STATS.summary;
+  const total = s.mainCount || 1;
+  const share = (n) => (n / total) * 100;
   const sec = el('section', 'stats');
   sec.appendChild(el('h2', null, 'Mainboard stats'));
+
+  const kpis = el('div', 'kpi-grid');
+  const kpi = (label, value, cls, onClick) => {
+    const n = el(onClick ? 'button' : 'div', 'kpi' + (cls ? ' ' + cls : ''));
+    if (onClick) { n.type = 'button'; n.onclick = onClick; }
+    n.appendChild(el('div', 'kpi-val', value));
+    n.appendChild(el('div', 'kpi-label', label));
+    kpis.appendChild(n);
+  };
+  kpi('Cards', s.mainCount + ' / ' + s.target);
+  kpi('Avg MV', s.avgMv);
+  kpi('Creatures / Spells', s.structure.creatures + ' / ' + s.structure.spells);
+  kpi('Median Elo', String(Math.round(s.power.median)));
+  kpi('Errors', String(STATS.errors.length), STATS.errors.length ? 'err' : '');
+  kpi('Warnings', String(STATS.warnings.length), STATS.warnings.length ? 'warn' : '', STATS.warnings.length ? () => {
+    const w = document.getElementById('warnings');
+    if (w) w.scrollIntoView({ behavior: 'smooth' });
+  } : null);
+  sec.appendChild(kpis);
+
   if (STATS.errors.length) {
     sec.appendChild(el('h3', 'error-text', 'Errors (' + STATS.errors.length + ')'));
     const ul = el('ul');
@@ -468,26 +534,143 @@ function renderStats() {
   if (STATS.plan.status === 'clean') sec.appendChild(el('p', null, 'plan.mjs: no changes proposed.'));
   else if (STATS.plan.output) sec.appendChild(el('pre', null, STATS.plan.output));
   else sec.appendChild(el('p', null, 'plan.mjs: status ' + STATS.plan.status));
-  sec.appendChild(el('h3', null, 'Overview'));
-  sec.appendChild(el('p', null, s.mainCount + ' / ' + s.target + ' cards · ' + s.breakdown + ' · avg MV ' + s.avgMv));
-  sec.appendChild(el('p', null, 'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : '')));
-  sec.appendChild(el('p', null, 'Structure: ' + s.structure.creatures + ' creatures / ' + s.structure.spells + ' spells · per-color creatures ' + Object.entries(s.structure.perColor).map(([c, n]) => c + ' ' + n).join(' ')));
-  sec.appendChild(el('p', null, 'Roles: removal ' + s.roles.removal + ' · sweepers ' + s.roles.sweepers + ' · counterspells ' + s.roles.counterspells + ' · modal ' + s.roles.modal + ' · multirole ' + s.roles.multirole + ' · flex ' + s.roles.flex + ' · draw2+ ' + s.roles.draw2 + ' · engines ' + s.roles.engines + ' · 3-pip ' + s.roles.pips3 + ' · 4+ pips ' + s.roles.pips4));
-  sec.appendChild(el('p', null, 'Curve: ' + s.curve.map((x) => x.mv + ':' + x.count).join(' ')));
-  sec.appendChild(el('p', null, 'Power: median Elo ' + Math.round(s.power.median) + ' · per-color avg ' + Object.entries(s.power.perColor).map(([c, v]) => c + ' ' + v).join(' ') + ' · spread ' + s.power.spread));
-  sec.appendChild(el('p', null, 'Themes: ' + s.themes.join(' | ')));
-  if (s.waivedLog.length) {
-    sec.appendChild(el('h3', null, 'Include overrides waived (' + s.waivedLog.length + ')'));
-    const ul = el('ul');
-    for (const line of s.waivedLog) ul.appendChild(el('li', null, line));
-    sec.appendChild(ul);
+
+  sec.appendChild(el('h3', null, 'Mana curve'));
+  const curveMax = Math.max(1, ...s.curve.map((x) => x.count));
+  const hist = el('div', 'hist');
+  for (const x of s.curve) {
+    const col = el('div', 'hist-col');
+    col.appendChild(el('div', 'hist-val', String(x.count)));
+    const wrap = el('div', 'hist-bar-wrap');
+    const bar = el('div', 'hist-bar');
+    bar.style.height = (x.count / curveMax * 100).toFixed(1) + '%';
+    bar.style.background = share(x.count) > STATS.checks.curveBucketMax ? 'var(--warn)' : 'var(--accent)';
+    wrap.appendChild(bar);
+    col.appendChild(wrap);
+    col.appendChild(el('div', 'hist-label', 'MV ' + x.mv));
+    col.title = x.count + ' cards · ' + share(x.count).toFixed(1) + '%';
+    hist.appendChild(col);
   }
-  sec.appendChild(el('h3', null, 'Warnings (' + STATS.warnings.length + ')'));
+  sec.appendChild(hist);
+
+  sec.appendChild(el('h3', null, 'Color distribution'));
+  const colorsWrap = el('div', 'hbars');
+  const colorMax = Math.max(1, ...WUBRG.map((c) => s.colors[c]), s.multiCount, s.colorlessCount);
+  const colorData = [...WUBRG.map((c) => [COLOR_NAMES[c], s.colors[c], MANA_COLORS[c]]), ['Multicolor', s.multiCount, MANA_COLORS.M], ['Colorless', s.colorlessCount, MANA_COLORS.C]];
+  for (const [label, n, color] of colorData) {
+    colorsWrap.appendChild(barRow(label, n, colorMax, n + ' · ' + share(n).toFixed(1) + '%', color));
+  }
+  sec.appendChild(colorsWrap);
+
+  sec.appendChild(el('h3', null, 'Structure per color'));
+  sec.appendChild(el('div', 'caption', 'Creatures (accent) / Spells (muted) · overall ' + s.structure.creatures + ' creatures / ' + s.structure.spells + ' spells'));
+  const structWrap = el('div', 'hbars');
+  const structMax = Math.max(1, ...WUBRG.map((c) => s.colors[c]));
+  for (const c of WUBRG) {
+    const cardTotal = s.colors[c] || 0;
+    const creatures = s.structure.perColor[c] || 0;
+    const spells = cardTotal - creatures;
+    const row = el('div', 'hbar-row');
+    row.appendChild(el('span', null, COLOR_NAMES[c]));
+    const track = el('div', 'hbar-track');
+    const stack = el('div', 'stack');
+    stack.style.width = (cardTotal / structMax * 100).toFixed(1) + '%';
+    const segC = el('div', 'stack-seg');
+    segC.style.width = (cardTotal ? creatures / cardTotal * 100 : 0) + '%';
+    segC.style.background = 'var(--accent)';
+    const segS = el('div', 'stack-seg');
+    segS.style.width = (cardTotal ? spells / cardTotal * 100 : 0) + '%';
+    segS.style.background = 'var(--muted)';
+    stack.appendChild(segC);
+    stack.appendChild(segS);
+    track.appendChild(stack);
+    row.appendChild(track);
+    row.appendChild(el('span', 'hbar-val', creatures + ' / ' + spells));
+    row.title = c + ': ' + creatures + ' creatures, ' + spells + ' spells';
+    structWrap.appendChild(row);
+  }
+  sec.appendChild(structWrap);
+
+  sec.appendChild(el('h3', null, 'Average Elo per color'));
+  const median = s.power.median;
+  const eloVals = WUBRG.map((c) => s.power.perColor[c]);
+  const eMin = Math.min(median, ...eloVals) - 25;
+  const eMax = Math.max(median, ...eloVals) + 25;
+  sec.appendChild(el('div', 'caption', 'Dashed line = median ' + Math.round(median) + ' · spread ' + s.power.spread + ' (warning above ${BALANCE.eloSpreadMax}) · scale ' + Math.round(eMin) + '–' + Math.round(eMax)));
+  const eloWrap = el('div', 'hbars');
+  const medianPos = ((median - eMin) / (eMax - eMin) * 100).toFixed(1) + '%';
+  for (const c of WUBRG) {
+    const v = s.power.perColor[c];
+    const row = el('div', 'hbar-row');
+    row.appendChild(el('span', null, COLOR_NAMES[c]));
+    const track = el('div', 'hbar-track');
+    const fill = el('div', 'hbar-fill');
+    fill.style.width = ((v - eMin) / (eMax - eMin) * 100).toFixed(1) + '%';
+    fill.style.background = MANA_COLORS[c];
+    track.appendChild(fill);
+    const tick = el('div', 'median-tick');
+    tick.style.left = medianPos;
+    track.appendChild(tick);
+    row.appendChild(track);
+    row.appendChild(el('span', 'hbar-val', String(v)));
+    eloWrap.appendChild(row);
+  }
+  sec.appendChild(eloWrap);
+
+  sec.appendChild(el('h3', null, 'Roles'));
+  const roleWrap = el('div', 'hbars');
+  const checks = STATS.checks;
+  const roleRows = [
+    ['Removal', s.roles.removal, checks.removal],
+    ['Sweepers', s.roles.sweepers, [null, checks.sweepersMax]],
+    ['Counterspells', s.roles.counterspells, [null, checks.counterspellsMax]],
+    ['Modal', s.roles.modal, null],
+    ['Multirole', s.roles.multirole, [checks.multiroleMin, null]],
+    ['Flex', s.roles.flex, null],
+    ['Draw 2+', s.roles.draw2, null],
+    ['Engines', s.roles.engines, null],
+    ['3 pips', s.roles.pips3, null],
+    ['4+ pips', s.roles.pips4, null],
+  ];
+  const roleMax = Math.max(1, ...roleRows.map((r) => r[1]));
+  for (const [label, n, range] of roleRows) {
+    const p = share(n);
+    const breach = range && ((range[0] != null && p < range[0]) || (range[1] != null && p > range[1]));
+    const threshold = range ? (range[0] != null && range[1] != null ? range[0] + '–' + range[1] + '%' : range[0] != null ? '≥ ' + range[0] + '%' : '≤ ' + range[1] + '%') : '';
+    const text = n + ' · ' + p.toFixed(1) + '%' + (threshold ? ' (' + threshold + ')' : '');
+    roleWrap.appendChild(barRow(label, n, roleMax, text, breach ? 'var(--warn)' : 'var(--accent)', threshold ? 'target ' + threshold : ''));
+  }
+  sec.appendChild(roleWrap);
+
+  sec.appendChild(el('h3', null, 'Themes'));
+  const table = el('table', 'themes-table');
+  const thead = el('thead');
+  const hr = el('tr');
+  for (const h of ['Theme', 'Targets', 'Dedicated', 'Flex']) hr.appendChild(el('th', null, h));
+  thead.appendChild(hr);
+  table.appendChild(thead);
+  const tbody = el('tbody');
+  for (const t of s.themes) {
+    const tr = el('tr');
+    tr.appendChild(el('td', null, t.label));
+    tr.appendChild(el('td', null, String(t.targets)));
+    tr.appendChild(el('td', null, String(t.dedicated)));
+    tr.appendChild(el('td', null, String(t.flex)));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  sec.appendChild(table);
+
+  const warnTitle = el('h3', null, 'Warnings (' + STATS.warnings.length + ')');
+  warnTitle.id = 'warnings';
+  sec.appendChild(warnTitle);
   if (!STATS.warnings.length) sec.appendChild(el('p', null, 'No warnings.'));
   for (const group of WARNING_GROUPS) {
     const items = STATS.warnings.filter((w) => w.group === group);
     if (!items.length) continue;
-    sec.appendChild(el('h4', null, group + ' (' + items.length + ')'));
+    const det = el('details', 'warn-group');
+    if (group === 'Plan' || group === 'Overrides') det.open = true;
+    det.appendChild(el('summary', null, group + ' (' + items.length + ')'));
     const ul = el('ul');
     for (const w of items) {
       const li = el('li');
@@ -500,8 +683,29 @@ function renderStats() {
       }
       ul.appendChild(li);
     }
-    sec.appendChild(ul);
+    det.appendChild(ul);
+    sec.appendChild(det);
   }
+
+  const about = el('details');
+  about.appendChild(el('summary', null, 'About this page'));
+  const aboutList = el('ul');
+  for (const line of [
+    'Staple = share of active cubes · Power = Cube Cobra Elo (advisory) · Sets = distinct paper English sets.',
+    'Bars on cards: position within current Mainboard min–max, blue = low → red = high.',
+    'Roles and theme tags are heuristic summaries.',
+    'Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}.',
+    '${cards.length} library cards · ${stationCards.length} fixed station entries · Maybeboard/Missed = top ${TOP_N} by staple share (excluded cards keep their slot and are marked).',
+    'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : ''),
+  ]) aboutList.appendChild(el('li', null, line));
+  about.appendChild(aboutList);
+  if (s.waivedLog.length) {
+    about.appendChild(el('p', null, 'Include overrides waived (' + s.waivedLog.length + ')'));
+    const ul = el('ul');
+    for (const line of s.waivedLog) ul.appendChild(el('li', null, line));
+    about.appendChild(ul);
+  }
+  sec.appendChild(about);
   root.appendChild(sec);
 }
 

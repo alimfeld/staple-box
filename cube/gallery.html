@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Staple Box — Card Gallery</title>
 <style>
-  :root { color-scheme: light dark; --bg: #121212; --fg: #eee; --muted: #9aa0a6; --panel: #1e1e1e; --line: #333; }
+  :root { color-scheme: light dark; --bg: #121212; --fg: #eee; --muted: #9aa0a6; --panel: #1e1e1e; --line: #333; --accent: #4a90e2; --warn: #d4a017; --err: #e74c3c; }
   @media (prefers-color-scheme: light) { :root { --bg: #f6f6f4; --fg: #1b1b1b; --muted: #5f6368; --panel: #fff; --line: #ddd; } }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
-  header { position: sticky; top: 0; z-index: 2; padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  header { position: sticky; top: 0; z-index: 2; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   h1 { margin: 0; font-size: 16px; margin-right: auto; }
   input[type=search] { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); min-width: 200px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; width: 100%; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
   .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
   .tab { border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
   .tab.active { border-color: currentColor; font-weight: 600; }
-  .legend { width: 100%; color: var(--muted); font-size: 12px; }
   main { padding: 0 16px 40px; }
   section h2 { font-size: 16px; margin: 24px 0 4px; }
   section h3 { font-size: 13px; margin: 16px 0 6px; color: var(--muted); font-weight: 600; }
@@ -41,12 +40,41 @@
   .flag.override { border-color: #d35400; color: #e67e22; }
   .miss { padding: 12px; color: var(--muted); }
   .empty { padding: 20px 0; color: var(--muted); }
-  .stats { max-width: 960px; }
+  .stats { max-width: 1100px; }
   .stats p { margin: 6px 0; }
   .stats ul { margin: 4px 0 12px; padding-left: 20px; }
   .stats pre { white-space: pre-wrap; background: var(--panel); border: 1px solid var(--line); padding: 8px; }
-  .stats .error-text { color: #e74c3c; }
-  .stats .warn { color: #d4a017; }
+  .stats .error-text { color: var(--err); }
+  .stats .warn { color: var(--warn); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; text-align: left; font: inherit; color: inherit; }
+  button.kpi { cursor: pointer; }
+  .kpi-val { font-size: 22px; font-weight: 600; }
+  .kpi-label { color: var(--muted); font-size: 12px; }
+  .kpi.warn .kpi-val { color: var(--warn); }
+  .kpi.err .kpi-val { color: var(--err); }
+  .hist { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 18px; }
+  .hist-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 24px; }
+  .hist-val { font-size: 11px; color: var(--muted); }
+  .hist-bar-wrap { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+  .hist-bar { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; }
+  .hist-label { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .hbars { display: grid; gap: 6px; }
+  .hbar-row { display: grid; grid-template-columns: 110px 1fr 180px; gap: 8px; align-items: center; font-size: 12px; }
+  .hbar-track { position: relative; height: 12px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .hbar-fill { height: 100%; border-radius: 3px; }
+  .hbar-val { color: var(--muted); text-align: right; }
+  .median-tick { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--fg); pointer-events: none; }
+  .stack { display: flex; height: 12px; }
+  .stack-seg { height: 100%; }
+  .caption { color: var(--muted); font-size: 12px; margin: 2px 0 6px; }
+  .themes-table { border-collapse: collapse; font-size: 13px; }
+  .themes-table th, .themes-table td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--line); }
+  .themes-table th:first-child, .themes-table td:first-child { text-align: left; }
+  .warn-group { margin: 6px 0; }
+  .warn-group summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+  .stats details { margin-top: 16px; }
+  .stats details > summary { cursor: pointer; color: var(--muted); }
   .link-btn { background: none; border: none; color: #4a90e2; cursor: pointer; padding: 0 0 0 6px; text-decoration: underline; font: inherit; }
   .override-details { margin-top: 8px; font-size: 12px; }
   .override-row { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 6px; }
@@ -58,8 +86,6 @@
   <h1>The Staple Box — Card Gallery</h1>
   <input id="q" type="search" placeholder="Search name, type, set…" aria-label="Search cards">
   <nav class="tabs" id="tabs" aria-label="Card lists"></nav>
-  <div class="legend">Staple = share of active cubes · Power = Cube Cobra Elo (advisory) · Sets = distinct paper English sets · Bars: position within current Mainboard min–max, blue = low → red = high · Roles and theme tags are heuristic summaries in the Stats tab · Balance warnings: per-color Elo spread > 150, power outlier > median + 200</div>
-  <div class="legend">180 library cards · 10 fixed station entries · Maybeboard/Missed = top 20 by staple share (excluded cards keep their slot and are marked)</div>
 </header>
 <main id="root"></main>
 <script>
@@ -68,12 +94,15 @@ const STATION = [{"name":"Plains","category":"Lands","subgroup":"Land","color":"
 const MAYBE = [{"name":"Doom Blade","category":"Black","subgroup":"Instant","color":"B","cmc":2,"type":"Instant","rarity":"common","print":"m10 93","image":"https://api.scryfall.com/cards/m10/93?format=image&version=normal","ratings":{"staple":7.91,"elo":1488,"sets":14},"flags":[],"staple":{"count":7891,"total":99752},"overrides":[]},{"name":"Into the Roil","category":"Blue","subgroup":"Instant","color":"U","cmc":2,"type":"Instant","rarity":"common","print":"zen 48","image":"https://api.scryfall.com/cards/zen/48?format=image&version=normal","ratings":{"staple":7.9,"elo":1314,"sets":8},"flags":[],"staple":{"count":7879,"total":99752},"overrides":[]},{"name":"Portal to Phyrexia","category":"Colorless","subgroup":"Artifact","color":"C","cmc":9,"type":"Artifact","rarity":"mythic","print":"bro 240","image":"https://api.scryfall.com/cards/bro/240?format=image&version=normal","ratings":{"staple":7.84,"elo":1430,"sets":1},"flags":[],"staple":{"count":7819,"total":99752},"overrides":[]},{"name":"Tragic Slip","category":"Black","subgroup":"Instant","color":"B","cmc":1,"type":"Instant","rarity":"common","print":"dka 76","image":"https://api.scryfall.com/cards/dka/76?format=image&version=normal","ratings":{"staple":7.84,"elo":1353,"sets":13},"flags":[],"staple":{"count":7819,"total":99752},"overrides":[]},{"name":"Phyrexian Arena","category":"Black","subgroup":"Enchantment","color":"B","cmc":3,"type":"Enchantment","rarity":"rare","print":"apc 47","image":"https://api.scryfall.com/cards/apc/47?format=image&version=normal","ratings":{"staple":7.76,"elo":1383,"sets":15},"flags":[],"staple":{"count":7737,"total":99752},"overrides":[]},{"name":"Abrupt Decay","category":"Multicolored","subgroup":"Golgari","color":"BG","cmc":2,"type":"Instant","rarity":"rare","print":"rtr 141","image":"https://api.scryfall.com/cards/rtr/141?format=image&version=normal","ratings":{"staple":7.71,"elo":1239,"sets":8},"flags":[],"staple":{"count":7688,"total":99752},"overrides":[]},{"name":"Embercleave","category":"Red","subgroup":"Artifact","color":"R","cmc":6,"type":"Legendary Artifact — Equipment","rarity":"mythic","print":"eld 120","image":"https://api.scryfall.com/cards/eld/120?format=image&version=normal","ratings":{"staple":7.67,"elo":1377,"sets":3},"flags":[],"staple":{"count":7655,"total":99752},"overrides":[]},{"name":"Stern Scolding","category":"Blue","subgroup":"Instant","color":"U","cmc":1,"type":"Instant","rarity":"uncommon","print":"ltr 71","image":"https://api.scryfall.com/cards/ltr/71?format=image&version=normal","ratings":{"staple":7.62,"elo":1435,"sets":2},"flags":[],"staple":{"count":7601,"total":99752},"overrides":[]},{"name":"Flash","category":"Blue","subgroup":"Instant","color":"U","cmc":2,"type":"Instant","rarity":"rare","print":"mir 66","image":"https://api.scryfall.com/cards/mir/66?format=image&version=normal","ratings":{"staple":7.59,"elo":1686,"sets":3},"flags":[],"staple":{"count":7576,"total":99752},"overrides":[]},{"name":"Think Twice","category":"Blue","subgroup":"Instant","color":"U","cmc":2,"type":"Instant","rarity":"common","print":"tsp 86","image":"https://api.scryfall.com/cards/tsp/86?format=image&version=normal","ratings":{"staple":7.46,"elo":1356,"sets":12},"flags":[],"staple":{"count":7438,"total":99752},"overrides":[]},{"name":"Leyline Binding","category":"White","subgroup":"Enchantment","color":"W","cmc":6,"type":"Enchantment","rarity":"rare","print":"dmu 24","image":"https://api.scryfall.com/cards/dmu/24?format=image&version=normal","ratings":{"staple":7.42,"elo":1293,"sets":3},"flags":[],"staple":{"count":7398,"total":99752},"overrides":[]},{"name":"Supreme Verdict","category":"Multicolored","subgroup":"Azorius","color":"UW","cmc":4,"type":"Sorcery","rarity":"rare","print":"rtr 201","image":"https://api.scryfall.com/cards/rtr/201?format=image&version=normal","ratings":{"staple":7.33,"elo":1310,"sets":9},"flags":[],"staple":{"count":7313,"total":99752},"overrides":[]},{"name":"No More Lies","category":"Multicolored","subgroup":"Azorius","color":"UW","cmc":2,"type":"Instant","rarity":"uncommon","print":"mkm 221","image":"https://api.scryfall.com/cards/mkm/221?format=image&version=normal","ratings":{"staple":7.27,"elo":1383,"sets":1},"flags":[],"staple":{"count":7254,"total":99752},"overrides":[]},{"name":"Repeal","category":"Blue","subgroup":"Instant","color":"U","cmc":1,"type":"Instant","rarity":"common","print":"gpt 32","image":"https://api.scryfall.com/cards/gpt/32?format=image&version=normal","ratings":{"staple":7.27,"elo":1321,"sets":8},"flags":[],"staple":{"count":7254,"total":99752},"overrides":[]},{"name":"Pyrokinesis","category":"Red","subgroup":"Instant","color":"R","cmc":6,"type":"Instant","rarity":"uncommon","print":"all 78","image":"https://api.scryfall.com/cards/all/78?format=image&version=normal","ratings":{"staple":7.22,"elo":1412,"sets":7},"flags":[],"staple":{"count":7207,"total":99752},"overrides":[]},{"name":"Tear Asunder","category":"Multicolored","subgroup":"Golgari","color":"BG","cmc":2,"type":"Instant","rarity":"uncommon","print":"dmu 183","image":"https://api.scryfall.com/cards/dmu/183?format=image&version=normal","ratings":{"staple":7.21,"elo":1174,"sets":5},"flags":[],"staple":{"count":7194,"total":99752},"overrides":[]},{"name":"Pyroclasm","category":"Red","subgroup":"Sorcery","color":"R","cmc":2,"type":"Sorcery","rarity":"uncommon","print":"ice 214","image":"https://api.scryfall.com/cards/ice/214?format=image&version=normal","ratings":{"staple":7.21,"elo":1240,"sets":19},"flags":[],"staple":{"count":7188,"total":99752},"overrides":[]},{"name":"Essence Scatter","category":"Blue","subgroup":"Instant","color":"U","cmc":2,"type":"Instant","rarity":"common","print":"m10 51","image":"https://api.scryfall.com/cards/m10/51?format=image&version=normal","ratings":{"staple":7.19,"elo":1394,"sets":12},"flags":[],"staple":{"count":7175,"total":99752},"overrides":[]},{"name":"Control Magic","category":"Blue","subgroup":"Enchantment","color":"U","cmc":4,"type":"Enchantment — Aura","rarity":"uncommon","print":"lea 52","image":"https://api.scryfall.com/cards/lea/52?format=image&version=normal","ratings":{"staple":7.18,"elo":1423,"sets":16},"flags":[],"staple":{"count":7159,"total":99752},"overrides":[]},{"name":"Momentary Blink","category":"Multicolored","subgroup":"Azorius","color":"UW","cmc":2,"type":"Instant","rarity":"common","print":"tsp 29","image":"https://api.scryfall.com/cards/tsp/29?format=image&version=normal","ratings":{"staple":7,"elo":1212,"sets":8},"flags":[],"staple":{"count":6983,"total":99752},"overrides":[]}];
 const MISSED = [{"name":"Llanowar Elves","category":"Green","subgroup":"Creature","color":"G","cmc":1,"type":"Creature — Elf Druid","rarity":"common","print":"lea 210","image":"https://api.scryfall.com/cards/lea/210?format=image&version=normal","ratings":{"staple":29.95,"elo":1418,"sets":41},"flags":[{"kind":"active","text":"§3: adds mana","title":"r3-mana"},{"kind":"oracle","text":"Oracle: produces mana","title":"§3 mana-producer"}],"staple":{"count":29871,"total":99752},"overrides":[]},{"name":"Brainstorm","category":"Blue","subgroup":"Instant","color":"U","cmc":1,"type":"Instant","rarity":"common","print":"ice 61","image":"https://api.scryfall.com/cards/ice/61?format=image&version=normal","ratings":{"staple":26.39,"elo":1577,"sets":31},"flags":[{"kind":"active","text":"§2: scries, surveils, tucks, reorders, or puts a card into a library","title":"r2-top"}],"staple":{"count":26326,"total":99752},"overrides":[]},{"name":"Preordain","category":"Blue","subgroup":"Sorcery","color":"U","cmc":1,"type":"Sorcery","rarity":"common","print":"m11 70","image":"https://api.scryfall.com/cards/m11/70?format=image&version=normal","ratings":{"staple":26.04,"elo":1603,"sets":15},"flags":[{"kind":"active","text":"§2: scries, surveils, tucks, reorders, or puts a card into a library","title":"r2-top"}],"staple":{"count":25973,"total":99752},"overrides":[]},{"name":"Path to Exile","category":"White","subgroup":"Instant","color":"W","cmc":1,"type":"Instant","rarity":"uncommon","print":"con 15","image":"https://api.scryfall.com/cards/con/15?format=image&version=normal","ratings":{"staple":25.75,"elo":1536,"sets":42},"flags":[{"kind":"active","text":"§1: references a land card outside the battlefield","title":"r1-land-card"},{"kind":"active","text":"§2: searches or shuffles a library","title":"r2-search"},{"kind":"active","text":"§3: adds land plays or moves a land onto the battlefield","title":"r3-landplay"},{"kind":"oracle","text":"Oracle: searches a library","title":"§2 tutor"}],"staple":{"count":25683,"total":99752},"overrides":[]},{"name":"Ponder","category":"Blue","subgroup":"Sorcery","color":"U","cmc":1,"type":"Sorcery","rarity":"common","print":"lrw 79","image":"https://api.scryfall.com/cards/lrw/79?format=image&version=normal","ratings":{"staple":25.52,"elo":1633,"sets":17},"flags":[{"kind":"active","text":"§2: searches or shuffles a library","title":"r2-search"},{"kind":"active","text":"§2: scries, surveils, tucks, reorders, or puts a card into a library","title":"r2-top"}],"staple":{"count":25454,"total":99752},"overrides":[]},{"name":"Thraben Inspector","category":"White","subgroup":"Creature","color":"W","cmc":1,"type":"Creature — Human Soldier","rarity":"common","print":"soi 44","image":"https://api.scryfall.com/cards/soi/44?format=image&version=normal","ratings":{"staple":24.66,"elo":1384,"sets":7},"flags":[{"kind":"active","text":"§1: creates or references tokens","title":"r1-token"}],"staple":{"count":24603,"total":99752},"overrides":[]},{"name":"Birds of Paradise","category":"Green","subgroup":"Creature","color":"G","cmc":1,"type":"Creature — Bird","rarity":"rare","print":"lea 186","image":"https://api.scryfall.com/cards/lea/186?format=image&version=normal","ratings":{"staple":24.07,"elo":1597,"sets":35},"flags":[{"kind":"active","text":"§3: adds mana","title":"r3-mana"},{"kind":"oracle","text":"Oracle: produces mana","title":"§3 mana-producer"}],"staple":{"count":24009,"total":99752},"overrides":[]},{"name":"Mind Stone","category":"Colorless","subgroup":"Artifact","color":"C","cmc":2,"type":"Artifact","rarity":"common","print":"wth 153","image":"https://api.scryfall.com/cards/wth/153?format=image&version=normal","ratings":{"staple":20,"elo":1335,"sets":36},"flags":[{"kind":"active","text":"§3: adds mana","title":"r3-mana"},{"kind":"oracle","text":"Oracle: produces mana","title":"§3 mana-producer"}],"staple":{"count":19952,"total":99752},"overrides":[]},{"name":"Elvish Mystic","category":"Green","subgroup":"Creature","color":"G","cmc":1,"type":"Creature — Elf Druid","rarity":"common","print":"m14 169","image":"https://api.scryfall.com/cards/m14/169?format=image&version=normal","ratings":{"staple":19.99,"elo":1422,"sets":13},"flags":[{"kind":"active","text":"§3: adds mana","title":"r3-mana"},{"kind":"oracle","text":"Oracle: produces mana","title":"§3 mana-producer"}],"staple":{"count":19938,"total":99752},"overrides":[]},{"name":"Consider","category":"Blue","subgroup":"Instant","color":"U","cmc":1,"type":"Instant","rarity":"common","print":"mid 44","image":"https://api.scryfall.com/cards/mid/44?format=image&version=normal","ratings":{"staple":19.41,"elo":1431,"sets":11},"flags":[{"kind":"active","text":"§2: scries, surveils, tucks, reorders, or puts a card into a library","title":"r2-top"}],"staple":{"count":19358,"total":99752},"overrides":[]},{"name":"Lingering Souls","category":"Multicolored","subgroup":"Orzhov","color":"BW","cmc":3,"type":"Sorcery","rarity":"uncommon","print":"dka 12","image":"https://api.scryfall.com/cards/dka/12?format=image&version=normal","ratings":{"staple":19.15,"elo":1319,"sets":10},"flags":[{"kind":"active","text":"§1: creates or references tokens","title":"r1-token"}],"staple":{"count":19107,"total":99752},"overrides":[]},{"name":"Young Pyromancer","category":"Red","subgroup":"Creature","color":"R","cmc":2,"type":"Creature — Human Shaman","rarity":"uncommon","print":"m14 163","image":"https://api.scryfall.com/cards/m14/163?format=image&version=normal","ratings":{"staple":19.13,"elo":1367,"sets":14},"flags":[{"kind":"active","text":"§1: creates or references tokens","title":"r1-token"}],"staple":{"count":19081,"total":99752},"overrides":[]},{"name":"Tireless Tracker","category":"Green","subgroup":"Creature","color":"G","cmc":3,"type":"Creature — Human Scout","rarity":"rare","print":"soi 233","image":"https://api.scryfall.com/cards/soi/233?format=image&version=normal","ratings":{"staple":19.01,"elo":1384,"sets":12},"flags":[{"kind":"active","text":"§1: creates or references tokens","title":"r1-token"},{"kind":"active","text":"§1: uses counters","title":"r1-counter"}],"staple":{"count":18967,"total":99752},"overrides":[]},{"name":"Dark Ritual","category":"Black","subgroup":"Instant","color":"B","cmc":1,"type":"Instant","rarity":"common","print":"lea 98","image":"https://api.scryfall.com/cards/lea/98?format=image&version=normal","ratings":{"staple":18.71,"elo":1527,"sets":40},"flags":[{"kind":"active","text":"§3: adds mana","title":"r3-mana"}],"staple":{"count":18659,"total":99752},"overrides":[]},{"name":"Flickerwisp","category":"White","subgroup":"Creature","color":"W","cmc":3,"type":"Creature — Elemental","rarity":"uncommon","print":"eve 6","image":"https://api.scryfall.com/cards/eve/6?format=image&version=normal","ratings":{"staple":18.63,"elo":1257,"sets":13},"flags":[{"kind":"active","text":"§3: targets or changes a station land","title":"r3-station"}],"staple":{"count":18588,"total":99752},"overrides":[]},{"name":"Frantic Search","category":"Blue","subgroup":"Instant","color":"U","cmc":3,"type":"Instant","rarity":"common","print":"ulg 32","image":"https://api.scryfall.com/cards/ulg/32?format=image&version=normal","ratings":{"staple":18.25,"elo":1543,"sets":13},"flags":[{"kind":"active","text":"§3: targets or changes a station land","title":"r3-station"}],"staple":{"count":18207,"total":99752},"overrides":[]},{"name":"Opt","category":"Blue","subgroup":"Instant","color":"U","cmc":1,"type":"Instant","rarity":"common","print":"inv 64","image":"https://api.scryfall.com/cards/inv/64?format=image&version=normal","ratings":{"staple":17.88,"elo":1357,"sets":16},"flags":[{"kind":"active","text":"§2: scries, surveils, tucks, reorders, or puts a card into a library","title":"r2-top"}],"staple":{"count":17836,"total":99752},"overrides":[]},{"name":"Dragon's Rage Channeler","category":"Red","subgroup":"Creature","color":"R","cmc":1,"type":"Creature — Human Shaman","rarity":"uncommon","print":"mh2 121","image":"https://api.scryfall.com/cards/mh2/121?format=image&version=normal","ratings":{"staple":17.6,"elo":1378,"sets":5},"flags":[{"kind":"active","text":"§2: scries, surveils, tucks, reorders, or puts a card into a library","title":"r2-top"}],"staple":{"count":17554,"total":99752},"overrides":[]},{"name":"Thalia, Guardian of Thraben","category":"White","subgroup":"Creature","color":"W","cmc":2,"type":"Legendary Creature — Human Soldier","rarity":"rare","print":"dka 24","image":"https://api.scryfall.com/cards/dka/24?format=image&version=normal","ratings":{"staple":17.35,"elo":1305,"sets":6},"flags":[{"kind":"active","text":"§3: increases spell or ability costs","title":"r3-tax"}],"staple":{"count":17304,"total":99752},"overrides":[]},{"name":"Scavenging Ooze","category":"Green","subgroup":"Creature","color":"G","cmc":2,"type":"Creature — Ooze","rarity":"rare","print":"cmd 170","image":"https://api.scryfall.com/cards/cmd/170?format=image&version=normal","ratings":{"staple":16.84,"elo":1267,"sets":14},"flags":[{"kind":"active","text":"§1: uses counters","title":"r1-counter"}],"staple":{"count":16801,"total":99752},"overrides":[]}];
 const OVERRIDE_CARDS = [];
-const STATS = {"summary":{"mainCount":180,"target":180,"breakdown":"W 32 | U 32 | B 46 | R 34 | G 9 | multicolor 16 | colorless 11","avgMv":"2.54","colors":{"W":32,"U":32,"B":46,"R":34,"G":9},"multiCount":16,"colorlessCount":11,"staple":{"activeCubes":99752,"candidateLimit":900,"filters":{"maxAgeYears":1},"exportAt":"2026-11-11T04:06:02.867Z","generatedAt":"2026-12-23T10:15:44.248Z"},"roles":{"removal":64,"sweepers":8,"counterspells":13,"modal":8,"multirole":53,"flex":32,"draw2":10,"engines":12,"pips3":1,"pips4":0},"curve":[{"mv":0,"count":2},{"mv":1,"count":44},{"mv":2,"count":65},{"mv":3,"count":29},{"mv":4,"count":20},{"mv":5,"count":11},{"mv":6,"count":3},{"mv":7,"count":4},{"mv":8,"count":2}],"structure":{"total":180,"creatures":82,"spells":98,"perColor":{"W":17,"U":13,"B":20,"R":15,"G":5}},"power":{"median":1367.105,"perColor":{"W":1348,"U":1524,"B":1428,"R":1419,"G":1291},"spread":233},"themes":["artifact 21 targets / 11 dedicated + 6 flex","enchantment 16 targets / 6 dedicated + 6 flex","graveyard 37 targets / 1 dedicated + 0 flex","lifegain 17 targets / 0 dedicated + 0 flex","flying 13 targets / 1 dedicated + 13 flex"],"waivedLog":[]},"errors":[],"warnings":[{"text":"Sevinne's Reclamation: oracle tag copy (§1: copies a card or spell) — review (use an include override if intended)","group":"Oracle tags","action":{"type":"search","value":"Sevinne's Reclamation","label":"Find card"}},{"text":"Lose Focus: oracle tag copy (§1: copies a card or spell) — review (use an include override if intended)","group":"Oracle tags","action":{"type":"search","value":"Lose Focus","label":"Find card"}},{"text":"Time Warp: oracle tag extra-turn (principle: grants extra turns) — advisory (guiding principle, not enforced)","group":"Oracle tags","action":{"type":"search","value":"Time Warp","label":"Find card"}},{"text":"Time Walk: oracle tag extra-turn (principle: grants extra turns) — advisory (guiding principle, not enforced)","group":"Oracle tags","action":{"type":"search","value":"Time Walk","label":"Find card"}},{"text":"Tendrils of Agony: oracle tag copy (§1: copies a card or spell) — review (use an include override if intended)","group":"Oracle tags","action":{"type":"search","value":"Tendrils of Agony","label":"Find card"}},{"text":"functional family disenchant-naturalize: 3 cards in W (> 2)","group":"Functional families","action":null},{"text":"functional family banish: 4 cards in W (> 2)","group":"Functional families","action":null},{"text":"color guardrail: B has 46 cards (> 40)","group":"Color","action":{"type":"category","value":"Black","label":"Show Black"}},{"text":"color guardrail: G has 9 cards (\u003c 12)","group":"Color","action":{"type":"category","value":"Green","label":"Show Green"}},{"text":"balance: per-color average Elo spread 233 > 150 (U 1524, B 1428, R 1419, W 1348, G 1291)","group":"Balance","action":null},{"text":"balance: power outlier Time Walk (Elo 2340 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Time Walk","label":"Find card"}},{"text":"balance: power outlier Ancestral Recall (Elo 2330 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Ancestral Recall","label":"Find card"}},{"text":"balance: power outlier Force of Will (Elo 1872 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Force of Will","label":"Find card"}},{"text":"balance: power outlier Broadside Bombardiers (Elo 1770 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Broadside Bombardiers","label":"Find card"}},{"text":"balance: power outlier Swords to Plowshares (Elo 1769 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Swords to Plowshares","label":"Find card"}},{"text":"balance: power outlier Thoughtseize (Elo 1766 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Thoughtseize","label":"Find card"}},{"text":"balance: power outlier Reanimate (Elo 1719 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Reanimate","label":"Find card"}},{"text":"balance: power outlier Force of Negation (Elo 1713 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Force of Negation","label":"Find card"}},{"text":"balance: power outlier Lightning Bolt (Elo 1705 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Lightning Bolt","label":"Find card"}},{"text":"balance: power outlier Sheoldred, the Apocalypse (Elo 1703 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Sheoldred, the Apocalypse","label":"Find card"}},{"text":"balance: power outlier Wheel of Fortune (Elo 1692 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Wheel of Fortune","label":"Find card"}},{"text":"balance: power outlier Mana Leak (Elo 1681 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Mana Leak","label":"Find card"}},{"text":"balance: power outlier Dismember (Elo 1668 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Dismember","label":"Find card"}},{"text":"balance: power outlier Pyrogoyf (Elo 1662 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Pyrogoyf","label":"Find card"}},{"text":"balance: power outlier Counterspell (Elo 1660 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Counterspell","label":"Find card"}},{"text":"balance: power outlier Gitaxian Probe (Elo 1654 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Gitaxian Probe","label":"Find card"}},{"text":"balance: power outlier Skullclamp (Elo 1653 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Skullclamp","label":"Find card"}},{"text":"balance: power outlier Remand (Elo 1641 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Remand","label":"Find card"}},{"text":"balance: power outlier Animate Dead (Elo 1637 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Animate Dead","label":"Find card"}},{"text":"balance: power outlier Snapcaster Mage (Elo 1623 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Snapcaster Mage","label":"Find card"}},{"text":"balance: power outlier Solitude (Elo 1606 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Solitude","label":"Find card"}},{"text":"balance: power outlier Underworld Breach (Elo 1601 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Underworld Breach","label":"Find card"}},{"text":"balance: power outlier Mystic Confluence (Elo 1598 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Mystic Confluence","label":"Find card"}},{"text":"balance: power outlier Miscalculation (Elo 1578 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Miscalculation","label":"Find card"}},{"text":"theme lifegain: 17 target(s) but 0 answers","group":"Themes","action":null},{"text":"removal share 35.6% outside 15-30%","group":"Composition","action":null},{"text":"curve bucket MV 2 is 36.1% (> 35%)","group":"Curve","action":null}],"plan":{"status":"clean","output":"=== Plan (proposal only; pass --write to update the CSV) ===\nbaseline 180 cards -> 180 cards | targets 180 | cuts 0 | adds 0\nNo changes proposed.\n"}};
+const STATS = {"summary":{"mainCount":180,"target":180,"breakdown":"W 32 | U 32 | B 46 | R 34 | G 9 | multicolor 16 | colorless 11","avgMv":"2.54","colors":{"W":32,"U":32,"B":46,"R":34,"G":9},"multiCount":16,"colorlessCount":11,"staple":{"activeCubes":99752,"candidateLimit":900,"filters":{"maxAgeYears":1},"exportAt":"2026-11-11T04:06:02.867Z","generatedAt":"2026-12-23T10:15:44.248Z"},"roles":{"removal":64,"sweepers":8,"counterspells":13,"modal":8,"multirole":53,"flex":32,"draw2":10,"engines":12,"pips3":1,"pips4":0},"curve":[{"mv":0,"count":2},{"mv":1,"count":44},{"mv":2,"count":65},{"mv":3,"count":29},{"mv":4,"count":20},{"mv":5,"count":11},{"mv":6,"count":3},{"mv":7,"count":4},{"mv":8,"count":2}],"structure":{"total":180,"creatures":82,"spells":98,"perColor":{"W":17,"U":13,"B":20,"R":15,"G":5}},"power":{"median":1367.105,"perColor":{"W":1348,"U":1524,"B":1428,"R":1419,"G":1291},"spread":233},"themes":[{"label":"artifact","targets":21,"dedicated":11,"flex":6},{"label":"enchantment","targets":16,"dedicated":6,"flex":6},{"label":"graveyard","targets":37,"dedicated":1,"flex":0},{"label":"lifegain","targets":17,"dedicated":0,"flex":0},{"label":"flying","targets":13,"dedicated":1,"flex":13}],"waivedLog":[]},"errors":[],"warnings":[{"text":"Sevinne's Reclamation: oracle tag copy (§1: copies a card or spell) — review (use an include override if intended)","group":"Oracle tags","action":{"type":"search","value":"Sevinne's Reclamation","label":"Find card"}},{"text":"Lose Focus: oracle tag copy (§1: copies a card or spell) — review (use an include override if intended)","group":"Oracle tags","action":{"type":"search","value":"Lose Focus","label":"Find card"}},{"text":"Time Warp: oracle tag extra-turn (principle: grants extra turns) — advisory (guiding principle, not enforced)","group":"Oracle tags","action":{"type":"search","value":"Time Warp","label":"Find card"}},{"text":"Time Walk: oracle tag extra-turn (principle: grants extra turns) — advisory (guiding principle, not enforced)","group":"Oracle tags","action":{"type":"search","value":"Time Walk","label":"Find card"}},{"text":"Tendrils of Agony: oracle tag copy (§1: copies a card or spell) — review (use an include override if intended)","group":"Oracle tags","action":{"type":"search","value":"Tendrils of Agony","label":"Find card"}},{"text":"functional family disenchant-naturalize: 3 cards in W (> 2)","group":"Functional families","action":null},{"text":"functional family banish: 4 cards in W (> 2)","group":"Functional families","action":null},{"text":"color guardrail: B has 46 cards (> 40)","group":"Color","action":{"type":"category","value":"Black","label":"Show Black"}},{"text":"color guardrail: G has 9 cards (\u003c 12)","group":"Color","action":{"type":"category","value":"Green","label":"Show Green"}},{"text":"balance: per-color average Elo spread 233 > 150 (U 1524, B 1428, R 1419, W 1348, G 1291)","group":"Balance","action":null},{"text":"balance: power outlier Time Walk (Elo 2340 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Time Walk","label":"Find card"}},{"text":"balance: power outlier Ancestral Recall (Elo 2330 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Ancestral Recall","label":"Find card"}},{"text":"balance: power outlier Force of Will (Elo 1872 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Force of Will","label":"Find card"}},{"text":"balance: power outlier Broadside Bombardiers (Elo 1770 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Broadside Bombardiers","label":"Find card"}},{"text":"balance: power outlier Swords to Plowshares (Elo 1769 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Swords to Plowshares","label":"Find card"}},{"text":"balance: power outlier Thoughtseize (Elo 1766 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Thoughtseize","label":"Find card"}},{"text":"balance: power outlier Reanimate (Elo 1719 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Reanimate","label":"Find card"}},{"text":"balance: power outlier Force of Negation (Elo 1713 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Force of Negation","label":"Find card"}},{"text":"balance: power outlier Lightning Bolt (Elo 1705 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Lightning Bolt","label":"Find card"}},{"text":"balance: power outlier Sheoldred, the Apocalypse (Elo 1703 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Sheoldred, the Apocalypse","label":"Find card"}},{"text":"balance: power outlier Wheel of Fortune (Elo 1692 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Wheel of Fortune","label":"Find card"}},{"text":"balance: power outlier Mana Leak (Elo 1681 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Mana Leak","label":"Find card"}},{"text":"balance: power outlier Dismember (Elo 1668 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Dismember","label":"Find card"}},{"text":"balance: power outlier Pyrogoyf (Elo 1662 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Pyrogoyf","label":"Find card"}},{"text":"balance: power outlier Counterspell (Elo 1660 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Counterspell","label":"Find card"}},{"text":"balance: power outlier Gitaxian Probe (Elo 1654 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Gitaxian Probe","label":"Find card"}},{"text":"balance: power outlier Skullclamp (Elo 1653 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Skullclamp","label":"Find card"}},{"text":"balance: power outlier Remand (Elo 1641 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Remand","label":"Find card"}},{"text":"balance: power outlier Animate Dead (Elo 1637 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Animate Dead","label":"Find card"}},{"text":"balance: power outlier Snapcaster Mage (Elo 1623 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Snapcaster Mage","label":"Find card"}},{"text":"balance: power outlier Solitude (Elo 1606 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Solitude","label":"Find card"}},{"text":"balance: power outlier Underworld Breach (Elo 1601 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Underworld Breach","label":"Find card"}},{"text":"balance: power outlier Mystic Confluence (Elo 1598 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Mystic Confluence","label":"Find card"}},{"text":"balance: power outlier Miscalculation (Elo 1578 > median 1367 + 200)","group":"Balance","action":{"type":"search","value":"Miscalculation","label":"Find card"}},{"text":"theme lifegain: 17 target(s) but 0 answers","group":"Themes","action":null},{"text":"removal share 35.6% outside 15-30%","group":"Composition","action":null},{"text":"curve bucket MV 2 is 36.1% (> 35%)","group":"Curve","action":null}],"plan":{"status":"clean","output":"=== Plan (proposal only; pass --write to update the CSV) ===\nbaseline 180 cards -> 180 cards | targets 180 | cuts 0 | adds 0\nNo changes proposed.\n"},"checks":{"creatures":[45,65],"colorMin":12,"colorMax":40,"removal":[15,30],"sweepersMax":8,"counterspellsMax":10,"multiroleMin":15,"curveBucketMax":35,"avgMv":[2.3,3.2],"expensiveMax":20,"functionalFamilyMax":2}};
 const CATEGORIES = ["White","Blue","Black","Red","Green","Multicolored","Colorless"];
 const CARD_CATEGORIES = ["White","Blue","Black","Red","Green","Multicolored","Colorless"];
 const CARD_TYPES = ["Creature","Planeswalker","Instant","Sorcery","Artifact","Enchantment","Conspiracy","Contraption","Phenomenon","Plane","Scheme","Vanguard","Land","Battle"];
 const GUILDS = ["Azorius","Dimir","Rakdos","Gruul","Selesnya","Orzhov","Izzet","Golgari","Boros","Simic"];
 const SHARDS = ["Bant","Esper","Grixis","Jund","Naya","Abzan","Jeskai","Sultai","Mardu","Temur"];
+const WUBRG = ["W","U","B","R","G"];
+const COLOR_NAMES = {"W":"White","U":"Blue","B":"Black","R":"Red","G":"Green"};
+const MANA_COLORS = {"W":"#d8c56e","U":"#4a90e2","B":"#6e6e8a","R":"#e05a4a","G":"#4a9e5c","M":"#b08bd0","C":"#9aa0a6"};
 const TABS = ["Mainboard","Maybeboard","Missed","Overrides","Lands"];
 const STATS_SUB = "Stats";
 const WARNING_GROUPS = ["Plan","Overrides","Rules","Oracle tags","Functional families","Color","Balance","Composition","Curve","Themes","Other"];
@@ -97,6 +126,20 @@ function el(tag, cls, text) {
   if (cls) n.className = cls;
   if (text != null) n.textContent = text;
   return n;
+}
+
+function barRow(label, value, max, text, color, title) {
+  const row = el('div', 'hbar-row');
+  row.appendChild(el('span', null, label));
+  const track = el('div', 'hbar-track');
+  const fill = el('div', 'hbar-fill');
+  fill.style.width = (max ? Math.min(1, Math.max(0, value / max)) * 100 : 0).toFixed(1) + '%';
+  fill.style.background = color;
+  track.appendChild(fill);
+  row.appendChild(track);
+  row.appendChild(el('span', 'hbar-val', text));
+  if (title) row.title = title;
+  return row;
 }
 
 function textMatch(c) {
@@ -221,8 +264,30 @@ function applyWarningAction(action) {
 
 function renderStats() {
   const s = STATS.summary;
+  const total = s.mainCount || 1;
+  const share = (n) => (n / total) * 100;
   const sec = el('section', 'stats');
   sec.appendChild(el('h2', null, 'Mainboard stats'));
+
+  const kpis = el('div', 'kpi-grid');
+  const kpi = (label, value, cls, onClick) => {
+    const n = el(onClick ? 'button' : 'div', 'kpi' + (cls ? ' ' + cls : ''));
+    if (onClick) { n.type = 'button'; n.onclick = onClick; }
+    n.appendChild(el('div', 'kpi-val', value));
+    n.appendChild(el('div', 'kpi-label', label));
+    kpis.appendChild(n);
+  };
+  kpi('Cards', s.mainCount + ' / ' + s.target);
+  kpi('Avg MV', s.avgMv);
+  kpi('Creatures / Spells', s.structure.creatures + ' / ' + s.structure.spells);
+  kpi('Median Elo', String(Math.round(s.power.median)));
+  kpi('Errors', String(STATS.errors.length), STATS.errors.length ? 'err' : '');
+  kpi('Warnings', String(STATS.warnings.length), STATS.warnings.length ? 'warn' : '', STATS.warnings.length ? () => {
+    const w = document.getElementById('warnings');
+    if (w) w.scrollIntoView({ behavior: 'smooth' });
+  } : null);
+  sec.appendChild(kpis);
+
   if (STATS.errors.length) {
     sec.appendChild(el('h3', 'error-text', 'Errors (' + STATS.errors.length + ')'));
     const ul = el('ul');
@@ -233,26 +298,143 @@ function renderStats() {
   if (STATS.plan.status === 'clean') sec.appendChild(el('p', null, 'plan.mjs: no changes proposed.'));
   else if (STATS.plan.output) sec.appendChild(el('pre', null, STATS.plan.output));
   else sec.appendChild(el('p', null, 'plan.mjs: status ' + STATS.plan.status));
-  sec.appendChild(el('h3', null, 'Overview'));
-  sec.appendChild(el('p', null, s.mainCount + ' / ' + s.target + ' cards · ' + s.breakdown + ' · avg MV ' + s.avgMv));
-  sec.appendChild(el('p', null, 'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : '')));
-  sec.appendChild(el('p', null, 'Structure: ' + s.structure.creatures + ' creatures / ' + s.structure.spells + ' spells · per-color creatures ' + Object.entries(s.structure.perColor).map(([c, n]) => c + ' ' + n).join(' ')));
-  sec.appendChild(el('p', null, 'Roles: removal ' + s.roles.removal + ' · sweepers ' + s.roles.sweepers + ' · counterspells ' + s.roles.counterspells + ' · modal ' + s.roles.modal + ' · multirole ' + s.roles.multirole + ' · flex ' + s.roles.flex + ' · draw2+ ' + s.roles.draw2 + ' · engines ' + s.roles.engines + ' · 3-pip ' + s.roles.pips3 + ' · 4+ pips ' + s.roles.pips4));
-  sec.appendChild(el('p', null, 'Curve: ' + s.curve.map((x) => x.mv + ':' + x.count).join(' ')));
-  sec.appendChild(el('p', null, 'Power: median Elo ' + Math.round(s.power.median) + ' · per-color avg ' + Object.entries(s.power.perColor).map(([c, v]) => c + ' ' + v).join(' ') + ' · spread ' + s.power.spread));
-  sec.appendChild(el('p', null, 'Themes: ' + s.themes.join(' | ')));
-  if (s.waivedLog.length) {
-    sec.appendChild(el('h3', null, 'Include overrides waived (' + s.waivedLog.length + ')'));
-    const ul = el('ul');
-    for (const line of s.waivedLog) ul.appendChild(el('li', null, line));
-    sec.appendChild(ul);
+
+  sec.appendChild(el('h3', null, 'Mana curve'));
+  const curveMax = Math.max(1, ...s.curve.map((x) => x.count));
+  const hist = el('div', 'hist');
+  for (const x of s.curve) {
+    const col = el('div', 'hist-col');
+    col.appendChild(el('div', 'hist-val', String(x.count)));
+    const wrap = el('div', 'hist-bar-wrap');
+    const bar = el('div', 'hist-bar');
+    bar.style.height = (x.count / curveMax * 100).toFixed(1) + '%';
+    bar.style.background = share(x.count) > STATS.checks.curveBucketMax ? 'var(--warn)' : 'var(--accent)';
+    wrap.appendChild(bar);
+    col.appendChild(wrap);
+    col.appendChild(el('div', 'hist-label', 'MV ' + x.mv));
+    col.title = x.count + ' cards · ' + share(x.count).toFixed(1) + '%';
+    hist.appendChild(col);
   }
-  sec.appendChild(el('h3', null, 'Warnings (' + STATS.warnings.length + ')'));
+  sec.appendChild(hist);
+
+  sec.appendChild(el('h3', null, 'Color distribution'));
+  const colorsWrap = el('div', 'hbars');
+  const colorMax = Math.max(1, ...WUBRG.map((c) => s.colors[c]), s.multiCount, s.colorlessCount);
+  const colorData = [...WUBRG.map((c) => [COLOR_NAMES[c], s.colors[c], MANA_COLORS[c]]), ['Multicolor', s.multiCount, MANA_COLORS.M], ['Colorless', s.colorlessCount, MANA_COLORS.C]];
+  for (const [label, n, color] of colorData) {
+    colorsWrap.appendChild(barRow(label, n, colorMax, n + ' · ' + share(n).toFixed(1) + '%', color));
+  }
+  sec.appendChild(colorsWrap);
+
+  sec.appendChild(el('h3', null, 'Structure per color'));
+  sec.appendChild(el('div', 'caption', 'Creatures (accent) / Spells (muted) · overall ' + s.structure.creatures + ' creatures / ' + s.structure.spells + ' spells'));
+  const structWrap = el('div', 'hbars');
+  const structMax = Math.max(1, ...WUBRG.map((c) => s.colors[c]));
+  for (const c of WUBRG) {
+    const cardTotal = s.colors[c] || 0;
+    const creatures = s.structure.perColor[c] || 0;
+    const spells = cardTotal - creatures;
+    const row = el('div', 'hbar-row');
+    row.appendChild(el('span', null, COLOR_NAMES[c]));
+    const track = el('div', 'hbar-track');
+    const stack = el('div', 'stack');
+    stack.style.width = (cardTotal / structMax * 100).toFixed(1) + '%';
+    const segC = el('div', 'stack-seg');
+    segC.style.width = (cardTotal ? creatures / cardTotal * 100 : 0) + '%';
+    segC.style.background = 'var(--accent)';
+    const segS = el('div', 'stack-seg');
+    segS.style.width = (cardTotal ? spells / cardTotal * 100 : 0) + '%';
+    segS.style.background = 'var(--muted)';
+    stack.appendChild(segC);
+    stack.appendChild(segS);
+    track.appendChild(stack);
+    row.appendChild(track);
+    row.appendChild(el('span', 'hbar-val', creatures + ' / ' + spells));
+    row.title = c + ': ' + creatures + ' creatures, ' + spells + ' spells';
+    structWrap.appendChild(row);
+  }
+  sec.appendChild(structWrap);
+
+  sec.appendChild(el('h3', null, 'Average Elo per color'));
+  const median = s.power.median;
+  const eloVals = WUBRG.map((c) => s.power.perColor[c]);
+  const eMin = Math.min(median, ...eloVals) - 25;
+  const eMax = Math.max(median, ...eloVals) + 25;
+  sec.appendChild(el('div', 'caption', 'Dashed line = median ' + Math.round(median) + ' · spread ' + s.power.spread + ' (warning above 150) · scale ' + Math.round(eMin) + '–' + Math.round(eMax)));
+  const eloWrap = el('div', 'hbars');
+  const medianPos = ((median - eMin) / (eMax - eMin) * 100).toFixed(1) + '%';
+  for (const c of WUBRG) {
+    const v = s.power.perColor[c];
+    const row = el('div', 'hbar-row');
+    row.appendChild(el('span', null, COLOR_NAMES[c]));
+    const track = el('div', 'hbar-track');
+    const fill = el('div', 'hbar-fill');
+    fill.style.width = ((v - eMin) / (eMax - eMin) * 100).toFixed(1) + '%';
+    fill.style.background = MANA_COLORS[c];
+    track.appendChild(fill);
+    const tick = el('div', 'median-tick');
+    tick.style.left = medianPos;
+    track.appendChild(tick);
+    row.appendChild(track);
+    row.appendChild(el('span', 'hbar-val', String(v)));
+    eloWrap.appendChild(row);
+  }
+  sec.appendChild(eloWrap);
+
+  sec.appendChild(el('h3', null, 'Roles'));
+  const roleWrap = el('div', 'hbars');
+  const checks = STATS.checks;
+  const roleRows = [
+    ['Removal', s.roles.removal, checks.removal],
+    ['Sweepers', s.roles.sweepers, [null, checks.sweepersMax]],
+    ['Counterspells', s.roles.counterspells, [null, checks.counterspellsMax]],
+    ['Modal', s.roles.modal, null],
+    ['Multirole', s.roles.multirole, [checks.multiroleMin, null]],
+    ['Flex', s.roles.flex, null],
+    ['Draw 2+', s.roles.draw2, null],
+    ['Engines', s.roles.engines, null],
+    ['3 pips', s.roles.pips3, null],
+    ['4+ pips', s.roles.pips4, null],
+  ];
+  const roleMax = Math.max(1, ...roleRows.map((r) => r[1]));
+  for (const [label, n, range] of roleRows) {
+    const p = share(n);
+    const breach = range && ((range[0] != null && p < range[0]) || (range[1] != null && p > range[1]));
+    const threshold = range ? (range[0] != null && range[1] != null ? range[0] + '–' + range[1] + '%' : range[0] != null ? '≥ ' + range[0] + '%' : '≤ ' + range[1] + '%') : '';
+    const text = n + ' · ' + p.toFixed(1) + '%' + (threshold ? ' (' + threshold + ')' : '');
+    roleWrap.appendChild(barRow(label, n, roleMax, text, breach ? 'var(--warn)' : 'var(--accent)', threshold ? 'target ' + threshold : ''));
+  }
+  sec.appendChild(roleWrap);
+
+  sec.appendChild(el('h3', null, 'Themes'));
+  const table = el('table', 'themes-table');
+  const thead = el('thead');
+  const hr = el('tr');
+  for (const h of ['Theme', 'Targets', 'Dedicated', 'Flex']) hr.appendChild(el('th', null, h));
+  thead.appendChild(hr);
+  table.appendChild(thead);
+  const tbody = el('tbody');
+  for (const t of s.themes) {
+    const tr = el('tr');
+    tr.appendChild(el('td', null, t.label));
+    tr.appendChild(el('td', null, String(t.targets)));
+    tr.appendChild(el('td', null, String(t.dedicated)));
+    tr.appendChild(el('td', null, String(t.flex)));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  sec.appendChild(table);
+
+  const warnTitle = el('h3', null, 'Warnings (' + STATS.warnings.length + ')');
+  warnTitle.id = 'warnings';
+  sec.appendChild(warnTitle);
   if (!STATS.warnings.length) sec.appendChild(el('p', null, 'No warnings.'));
   for (const group of WARNING_GROUPS) {
     const items = STATS.warnings.filter((w) => w.group === group);
     if (!items.length) continue;
-    sec.appendChild(el('h4', null, group + ' (' + items.length + ')'));
+    const det = el('details', 'warn-group');
+    if (group === 'Plan' || group === 'Overrides') det.open = true;
+    det.appendChild(el('summary', null, group + ' (' + items.length + ')'));
     const ul = el('ul');
     for (const w of items) {
       const li = el('li');
@@ -265,8 +447,29 @@ function renderStats() {
       }
       ul.appendChild(li);
     }
-    sec.appendChild(ul);
+    det.appendChild(ul);
+    sec.appendChild(det);
   }
+
+  const about = el('details');
+  about.appendChild(el('summary', null, 'About this page'));
+  const aboutList = el('ul');
+  for (const line of [
+    'Staple = share of active cubes · Power = Cube Cobra Elo (advisory) · Sets = distinct paper English sets.',
+    'Bars on cards: position within current Mainboard min–max, blue = low → red = high.',
+    'Roles and theme tags are heuristic summaries.',
+    'Balance warnings: per-color Elo spread > 150, power outlier > median + 200.',
+    '180 library cards · 10 fixed station entries · Maybeboard/Missed = top 20 by staple share (excluded cards keep their slot and are marked).',
+    'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : ''),
+  ]) aboutList.appendChild(el('li', null, line));
+  about.appendChild(aboutList);
+  if (s.waivedLog.length) {
+    about.appendChild(el('p', null, 'Include overrides waived (' + s.waivedLog.length + ')'));
+    const ul = el('ul');
+    for (const line of s.waivedLog) ul.appendChild(el('li', null, line));
+    about.appendChild(ul);
+  }
+  sec.appendChild(about);
   root.appendChild(sec);
 }
 
