@@ -13,7 +13,6 @@ const cache = loadCache();
 const csv = readCsv();
 const isExcluded = (name) => overridesFor(overrides, name).some((o) => o.action === 'exclude');
 const isForcedInclude = (name) => overridesFor(overrides, name).some((o) => o.action === 'include');
-const stapleAllowedFor = (card) => isForcedInclude(card.n);
 
 const baselineRows = mainboardRows(csv.rows);
 const baselineNames = new Set(baselineRows.map((r) => norm(r.name)));
@@ -31,7 +30,7 @@ function entryForRow(row) {
 function isLegal(card) {
   const cls = classifyCard(cache, card);
   const { active } = resolveFlags(cls, overridesFor(overrides, card.n));
-  return active.length === 0 && (stapleInfo(card, cache.stats).ok || stapleAllowedFor(card)) && card.pr?.s && card.pr?.c;
+  return active.length === 0 && card.pr?.s && card.pr?.c;
 }
 
 const ranked = (a, b) => {
@@ -45,7 +44,7 @@ const forcedAdds = [];
 const cutReasons = new Map();
 const planErrors = [];
 
-// Forced cuts: excluded, rule violations, below staple floor, unknown.
+// Forced cuts: excluded, rule violations, unknown.
 const entries = [];
 const seenRows = new Set();
 for (const row of baselineRows) {
@@ -58,7 +57,6 @@ for (const row of baselineRows) {
   if (!e.card) reasons.push('missing from card cache (run refresh)');
   else {
     if (e.active.length) reasons.push(`rule flags: ${e.active.map((f) => f.id).join(', ')}`);
-    if (!e.si.ok && !stapleAllowedFor(e.card)) reasons.push(`staple ${formatPct(e.si.pct)} < ${e.si.threshold}%`);
   }
   if (reasons.length) {
     forcedCuts.push({ ...e, reason: reasons.join('; ') });

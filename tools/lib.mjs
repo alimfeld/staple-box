@@ -154,8 +154,7 @@ export function validateConfig(c) {
   const errs = [];
   if (!Number.isInteger(c.total) || c.total < 1) errs.push('total must be a positive integer');
   if (!c.structure || !Number.isInteger(c.structure.creaturesMin) || !Number.isInteger(c.structure.creaturesMax) || c.structure.creaturesMin < 0 || c.structure.creaturesMax < c.structure.creaturesMin || (Number.isInteger(c.total) && c.structure.creaturesMax > c.total)) errs.push('structure creature range invalid');
-  if (!(c.stapleThresholdPct > 0)) errs.push('stapleThresholdPct must be > 0');
-  if (!c.cube || !(c.cube.minCards >= 1) || !(c.cube.maxCards >= c.cube.minCards) || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
+  if (!c.cube || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
   if (!c.station || !Array.isArray(c.station.basics) || !Array.isArray(c.station.duals)) errs.push('station basics/duals arrays required');
   return errs;
 }
@@ -273,9 +272,7 @@ export function earlierPrinting(a, b) {
 export function stapleInfo(card, stats) {
   const count = stats.counts?.[card.o] ?? 0;
   const total = stats.activeCubes || 0;
-  const pct = total ? (count / total) * 100 : 0;
-  const threshold = stats.thresholdPct ?? 2;
-  return { count, total, pct, ok: total > 0 && pct + 1e-9 >= threshold, threshold, minCount: stats.minCubeCount ?? Math.ceil((total * threshold) / 100) };
+  return { count, total, pct: total ? (count / total) * 100 : 0 };
 }
 
 export function formatPct(pct) {

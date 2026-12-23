@@ -136,7 +136,7 @@ const cards = mainRows.map((r) => {
 });
 const stationCards = stationRows.map((r) => rowDisplay(r, null));
 
-// Candidate pool: above-floor cards with a paper printing, excluding fixed station entries.
+// Candidate pool: paper-printed cached cards, excluding fixed station entries.
 // Mainboard cards stay in the ranking lists so excluded-card placement is measured against the full pool.
 const candidatePool = [];
 for (const card of cache.cards) {
@@ -145,7 +145,6 @@ for (const card of cache.cards) {
   const si = stapleInfo(card, cache.stats);
   const ov = overridesFor(overrides, card.n);
   const included = ov.some((o) => o.action === 'include');
-  if (!si.ok && !included) continue;
   const cls = classifyCard(cache, card);
   const { active } = resolveFlags(cls, ov);
   candidatePool.push({
@@ -471,7 +470,7 @@ function renderStats() {
   else sec.appendChild(el('p', null, 'plan.mjs: status ' + STATS.plan.status));
   sec.appendChild(el('h3', null, 'Overview'));
   sec.appendChild(el('p', null, s.mainCount + ' / ' + s.target + ' cards · ' + s.breakdown + ' · avg MV ' + s.avgMv));
-  sec.appendChild(el('p', null, 'Staple snapshot: ' + s.staple.activeCubes + ' active cubes · ' + s.staple.thresholdPct + '% floor (' + s.staple.minCubeCount + ' cubes) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : '')));
+  sec.appendChild(el('p', null, 'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : '')));
   sec.appendChild(el('p', null, 'Structure: ' + s.structure.creatures + ' creatures / ' + s.structure.spells + ' spells · per-color creatures ' + Object.entries(s.structure.perColor).map(([c, n]) => c + ' ' + n).join(' ')));
   sec.appendChild(el('p', null, 'Roles: removal ' + s.roles.removal + ' · sweepers ' + s.roles.sweepers + ' · counterspells ' + s.roles.counterspells + ' · modal ' + s.roles.modal + ' · multirole ' + s.roles.multirole + ' · flex ' + s.roles.flex + ' · draw2+ ' + s.roles.draw2 + ' · engines ' + s.roles.engines + ' · 3-pip ' + s.roles.pips3 + ' · 4+ pips ' + s.roles.pips4));
   sec.appendChild(el('p', null, 'Curve: ' + s.curve.map((x) => x.mv + ':' + x.count).join(' ')));

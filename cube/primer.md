@@ -1,6 +1,6 @@
 # The Staple Box
 
-The Staple Box is a 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple: it appears in at least 2% of active public Cube Cobra cubes (cubes of 180–720 cards updated within the last two years).
+The Staple Box is a 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple: it is played in active public Cube Cobra cubes (updated within the last year).
 
 ## Setup
 
@@ -51,4 +51,4 @@ The 180-card library is filled purely by popularity across all colors and card t
 
 ## How the pool was chosen
 
-Every card had to pass the setup rules and hard rules §1–§3 above (guiding principles are advisory and never reject a card), have an ordinary paper printing, and be a staple of active public cubes (2% or more of cubes of 180–720 cards updated within the last two years). The remaining cards were ranked globally by how many active cubes play them, with alphabetical name only as the exact-tie breaker. Elo is an advisory display rating, never a selection criterion. The top 180 cards were taken, then the tool swapped the lowest-popularity spells for the best remaining creatures (or creatures for spells) to reach the 82–94 creature range.
+Every card had to pass the setup rules and hard rules §1–§3 above (guiding principles are advisory and never reject a card), have an ordinary paper printing, and be a staple of active public cubes (updated within the last year). The remaining cards were ranked globally by how many active cubes play them, with alphabetical name only as the exact-tie breaker. Elo is an advisory display rating, never a selection criterion. The top 180 cards were taken, then the tool swapped the lowest-popularity spells for the best remaining creatures (or creatures for spells) to reach the 82–94 creature range.

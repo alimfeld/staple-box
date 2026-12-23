@@ -4,7 +4,7 @@
 .cache/staple-stats.json .cache/cards.json:
 	node tools/refresh.mjs
 
-refresh:      ## download Cube Cobra + Scryfall exports and rebuild cache
+refresh:      ## update cache from Cube Cobra + Scryfall exports (raw downloads reused while current)
 	node tools/refresh.mjs
 
 check: .cache/staple-stats.json .cache/cards.json  ## audit the current list

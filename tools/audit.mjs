@@ -1,9 +1,9 @@
-// Shared audit of cube/cubecobra-import.csv against cube/primer.md's setup/hard rules, creature guardrail, and staple floor.
+// Shared audit of cube/cubecobra-import.csv against cube/primer.md's setup/hard rules, creature guardrail, and station entries.
 import { execFileSync } from 'node:child_process';
 import {
   ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
-  resolveFlags, stapleInfo, mainboardRows, fixedStationRows, groupOfRow,
-  groupLabel, groupOfCard, norm, formatPct, structureCounts, eloSummary, BALANCE,
+  resolveFlags, mainboardRows, fixedStationRows, groupOfRow,
+  groupLabel, groupOfCard, norm, structureCounts, eloSummary, BALANCE,
   classifyCard, cardSignals,
 } from './lib.mjs';
 import { cardType, themeTags, ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, COLORS } from './rules.mjs';
@@ -80,7 +80,7 @@ export function runAudit({ checkPlan = true } = {}) {
     if (actions.has('include') && actions.has('exclude')) warnings.push(`overrides conflict for ${name}: include + exclude`);
   }
 
-  // Per-card rules and staple floor.
+  // Per-card rules.
   const classes = [];
   const cardTags = [];
   let creatureCount = 0;
@@ -97,12 +97,6 @@ export function runAudit({ checkPlan = true } = {}) {
     const cardErrors = [];
     for (const f of active) cardErrors.push(`${f.id} (${f.label})`);
     for (const f of waived) waivedLog.push(`${card.n}: included ${f.id}${includeReason ? ` — ${includeReason}` : ''}`);
-    const si = stapleInfo(card, cache.stats);
-    const included = cardOverrides.some((o) => o.action === 'include');
-    if (!si.ok) {
-      if (included) waivedLog.push(`${card.n}: included over staple floor${includeReason ? ` — ${includeReason}` : ''}`);
-      else cardErrors.push(`staple ${formatPct(si.pct)} < ${si.threshold}% (${si.count}/${si.total})`);
-    }
     if (cardErrors.length) errors.push(`${card.n} — ${cardErrors.join('; ')}`);
     for (const slug of cache.tags[card.o] || []) {
       const t = tagCheckBySlug.get(slug);
@@ -246,8 +240,8 @@ export function runAudit({ checkPlan = true } = {}) {
       colorlessCount,
       staple: {
         activeCubes: cache.stats.activeCubes,
-        thresholdPct: cache.stats.thresholdPct,
-        minCubeCount: cache.stats.minCubeCount,
+        candidateLimit: cache.stats.candidateLimit,
+        filters: cache.stats.filters,
         exportAt: cache.stats.exportAt || cache.stats.cubeDataLastModified || null,
         generatedAt: cache.generatedAt || null,
       },

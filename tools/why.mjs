@@ -18,7 +18,7 @@ if (row) console.log(`CSV: ${row.board}${row.maybeboard === 'true' ? ' (maybeboa
 else console.log('CSV: not in the card list');
 if (!row || row.board === 'mainboard') {
   if (!card) {
-    console.log('Card data: not in the cached staple set (not currently in the list and not at the staple floor; run refresh after adding it).');
+    console.log('Card data: not in the cached candidate set (not currently in the list and outside the popularity cache cutoff; run refresh after adding it).');
   } else {
     const cls = classifyCard(cache, card);
     console.log(`Type: ${card.t} | Mana: ${card.m || '—'} | MV ${cls.mv}${card.p || card.u ? ` | ${card.p}/${card.u}` : ''}`);
@@ -26,7 +26,7 @@ if (!row || row.board === 'mainboard') {
     if (card.x) console.log(`Text: ${card.x.replace(/\n/g, ' / ')}`);
     if (card.faces?.length) console.log(`Faces: ${card.faces.map((f) => f.x).join(' // ').replace(/\n/g, ' / ')}`);
     const si = stapleInfo(card, cache.stats);
-    console.log(`Staple: ${formatPct(si.pct)} (${si.count}/${si.total} active cubes; floor ${si.threshold}% = ${si.minCount} cubes) ${si.ok ? 'OK' : 'BELOW FLOOR'}`);
+    console.log(`Staple: ${formatPct(si.pct)} (${si.count}/${si.total} active cubes)`);
     if (Number.isFinite(card.sets)) console.log(`Sets: ${card.sets} paper English sets`);
     const { active, waived } = resolveFlags(cls, cardOverrides);
     console.log(`Flags: ${cls.flags.length ? cls.flags.map((f) => `${f.id} [${f.rule}] ${f.label}`).join('; ') : 'none'}`);
@@ -45,14 +45,12 @@ if (!row || row.board === 'mainboard') {
       const excluded = cardOverrides.some((o) => o.action === 'exclude');
       if (excluded) reasons.push('exclude override');
       if (active.length) reasons.push(`rule flags: ${active.map((f) => f.id).join(', ')}`);
-      const included = cardOverrides.some((o) => o.action === 'include');
-      if (!si.ok && !included) reasons.push('below staple floor');
       if (!card.pr?.s || !card.pr?.c) reasons.push('no paper printing for CSV');
       console.log(`Candidate: ${reasons.length ? `NO — ${reasons.join('; ')}` : `yes — legal staple candidate for ${groupLabel(groupOfCard(card))}`}`);
     }
   }
 } else {
-  console.log('Station entry: fixed outside the 180-card pool; not subject to card rules or staple floor.');
+  console.log('Station entry: fixed outside the 180-card pool; not subject to card rules.');
 }
 if (cardOverrides.length) {
   console.log('Overrides:');

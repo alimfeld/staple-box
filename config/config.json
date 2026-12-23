@@ -4,11 +4,8 @@
     "creaturesMin": 82,
     "creaturesMax": 94
   },
-  "stapleThresholdPct": 2,
   "cube": {
-    "minCards": 180,
-    "maxCards": 720,
-    "maxAgeYears": 2
+    "maxAgeYears": 1
   },
   "station": {
     "basics": [

@@ -132,11 +132,12 @@ assert.equal(groupOfColors(['U', 'W']), 'M:WU');
 assert.equal(pairKey('U', 'W'), 'WU');
 assert.equal(groupOfColors(['W', 'U', 'B']), 'X:WUB');
 
-const cfg = { total: 180, structure: { creaturesMin: 82, creaturesMax: 94 }, stapleThresholdPct: 2, cube: { minCards: 180, maxCards: 720, maxAgeYears: 2 }, station: { basics: ['a'], duals: ['b'] } };
+const cfg = { total: 180, structure: { creaturesMin: 82, creaturesMax: 94 }, cube: { maxAgeYears: 1 }, station: { basics: ['a'], duals: ['b'] } };
 assert.deepEqual(validateConfig(cfg), []);
 assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 82, creaturesMax: 200 } }).length);
 assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 94, creaturesMax: 82 } }).length);
 assert.ok(validateConfig({ ...cfg, total: 0 }).length);
+assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 0 } }).length);
 
 const tagRoots = [{ id: 't1', slug: 'tutor' }];
 const tagRecords = [

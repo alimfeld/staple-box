@@ -1,4 +1,4 @@
-// Audit cube/cubecobra-import.csv against cube/primer.md's rules, creature guardrail, and staple floor.
+// Audit cube/cubecobra-import.csv against cube/primer.md's rules, creature guardrail, and station entries.
 import { COLORS } from './rules.mjs';
 import { runAudit } from './audit.mjs';
 
@@ -8,7 +8,7 @@ const { errors, warnings, waivedLog, summary: s } = audit;
 
 console.log('=== Staple Box audit ===');
 console.log(`mainboard: ${s.mainCount} / ${s.target} | ${s.breakdown} | avg MV ${s.avgMv}`);
-console.log(`staple snapshot: ${s.staple.activeCubes} active cubes, ${s.staple.thresholdPct}% floor (${s.staple.minCubeCount} cubes), export ${s.staple.exportAt || '?'}`);
+console.log(`staple snapshot: ${s.staple.activeCubes} active public cubes (updated within ${s.staple.filters.maxAgeYears}y), export ${s.staple.exportAt || '?'}`);
 console.log(`stats: removal ${s.roles.removal} | sweepers ${s.roles.sweepers} | counterspells ${s.roles.counterspells} | modal ${s.roles.modal} | multirole ${s.roles.multirole} | flex ${s.roles.flex} | draw2+ ${s.roles.draw2} | engines ${s.roles.engines} | 3-pip ${s.roles.pips3} | 4+ pips ${s.roles.pips4}`);
 console.log(`curve: ${s.curve.map((x) => `${x.mv}:${x.count}`).join(' ')}`);
 console.log(`structure: ${s.structure.creatures} creatures / ${s.structure.spells} spells | per-color creatures ${COLORS.map((c) => `${c} ${s.structure.perColor[c]}`).join(' ')}`);
@@ -26,5 +26,5 @@ if (errors.length) {
   for (const e of errors) console.log(`  ${e}`);
   process.exitCode = 1;
 } else {
-  console.log('\nOK: no rule, staple-floor, structure, or station errors.');
+  console.log('\nOK: no rule, structure, or station errors.');
 }
