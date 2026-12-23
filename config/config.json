@@ -1,8 +1,8 @@
 {
   "total": 180,
   "structure": {
-    "creaturesMin": 82,
-    "creaturesMax": 94
+    "creaturesMin": 90,
+    "creaturesMax": 90
   },
   "cube": {
     "maxAgeYears": 1
