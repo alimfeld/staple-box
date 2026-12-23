@@ -67,6 +67,7 @@ function cardInfo(card) {
   return {
     cls,
     activeCount: active.length,
+    active: active.map((f) => ({ rule: f.rule, label: f.label })),
     flags,
     staple: { count: si.count, total: si.total },
     ratings: {
@@ -126,6 +127,7 @@ function cacheDisplay(card) {
     image: scryfallImage(pr.s, pr.c),
     ratings: info.ratings,
     flags: info.flags,
+    active: info.active,
     staple: info.staple,
     overrides: info.overrides,
   };
@@ -164,7 +166,12 @@ const legalAll = candidatePool.filter((r) => !r.land && r.activeCount === 0).sor
 const blockedAll = candidatePool.filter((r) => !r.land && r.activeCount > 0).sort(popularity);
 // Excluded cards keep their ranked slot and are marked, so their would-be placement is visible.
 const maybeCards = legalAll.filter((r) => !r.included && !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => cacheDisplay(r.card));
-const missedCards = blockedAll.filter((r) => !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => cacheDisplay(r.card));
+const missedCards = blockedAll.filter((r) => !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => {
+  const d = cacheDisplay(r.card);
+  d.flags = [];
+  d.ruleRow = true;
+  return d;
+});
 
 // Overrides tab: every overridden card once, with the natural placement it would have without the override.
 const recByName = new Map(candidatePool.map((r) => [norm(r.card.n), r]));
@@ -268,6 +275,11 @@ const html = `<!doctype html>
   .bar-val { color: var(--muted); }
   .bar-track { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 2px; }
   .bar-fill { height: 100%; border-radius: 3px; }
+  .rule-row { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+  .rule-cell { display: flex; align-items: center; justify-content: center; padding: 6px 0; color: var(--muted); opacity: 0.4; }
+  .rule-cell.on { color: var(--err); opacity: 1; }
+  .rule-cell svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rule-cell svg .fill { fill: currentColor; stroke: none; }
   .flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .flag { font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
   .flag.active { border-color: #c0392b; color: #e74c3c; }
@@ -709,9 +721,30 @@ function renderStats() {
   root.appendChild(sec);
 }
 
+const RULE_COLUMNS = [
+  { rule: 'Setup', title: 'Setup', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>' },
+  { rule: '§1', title: '§1 No accessories', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle class="fill" cx="9" cy="9" r="1.4"/><circle class="fill" cx="15" cy="9" r="1.4"/><circle class="fill" cx="15" cy="15" r="1.4"/></svg>' },
+  { rule: '§2', title: '§2 No library manipulation', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="5" height="16" rx="1"/><rect x="10" y="6" width="5" height="14" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>' },
+  { rule: '§3', title: '§3 No mana acceleration', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h5l-1 7 8-11h-5z"/></svg>' },
+];
+
+function renderRuleRow(active) {
+  const row = el('div', 'rule-row');
+  for (const col of RULE_COLUMNS) {
+    const labels = active.filter((f) => f.rule === col.rule).map((f) => f.label);
+    const cell = el('div', 'rule-cell' + (labels.length ? ' on' : ''));
+    cell.innerHTML = col.icon;
+    cell.title = labels.length ? col.title + ': ' + labels.join('; ') : col.title + ' — not violated';
+    cell.setAttribute('aria-label', cell.title);
+    row.appendChild(cell);
+  }
+  return row;
+}
+
 function renderCard(c, grid) {
   const excluded = (c.overrides || []).some((o) => o.action === 'exclude') || (c.overrideRows || []).some((o) => o.action === 'exclude');
   const card = el('article', 'card' + (excluded ? ' excluded' : ''));
+  if (c.ruleRow) card.appendChild(renderRuleRow(c.active || []));
   if (c.image) {
     const img = el('img');
     img.loading = 'lazy';
