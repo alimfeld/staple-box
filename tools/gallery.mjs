@@ -618,19 +618,25 @@ function renderStats() {
   sec.appendChild(roleWrap);
 
   sec.appendChild(el('h3', null, 'Themes'));
+  sec.appendChild(el('div', 'caption', 'Enablers = cards that are or reward the theme · Specific answers = hate or removal aimed at it · Generic answers = flexible removal that also hits it · hover a count for the cards'));
   const table = el('table', 'themes-table');
   const thead = el('thead');
   const hr = el('tr');
-  for (const h of ['Theme', 'Targets', 'Dedicated', 'Flex']) hr.appendChild(el('th', null, h));
+  for (const h of ['Theme', 'Enablers', 'Answers (specific)', 'Answers (generic)']) hr.appendChild(el('th', null, h));
   thead.appendChild(hr);
   table.appendChild(thead);
   const tbody = el('tbody');
+  const themeCell = (text, names) => {
+    const td = el('td', null, text == null ? '—' : String(text));
+    if (names && names.length) td.title = names.join(', ');
+    return td;
+  };
   for (const t of s.themes) {
     const tr = el('tr');
     tr.appendChild(el('td', null, t.label));
-    tr.appendChild(el('td', null, String(t.targets)));
-    tr.appendChild(el('td', null, String(t.dedicated)));
-    tr.appendChild(el('td', null, String(t.flex)));
+    tr.appendChild(themeCell(t.enablers, t.enablerNames));
+    tr.appendChild(themeCell(t.specific, t.specificNames));
+    tr.appendChild(themeCell(t.generic, t.genericNames));
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);

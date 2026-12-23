@@ -135,7 +135,7 @@ assert.ok(classify(card('Life text'), ['station']).flags.some((f) => f.id === 'r
 assert.ok(classify(card('Destroy target creature.'), []).roles.includes('removal'));
 assert.ok(classify(card('Destroy target creature.')).roles.includes('removal'));
 assert.ok(classify(card(''), ['modal']).modal);
-assert.ok(themeTags(card(''), ['graveyard-hate']).has('graveyard-hate'));
+assert.ok(themeTags(card(''), ['graveyard-hate']).has('graveyard-specific'));
 const sigTags = tagGroupMap(
   [{ name: 'removal', roots: [{ id: 't1', slug: 'spot-removal' }] }],
   [
@@ -166,21 +166,38 @@ assert.deepEqual(tagGroupMap(
 ), { a: ['exact'] });
 
 const dualTags = themeTags(card('Destroy target artifact or enchantment.'));
-assert.ok(dualTags.has('artifact-dedicated') && dualTags.has('enchantment-dedicated'));
+assert.ok(dualTags.has('artifact-specific') && dualTags.has('enchantment-specific'));
 const touchTags = themeTags(card('When this enchantment enters, exile up to one target artifact or creature until this enchantment leaves the battlefield.'));
-assert.ok(touchTags.has('artifact-dedicated'));
-assert.ok(!touchTags.has('enchantment-dedicated'));
+assert.ok(touchTags.has('artifact-specific'));
+assert.ok(!touchTags.has('enchantment-specific'));
 const universalTags = themeTags(card('Destroy target nonland permanent.'));
-assert.ok(universalTags.has('artifact-answer') && universalTags.has('enchantment-answer'));
-assert.ok(!universalTags.has('artifact-dedicated'));
-assert.ok(themeTags(card('', { t: 'Artifact' })).has('artifact-target'));
+assert.ok(universalTags.has('artifact-generic') && universalTags.has('enchantment-generic'));
+assert.ok(!universalTags.has('artifact-specific') && !universalTags.has('enchantment-specific'));
+assert.ok(themeTags(card('', { t: 'Artifact' })).has('artifact-enabler'));
 const colorlessTags = themeTags(card('{1}, Sacrifice this creature: Destroy target colorless nonland permanent.', { t: 'Creature' }));
-assert.ok(colorlessTags.has('artifact-dedicated') && !colorlessTags.has('enchantment-answer'));
-assert.ok(themeTags(card('Exile all graveyards.')).has('graveyard-hate'));
+assert.ok(colorlessTags.has('artifact-specific') && !colorlessTags.has('enchantment-specific') && !colorlessTags.has('enchantment-generic'));
+assert.ok(themeTags(card('Exile all graveyards.')).has('graveyard-specific'));
 const vortexTags = themeTags(card('If a player would gain life, that player gains no life instead.'));
-assert.ok(vortexTags.has('lifegain-hate') && !vortexTags.has('lifegain-target'));
-assert.ok(themeTags(card('You gain 2 life.')).has('lifegain-target'));
-assert.ok(themeTags(card('', { t: 'Creature — Spider', k: ['Reach'] })).has('flying-reach'));
+assert.ok(vortexTags.has('lifegain-specific') && !vortexTags.has('lifegain-enabler'));
+assert.ok(themeTags(card('You gain 2 life.')).has('lifegain-enabler'));
+assert.ok(themeTags(card('', { t: 'Creature — Spider', k: ['Reach'] })).has('flying-specific'));
+assert.ok(themeTags(card('', { t: 'Creature — Bird', k: ['Flying'] })).has('flying-enabler'));
+assert.ok(themeTags(card('Destroy target creature.')).has('flying-generic'));
+assert.ok(!themeTags(card('Destroy target creature.')).has('flying-specific'));
+assert.ok(themeTags(card('Target player discards a card.')).has('discard-enabler'));
+assert.ok(themeTags(card('Gain control of target creature.')).has('theft-enabler'));
+assert.ok(themeTags(card('Draw two cards.')).has('draw-enabler'));
+assert.ok(!themeTags(card('Draw two cards.')).has('draw-specific'));
+assert.ok(themeTags(card('Target player mills two cards.')).has('mill-enabler'));
+assert.ok(themeTags(card('Put the top three cards of your library into your graveyard.')).has('mill-enabler'));
+assert.ok(!themeTags(card('Draw two cards.')).has('mill-enabler'));
+assert.ok(themeTags(card('Return target creature card from your graveyard to the battlefield.')).has('reanimate-enabler'));
+assert.ok(themeTags(card('Deals 3 damage to any target.')).has('burn-enabler'));
+assert.ok(themeTags(card('Counter target instant or sorcery spell.')).has('spellslinger-enabler'));
+assert.ok(themeTags(card('Players can\'t draw more than one card each turn.')).has('draw-specific'));
+assert.ok(themeTags(card('Whenever an opponent draws their second card each turn, you draw a card.')).has('draw-enabler'));
+assert.ok(themeTags(card('Destroy target artifact.'), ['artifact-answer']).has('artifact-specific'));
+assert.ok(themeTags(card('Destroy target nonland permanent.'), ['artifact-answer', 'nonland-answer']).has('artifact-generic') && !themeTags(card('Destroy target nonland permanent.'), ['artifact-answer', 'nonland-answer']).has('artifact-specific'));
 
 assert.equal(groupOfColors([]), 'C');
 assert.equal(groupOfColors(['W']), 'W');

@@ -132,6 +132,59 @@ export const TAG_SIGNAL_GROUPS = [
     { id: '486b89e1-bd1c-4cbc-8aaf-5e9249478650', slug: 'hate-graveyard' },
     { id: '68c31261-51e7-4120-b23a-ba900e9a5bb0', slug: 'single-minded-graveyard-hate' },
   ] },
+  // Theme coverage signals (see THEMES/themeTags).
+  { name: 'artifact-enabler', roots: [
+    { id: '54360b2f-4858-4bc8-b0fe-69a2904e0246', slug: 'artifact-count-matters' },
+    { id: '56907a60-c8bc-4427-a62c-517bdc55fb79', slug: 'synergy-artifact' },
+  ], slugs: ['synergy-artifact-creature'] },
+  { name: 'enchantment-enabler', roots: [
+    { id: 'fe836fff-ab69-4e46-9ada-0733717862c4', slug: 'synergy-enchantment' },
+  ], slugs: ['enchantmentfall', 'enchantment-engine', 'affinity-for-enchantments'] },
+  { name: 'gy-enabler', roots: [
+    { id: '7b69d9ad-db35-4299-9335-76e20e01e709', slug: 'cards-in-graveyard-matter' },
+    { id: '50ca3b86-4bbb-405c-baf3-40a87f941e2a', slug: 'graveyard-fuel' },
+    { id: 'd87843cd-0ae2-4c1e-a87c-c080594b295b', slug: 'castable-from-graveyard' },
+    { id: 'c975bac8-a67c-4183-9b66-e223a9334c70', slug: 'activate-from-graveyard' },
+    { id: '524d7da0-9b4b-4567-bf38-a867673e21f3', slug: 'reanimate' },
+    { id: '82b4e653-20f8-44a9-ab46-621f7c49b135', slug: 'mill' },
+    { id: 'fe5475a7-5410-478e-946c-8cd432495f9d', slug: 'surveil' },
+  ], slugs: ['leaving-graveyard-matters', 'leaves-graveyard-trigger', 'gives-castable-from-graveyard', 'trigger-from-graveyard', 'continuous-effect-from-graveyard'] },
+  { name: 'artifact-answer', roots: [
+    { id: 'ea1ae714-3500-481b-9bdd-f33c57db8678', slug: 'removal-artifact' },
+    { id: '5c75484f-369a-4021-808b-ebf854d1269a', slug: 'disenchant-naturalize' },
+  ], slugs: ['hate-artifact', 'hate-artifact-creature'] },
+  { name: 'enchantment-answer', roots: [
+    { id: 'ecee5d4b-f573-4ec8-b918-ad134873005e', slug: 'removal-enchantment' },
+    { id: '5c75484f-369a-4021-808b-ebf854d1269a', slug: 'disenchant-naturalize' },
+  ], slugs: ['hate-enchantment', 'hate-enchantment-creature'] },
+  { name: 'nonland-answer', roots: [{ id: '89d7c9d3-f820-4b16-8507-75977dba8d39', slug: 'removal-nonland' }] },
+  { name: 'creature-answer', roots: [{ id: 'd91e421d-ff87-4aad-a4bf-5aefc51252b6', slug: 'removal-creature' }] },
+  { name: 'flying-answer', roots: [
+    { id: 'a637dcd8-3e04-4cd2-b0d0-8341723e58ca', slug: 'hate-flying' },
+    { id: '114264c5-d07a-4a60-bd36-59382e392da1', slug: 'gives-reach' },
+  ], slugs: ['removes-flying'] },
+  { name: 'sacrifice', roots: [
+    { id: 'c7bd55a7-1ea0-49da-b25e-0be470fbe8ec', slug: 'sacrifice-outlet' },
+    { id: '22aee825-b6ba-4175-8056-5f88fce1205a', slug: 'sacrifice-matters' },
+  ], slugs: ['free-sacrifice-outlet', 'your-sacrifice-matters', 'alternate-cost-sacrifice'] },
+  { name: 'blink', roots: [{ id: 'e4f2ccba-e715-40cb-8540-5a5d50a5a7bc', slug: 'flicker' }] },
+  { name: 'draw-enabler', roots: [
+    { id: 'e09bd7ce-86c3-4870-87d9-f213ecae2c17', slug: 'draw-matters' },
+    { id: '2402703f-62e0-4018-94ca-cd549549ab9e', slug: 'second-draw-matters' },
+    { id: '0905c1e7-eecf-42e3-b5ac-344a5a481faa', slug: 'third-draw-matters' },
+    { id: '0e87cf9c-591e-4f2a-b4fd-675021f120ae', slug: 'draw-engine' },
+    { id: '524845ed-ea82-4a60-8b54-8a38ab06a503', slug: 'repeatable-pure-draw' },
+  ] },
+  { name: 'draw-answer', roots: [{ id: '4c4a713b-b4b3-45dc-98e1-f8aa8adeb3ca', slug: 'draw-hate' }] },
+  { name: 'mill-enabler', roots: [
+    { id: '82b4e653-20f8-44a9-ab46-621f7c49b135', slug: 'mill' },
+    { id: 'b4cf9660-ad82-454d-ab13-6f010d282315', slug: 'synergy-mill' },
+  ] },
+  { name: 'burn-enabler', roots: [{ id: 'd58bcedc-2dcd-42c3-8b52-5359457e6802', slug: 'burn-any' }], slugs: ['opponent-loses-life', 'drain-life', 'life-loss-matters'] },
+  { name: 'spellslinger-enabler', roots: [
+    { id: '643c76a4-7481-4105-9a00-f523cf984056', slug: 'synergy-instant' },
+    { id: '8babb8fc-230a-4a2f-b948-722402e7d6d9', slug: 'synergy-sorcery' },
+  ] },
   { name: 'lifegain-hate', roots: [
     { id: '9c438113-7fe4-46fd-868a-f73778a377ac', slug: 'hate-lifegain' },
     { id: '596cb67e-4382-4690-b3e4-65eb675a3843', slug: 'hate-lifelink' },
@@ -493,7 +546,24 @@ export function classify(card, signals = null) {
   };
 }
 
-// Descriptive theme coverage: targets (cards a theme cares about) vs answers (hate/removal).
+// Descriptive theme coverage on the stats page: per theme, enablers vs specific/generic answers.
+export const THEMES = [
+  { key: 'artifact', label: 'artifact', generic: true },
+  { key: 'enchantment', label: 'enchantment', generic: true },
+  { key: 'graveyard', label: 'graveyard', generic: false },
+  { key: 'reanimate', label: 'reanimate', generic: false },
+  { key: 'lifegain', label: 'lifegain', generic: false },
+  { key: 'burn', label: 'burn', generic: false },
+  { key: 'flying', label: 'flying', generic: true },
+  { key: 'draw', label: 'draw', generic: false },
+  { key: 'mill', label: 'mill', generic: false },
+  { key: 'discard', label: 'discard', generic: false },
+  { key: 'theft', label: 'theft', generic: false },
+  { key: 'sacrifice', label: 'sacrifice', generic: false },
+  { key: 'blink', label: 'blink', generic: false },
+  { key: 'spellslinger', label: 'spellslinger', generic: false },
+];
+
 export function themeTags(card, signals = null) {
   const text = stripReminder(cardTexts(card).join('\n'));
   const type = cardType(card).toLowerCase();
@@ -504,26 +574,44 @@ export function themeTags(card, signals = null) {
   const allText = `${text}\n${kw.join(' ')}`;
   const tags = new Set();
 
-  if (/\bartifact\b/.test(type)) tags.add('artifact-target');
-  if (/\benchantment\b/.test(type)) tags.add('enchantment-target');
-  if (/\bgraveyards?\b/i.test(text)) tags.add('graveyard-target');
-
-  const lifegainHate = tagOnly(['lifegain-hate'], () => /\bwould gain life\b|\bcan'?t gain life\b|\bcan'?t cause\b[^.;\n]{0,40}\bgain life\b/i.test(text));
-  if (lifegainHate) tags.add('lifegain-hate');
-  else if (tagOnly(['lifegain'], () => /\bgains?\b[^.;\n]{0,30}\blife\b|\bgain life\b|\blifelink\b/i.test(allText))) tags.add('lifegain-target');
-
-  if (/\bcreature\b/.test(type) && (kset.has('flying') || /\bflying\b/i.test(allText))) tags.add('flying-target');
-  if (kset.has('reach') || /\breach\b/i.test(allText)) tags.add('flying-reach');
+  // Answers first, so hate cards never double as enablers.
+  const gyHate = tagOnly(['graveyard-hate'], () => /\bexile all graveyards\b|\bexile (?:all cards from )?(?:target player's|each opponent's) graveyard\b|\bexile target card from a graveyard\b/i.test(text));
+  const lifeHate = tagOnly(['lifegain-hate'], () => /\bwould gain life\b|\bcan'?t gain life\b|\bcan'?t cause\b[^.;\n]{0,40}\bgain life\b/i.test(text));
+  if (gyHate) { tags.add('graveyard-specific'); tags.add('reanimate-specific'); }
+  if (lifeHate) tags.add('lifegain-specific');
 
   const dual = /\b(?:destroy|exile)\b[^.;\n]{0,70}\b(?:noncreature )?artifact or (?:noncreature )?enchantment\b|\b(?:destroy|exile)\b[^.;\n]{0,70}\b(?:noncreature )?enchantment or (?:noncreature )?artifact\b/i.test(text);
   const artifactSpecific = /\bdestroy target (?:noncreature )?artifact\b|\bexile (?:up to one |another )?target (?:creature or artifact|artifact or creature)\b|\bdestroy target colorless nonland permanent\b|\bdeals? \d+ damage to target artifact\b/i.test(text);
   const enchantmentSpecific = /\bdestroy target enchantment\b/i.test(text);
   const universal = /\b(?:destroy|exile|return)\b[^.;\n]{0,90}\bnonland permanent\b/i.test(text) && !/\bcolorless nonland permanent\b/i.test(text);
+  const nonlandAnswer = tagOnly(['nonland-answer'], () => universal);
+  const artifactAnswer = tagOnly(['artifact-answer'], () => dual || artifactSpecific);
+  const enchantmentAnswer = tagOnly(['enchantment-answer'], () => dual || enchantmentSpecific);
+  if (nonlandAnswer) { tags.add('artifact-generic'); tags.add('enchantment-generic'); }
+  if (artifactAnswer && !nonlandAnswer) tags.add('artifact-specific');
+  if (enchantmentAnswer && !nonlandAnswer) tags.add('enchantment-specific');
 
-  if (dual || artifactSpecific) { tags.add('artifact-dedicated'); tags.add('artifact-answer'); }
-  if (dual || enchantmentSpecific) { tags.add('enchantment-dedicated'); tags.add('enchantment-answer'); }
-  if (universal) { tags.add('artifact-answer'); tags.add('enchantment-answer'); }
-  if (tagOnly(['graveyard-hate'], () => /\bexile all graveyards\b|\bexile (?:all cards from )?(?:target player's|each opponent's) graveyard\b|\bexile target card from a graveyard\b/i.test(text))) tags.add('graveyard-hate');
+  const flyingSpecific = kset.has('reach') || /\breach\b/i.test(allText) || hasSig('flying-answer');
+  const creatureAnswer = tagOnly(['creature-answer'], () => /\b(?:destroy|exile) target creature\b|\bdeals? \d+ damage to (?:target creature|any target)\b/i.test(text));
+  if (flyingSpecific) tags.add('flying-specific');
+  else if (creatureAnswer) tags.add('flying-generic');
+
+  if (/\bartifact\b/.test(type) || tagOnly(['artifact-enabler'], () => /\b(?:counts? of|number of|for each) artifacts?\b/i.test(text))) tags.add('artifact-enabler');
+  if (/\benchantment\b/.test(type) || tagOnly(['enchantment-enabler'], () => /\b(?:counts? of|number of|for each) enchantments?\b/i.test(text))) tags.add('enchantment-enabler');
+  if (!gyHate && tagOnly(['gy-enabler'], () => /\bgraveyards?\b/i.test(text))) tags.add('graveyard-enabler');
+  if (!lifeHate && tagOnly(['lifegain'], () => /\bgains?\b[^.;\n]{0,30}\blife\b|\bgain life\b|\blifelink\b/i.test(allText))) tags.add('lifegain-enabler');
+  if (/\bcreature\b/.test(type) && (kset.has('flying') || /\bflying\b/i.test(allText))) tags.add('flying-enabler');
+  const draw = drawInfo(card);
+  if (draw.maxNet >= 1 || draw.engine || hasSig('draw-enabler')) tags.add('draw-enabler');
+  if (tagOnly(['draw-answer'], () => /\bcan'?t draw\b|\bdraw no more than one card\b|\bcan'?t draw more than one\b/i.test(text))) tags.add('draw-specific');
+  if (tagOnly(['mill-enabler'], () => /\bmills?\b|\bputs? the top [\w-]+ cards? of (?:your|their|target player's|each player's) library into (?:your|their|its owner's)? graveyard\b/i.test(text))) tags.add('mill-enabler');
+  if (tagOnly(['reanimate'], () => /\breturn (?:target|up to \w+|all) [^.\n]{0,80}\bfrom (?:your|a|their|all) graveyards? to the battlefield\b/i.test(text))) tags.add('reanimate-enabler');
+  if (tagOnly(['burn-enabler'], () => /\bdeals? \d+ damage to (?:any target|target player|each opponent|target creature or player)\b|\bloses? \d+ life\b|\beach opponent loses\b/i.test(text))) tags.add('burn-enabler');
+  if (tagOnly(['spellslinger-enabler'], () => /\binstant (?:or|and) sorcery\b/i.test(text))) tags.add('spellslinger-enabler');
+  if (tagOnly(['discard'], () => /\b(?:target player|each opponent|that player|defending player)\s+discards?\b|\beach player discards?\b/i.test(text))) tags.add('discard-enabler');
+  if (tagOnly(['theft'], () => /\bgain control of target\b/i.test(text))) tags.add('theft-enabler');
+  if (tagOnly(['sacrifice'], () => /\bsacrifices?\s+(?:a|an|another|any number|two|three)\b|\bwhenever\b[^.;\n]{0,60}\bsacrifice\b/i.test(text))) tags.add('sacrifice-enabler');
+  if (tagOnly(['blink'], () => /\bexile\b[^.;\n]{0,90}\breturn\b[^.;\n]{0,60}\bbattlefield\b/i.test(text))) tags.add('blink-enabler');
 
   return tags;
 }

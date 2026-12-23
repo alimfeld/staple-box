@@ -13,7 +13,7 @@ console.log(`stats: removal ${s.roles.removal} | sweepers ${s.roles.sweepers} | 
 console.log(`curve: ${s.curve.map((x) => `${x.mv}:${x.count}`).join(' ')}`);
 console.log(`structure: ${s.structure.creatures} creatures / ${s.structure.spells} spells | per-color creatures ${COLORS.map((c) => `${c} ${s.structure.perColor[c]}`).join(' ')}`);
 console.log(`power: median Elo ${Math.round(s.power.median)} | per-color avg ${Object.entries(s.power.perColor).map(([c, v]) => `${c} ${v}`).join(' ')} | spread ${s.power.spread}`);
-console.log(`themes: ${s.themes.map((t) => `${t.label} ${t.targets} targets / ${t.dedicated} dedicated + ${t.flex} flex`).join(' | ')}`);
+console.log(`themes: ${s.themes.map((t) => `${t.label} ${t.enablers} enablers / ${t.specific} specific + ${t.generic == null ? 'n/a' : t.generic} generic`).join(' | ')}`);
 console.log(`include overrides waived: ${waivedLog.length}`);
 for (const line of waivedLog) console.log(`  included: ${line}`);
 if (warnings.length) {

@@ -7,7 +7,7 @@ import {
   norm, structureCounts, eloSummary, BALANCE,
   classifyCard, cardSignals,
 } from './lib.mjs';
-import { themeTags, COLORS } from './rules.mjs';
+import { themeTags, THEMES, COLORS } from './rules.mjs';
 
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
 
@@ -76,13 +76,13 @@ export function runAudit({ checkPlan = true } = {}) {
 
   // Per-card rules.
   const classes = [];
-  const cardTags = [];
+  const themeCards = [];
   for (const row of main) {
     const card = cache.byName.get(norm(row.name));
     if (!card) { errors.push(`${row.name}: missing from card cache (run refresh)`); continue; }
     const cls = classifyCard(cache, card);
     classes.push(cls);
-    cardTags.push(themeTags(card, cardSignals(cache, card)));
+    themeCards.push({ name: card.n, tags: themeTags(card, cardSignals(cache, card)) });
     const cardOverrides = overridesFor(overrides, card.n);
     const includeReason = cardOverrides.find((o) => o.action === 'include')?.reason || '';
     const { active, waived } = resolveFlags(cls, cardOverrides);
@@ -123,17 +123,23 @@ export function runAudit({ checkPlan = true } = {}) {
   }
   const avgMv = classes.length ? (mvSum / classes.length).toFixed(2) : '0.00';
   const breakdown = `${COLORS.map((c) => `${c} ${colorCounts[c]}`).join(' | ')} | multicolor ${multiCount} | colorless ${colorlessCount}`;
-  const tagCount = (pred) => cardTags.filter(pred).length;
 
-  // Theme coverage: answers vs targets in the pool.
-  const themes = [
-    ['artifact', tagCount((t) => t.has('artifact-target')), tagCount((t) => t.has('artifact-dedicated')), tagCount((t) => t.has('artifact-answer') && !t.has('artifact-dedicated'))],
-    ['enchantment', tagCount((t) => t.has('enchantment-target')), tagCount((t) => t.has('enchantment-dedicated')), tagCount((t) => t.has('enchantment-answer') && !t.has('enchantment-dedicated'))],
-    ['graveyard', tagCount((t) => t.has('graveyard-target') && !t.has('graveyard-hate')), tagCount((t) => t.has('graveyard-hate')), 0],
-    ['lifegain', tagCount((t) => t.has('lifegain-target') && !t.has('lifegain-hate')), tagCount((t) => t.has('lifegain-hate')), 0],
-    ['flying', tagCount((t) => t.has('flying-target')), tagCount((t) => t.has('flying-reach')), tagCount((t) => t.has('flying-target') && !t.has('flying-reach'))],
-  ];
-  const themeSummary = themes.map(([label, targets, dedicated, flex]) => ({ label, targets, dedicated, flex }));
+  // Theme coverage: enablers vs specific/generic answers in the pool.
+  const themeSummary = THEMES.map(({ key, label, generic }) => {
+    const withTag = (kind) => themeCards.filter((e) => e.tags.has(`${key}-${kind}`));
+    const enablers = withTag('enabler');
+    const specific = withTag('specific');
+    const genericCards = generic ? withTag('generic') : null;
+    return {
+      label,
+      enablers: enablers.length,
+      specific: specific.length,
+      generic: genericCards ? genericCards.length : null,
+      enablerNames: enablers.map((e) => e.name),
+      specificNames: specific.map((e) => e.name),
+      genericNames: genericCards ? genericCards.map((e) => e.name) : [],
+    };
+  }).filter((t) => t.enablers || t.specific || t.generic);
 
   // The list should be a fixed point of the planning tool.
   const plan = { status: 'skipped', output: '' };
