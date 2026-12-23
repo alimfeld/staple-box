@@ -88,6 +88,7 @@ export const TAG_SIGNAL_GROUPS = [
     { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor' },
     { id: '2985debe-a8e9-490b-87ba-56a673d87bda', slug: 'force-shuffle' },
   ] },
+  { name: 'draft', roots: [{ id: '7788297d-aa4c-4c2d-b5ca-eff40f1e6ba9', slug: 'draft-matters' }] },
   { name: 'top', roots: [{ id: 'f2486826-9b36-4aba-88bb-c2482e72f9ec', slug: 'library-manipulation' }] },
   { name: 'cascade', roots: [
     { id: 'a9e54ad1-076b-4a02-ad34-4e520ef95248', slug: 'gives-cascade' },
@@ -416,8 +417,9 @@ export function classify(card, signals = null) {
   const pips = maxPips(card);
   if (pips >= 4) add('r5-pips', 'R5', `requires ${pips} pips of one color`);
 
-  // Format setup: no lands in the shared library.
+  // Format setup: no lands in the shared library, no drafting or booster packs.
   if (/\bland\b/i.test(cardType(card))) add('setup-land', 'setup', 'land in the library');
+  if (bySignal(['draft'], () => /\bdraft(?:s|ed|ing)?\b|\bbooster pack\b/i.test(text))) add('setup-draft', 'setup', 'draft-matters text does nothing in a Battle Box');
 
   // Guiding principles with unambiguous clauses.
   if (hasSig('extra-turn') || /\bextra turn\b/i.test(text)) add('p2-extra-turn', 'P2', 'takes an extra turn');

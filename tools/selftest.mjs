@@ -96,6 +96,9 @@ has(card('Untap all permanents you control.'), 'r5-station');
 not(card('Untap target nonland permanent.'), 'r5-station');
 has(card('', { t: 'Land' }), 'setup-land');
 not(card('Scry 1', { t: 'Creature — Human Wizard' }), 'setup-land');
+has(card('Draft this card face up.\nAs you draft a card, you may draft an additional card from that booster pack.'), 'setup-draft');
+has(card('Open a sealed Magic booster pack, reveal the cards, and put one of them into your hand.'), 'setup-draft');
+not(card('When CARD enters, draw a card.'), 'setup-draft');
 
 // Keyword priority fixes.
 has(card('', { t: 'Artifact — Equipment', k: ['For Mirrodin!', 'Equip'] }), 'r1-token');
@@ -106,6 +109,7 @@ assert.equal(classify(card('Choose two target creature cards in your graveyard. 
 
 // Signals: tags when present, regex fallback always runs for untagged cards.
 assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
+assert.ok(classify(card(''), ['draft']).flags.some((f) => f.id === 'setup-draft'));
 assert.ok(classify(card('Dark Confidant text'), ['engine']).flags.some((f) => f.id === 'p3-engine'));
 assert.ok(classify(card('Life text'), ['station']).flags.some((f) => f.id === 'r5-station'));
 assert.ok(classify(card('Destroy target creature.'), []).roles.includes('removal'));
