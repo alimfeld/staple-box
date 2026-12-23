@@ -24,7 +24,7 @@ const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'C
 const CARD_CATEGORIES = CATEGORIES;
 const TABS = ['Mainboard', 'Maybeboard', 'Missed', 'Overrides', 'Lands'];
 const STATS_SUB = 'Stats';
-const TOP_N = 20;
+const TOP_N = 100;
 const tagCheckBySlug = new Map(ORACLE_TAG_CHECKS.map((t) => [t.slug, t]));
 
 function subtypeOf(type, colors) {
