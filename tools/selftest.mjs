@@ -1,6 +1,6 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
-import { classify, themeTags, stripReminder } from './rules.mjs';
+import { classify, themeTags, stripReminder, TAG_SIGNAL_GROUPS } from './rules.mjs';
 import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
@@ -79,8 +79,11 @@ has(card('Destroy target permanent.'), 'r3-station');
 not(card('Destroy target nonland permanent.'), 'r3-station');
 has(card('Return target permanent to its owner\'s hand.'), 'r3-station');
 not(card('Return target creature to its owner\'s hand.'), 'r3-station');
-has(card('Untap all permanents you control.'), 'r3-station');
+not(card('Draw two cards, then discard two cards. Untap up to three lands.'), 'r3-station');
+not(card('Return target creature to its owner\'s hand. Untap up to two lands.'), 'r3-station');
+has(card('Untap target permanent you control.'), 'r3-station');
 not(card('Untap target nonland permanent.'), 'r3-station');
+not(card('Untap all permanents you control.'), 'r3-station');
 has(card('', { t: 'Land' }), 'setup-land');
 not(card('Scry 1', { t: 'Creature — Human Wizard' }), 'setup-land');
 has(card('Draft this card face up.\nAs you draft a card, you may draft an additional card from that booster pack.'), 'setup-draft');
@@ -119,6 +122,11 @@ assert.ok(classify(card('Enchant land'), ['station']).flags.some((f) => f.id ===
 assert.ok(!classify(card('Spells cost {1} more to cast.'), ['tax']).flags.length);
 assert.ok(classify(card('Scry 1.'), ['top']).flags.some((f) => f.id === 'r2-top'));
 assert.ok(!classify(card('Mill three cards.'), []).flags.some((f) => f.id === 'r2-top'));
+const ritualUntap = card('Draw two cards, then discard two cards. Untap up to three lands.');
+assert.ok(!classify(ritualUntap, ['untapper-land', 'ritual-untap']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(classify(ritualUntap, ['untapper-land']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(classify(card('Gain control of target permanent.'), ['station']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(classify(card('Untap target permanent.'), ['station']).flags.some((f) => f.id === 'r3-station'));
 
 // Signals: tags when present, regex fallback always runs for untagged cards.
 assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
@@ -137,6 +145,17 @@ const sigTags = tagGroupMap(
   new Set(['a', 'b', 'c', 'z']),
 );
 assert.deepEqual(sigTags, { a: ['removal'], b: ['removal'] });
+const stationSig = tagGroupMap(TAG_SIGNAL_GROUPS.filter((g) => g.name === 'station'), [
+  { id: '2dd4acda-3e47-4bf2-91e4-d128271c13dc', slug: 'untapper-permanent', parent_ids: [], child_ids: [], taggings: [{ oracle_id: 'a', weight: 'median' }] },
+  { id: '9eb8eaa8-5821-4a40-b49e-f3fe2c1b390a', slug: 'theft-permanent', parent_ids: [], child_ids: [], taggings: [{ oracle_id: 'b', weight: 'median' }] },
+], new Set(['a', 'b']));
+assert.deepEqual(stationSig, { a: ['station'], b: ['station'] });
+const untapSig = tagGroupMap(TAG_SIGNAL_GROUPS.filter((g) => g.name === 'untapper-land' || g.name === 'ritual-untap'), [
+  { id: 'u1', slug: 'untapper-land', parent_ids: [], child_ids: ['u2'], taggings: [{ oracle_id: 'a', weight: 'median' }] },
+  { id: 'u2', slug: 'untapper-permanent', parent_ids: ['u1'], child_ids: [], taggings: [{ oracle_id: 'b', weight: 'median' }] },
+  { id: 'r1', slug: 'ritual-untap', parent_ids: [], child_ids: [], taggings: [{ oracle_id: 'a', weight: 'median' }] },
+], new Set(['a', 'b']));
+assert.deepEqual(untapSig, { a: ['untapper-land', 'ritual-untap'] });
 assert.deepEqual(tagGroupMap(
   [{ name: 'exact', slugs: ['leaf'] }],
   [

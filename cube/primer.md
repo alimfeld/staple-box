@@ -34,9 +34,9 @@ The library is shared and belongs to both players. Its contents and order never 
 
 Mana comes only from the station.
 
-- No card may add mana or grant extra land plays.
-- No card may grant an extra turn.
-- Station lands are untouchable: never targeted, destroyed, bounced, animated, untapped or moved; effects may check their printed land types.
+- No card may add mana, grant extra land plays, or grant an extra turn.
+- One-time untaps of lands are fine: they refund mana already spent rather than accelerating permanently.
+- Station lands are otherwise untouchable: never targeted, destroyed, bounced, animated or moved; effects may check their printed land types.
 - No card may require 4+ pips of one color; hybrid, Phyrexian and `{2/B}` pips count as no color. Affinity, delve, emerge, cost reduction and cost increases (tax) are fine within that limit.
 
 ## Guiding principles (advisory)

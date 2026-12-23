@@ -101,7 +101,7 @@ export const TAG_SIGNAL_GROUPS = [
   ], slugs: ['tutor-land-to-battlefield', 'donate-rampant-growth', 'precognition-engine', 'future-sight-engine', 'repeatable-landers'] },
   { name: 'station', roots: [
     { id: 'd2a563f5-66f7-442c-91cd-3e8b6c0fc0c5', slug: 'removal-land' },
-    { id: '0b3dc294-4a73-4fe6-b2b6-f1560df64e82', slug: 'untapper-land' },
+    { id: '2dd4acda-3e47-4bf2-91e4-d128271c13dc', slug: 'untapper-permanent' },
     { id: '73a27d8b-e267-47dc-887c-8f9a2a2f3e1e', slug: 'tapper-land' },
     { id: 'b22df5c9-4679-42aa-838f-5f0b69609041', slug: 'animate-land' },
     { id: '23ac6310-39a5-484f-a6d4-9551169837e8', slug: 'rescue-land' },
@@ -112,9 +112,12 @@ export const TAG_SIGNAL_GROUPS = [
     { id: 'e4ec0dc1-8826-430b-bf77-9ca518d1ba19', slug: 'freeze-land' },
     { id: '846fe0d4-cb48-49db-b87c-73ae97bad3e9', slug: 'lockdown-land' },
     { id: '6e3b4cc6-a9f7-484f-be72-04eee8237db2', slug: 'theft-land' },
+    { id: '9eb8eaa8-5821-4a40-b49e-f3fe2c1b390a', slug: 'theft-permanent' },
     { id: '534622f1-3350-457e-b20e-bb39e25370d0', slug: 'copy-land' },
     { id: 'cd12a44c-1aee-4ece-b8ea-3eb118ef0230', slug: 'mass-land-denial' },
   ] },
+  { name: 'untapper-land', slugs: ['untapper-land'] },
+  { name: 'ritual-untap', slugs: ['ritual-untap'] },
   { name: 'clone', roots: [
     { id: '8873d737-51bf-416b-8124-9db521e00541', slug: 'clone' },
     { id: '7a6f7b6d-45b1-423f-97a7-4d083ea47ea0', slug: 'copy-creature' },
@@ -408,7 +411,7 @@ export function classify(card, signals = null) {
     add('r2-top', '§2', 'privately looks at or leaves top cards revealed, scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
-  // §3: no acceleration (mana or extra turns); station lands untouchable; max 3 pips of one color.
+  // §3: no acceleration (mana or extra turns); station lands untouchable except untapping; max 3 pips of one color.
   if (tagOnly(['mana'], () =>
       /\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text))) {
     add('r3-mana', '§3', 'adds mana');
@@ -422,6 +425,7 @@ export function classify(card, signals = null) {
     add('r3-landplay', '§3', 'adds land plays or moves a land onto the battlefield');
   }
   let station = hasSig('station');
+  if (hasSig('untapper-land') && !hasSig('ritual-untap')) station = true;
   if (/\benchant\s+(?:a\s+|an\s+)?(?:basic\s+)?land\b/i.test(text) || /\btarget\s+(?:a\s+|an\s+|up to one\s+|up to two\s+)?(?:(?:basic|nonbasic|noncreature)\s+)?land\b(?!\s+card)/i.test(text)) station = true;
   if (signals === null) {
     const LAND_NOUN = '(?:land(?:\\s+card)?|plains|island|swamp|mountain|forest)s?';
@@ -436,10 +440,7 @@ export function classify(card, signals = null) {
       if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
     }
     if (new RegExp(`\\bputs?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\\b`, 'i').test(text)) station = true;
-    for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce|untaps?)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
-      if (!/\bnonland\b/i.test(m[0])) station = true;
-    }
-    for (const m of text.matchAll(new RegExp(`\\buntaps?\\b[^.;,\\n]{0,90}\\b(?:${LAND_NOUN}|permanents?)\\b`, 'gi'))) {
+    for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
       if (!/\bnonland\b/i.test(m[0])) station = true;
     }
     if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreatures?\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
