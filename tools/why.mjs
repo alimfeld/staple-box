@@ -1,13 +1,12 @@
 // Explain one card: presence, staple share, rule flags, overrides, and candidate eligibility.
 import {
-  loadConfig, loadOverrides, loadCache, readCsv, overridesFor, resolveFlags,
-  stapleInfo, norm, formatPct, mainboardRows, groupOfCard, groupLabel, expectedGroups, classifyCard,
+  loadOverrides, loadCache, readCsv, overridesFor, resolveFlags,
+  stapleInfo, norm, formatPct, mainboardRows, groupOfCard, groupLabel, classifyCard,
 } from './lib.mjs';
 import { nearDuplicateClusters } from './rules.mjs';
 
 const query = process.argv.slice(2).join(' ').trim();
 if (!query) { console.error('usage: node tools/why.mjs <card name>'); process.exit(2); }
-const config = loadConfig();
 const overrides = loadOverrides();
 const cache = loadCache();
 const csv = readCsv();
@@ -45,7 +44,7 @@ if (!row || row.board === 'mainboard') {
     console.log(`Roles/stats: ${roles.length ? roles.join(', ') : 'none'} | Options ${cls.options}/5 | MV ${cls.mv} | max pips ${cls.pips}`);
     console.log(`Near-duplicates: ${clusterMates.length ? clusterMates.map((c) => c.n).join(', ') : 'none'}`);
     if (row?.board === 'mainboard') {
-      console.log(`Mainboard: present; quota target for ${groupLabel(groupOfCard(card))} is ${expectedGroups(config)[groupOfCard(card)] ?? 'n/a'}`);
+      console.log('Mainboard: present (selected by global popularity fill)');
     } else {
       const reasons = [];
       const excluded = cardOverrides.some((o) => o.action === 'exclude');
@@ -62,7 +61,7 @@ if (!row || row.board === 'mainboard') {
     }
   }
 } else {
-  console.log('Station entry: fixed outside the 180-card pool; not subject to card rules, quotas, or staple floor.');
+  console.log('Station entry: fixed outside the 180-card pool; not subject to card rules or staple floor.');
 }
 if (cardOverrides.length) {
   console.log('Overrides:');

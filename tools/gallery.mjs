@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import {
   ROOT, readCsv, loadCache, loadOverrides, overridesFor, resolveFlags,
   stapleInfo, mainboardRows, groupOfCard, norm, structureCounts, eloSummary, BALANCE,
-  loadConfig, expectedGroups, isCreature, classifyCard, cardSignals,
+  loadConfig, isCreature, classifyCard, cardSignals,
 } from './lib.mjs';
 import { ORACLE_TAG_CHECKS, themeTags, nearDuplicateClusters } from './rules.mjs';
 
@@ -13,7 +13,6 @@ const { rows } = readCsv();
 const cache = loadCache();
 const overrides = loadOverrides();
 const config = loadConfig();
-const expected = expectedGroups(config);
 
 const WUBRG = ['W', 'U', 'B', 'R', 'G'];
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
@@ -26,11 +25,6 @@ const BLOCKED_TAB = 'Rule-Blocked Gems';
 const MISSED_TAB = 'Missed 180';
 const GEM_BARS = { stapleMin: 10, eloMin: 1275, eloMax: 1533 };
 const GEMS_CATEGORIES = ['All', ...CATEGORIES.filter((c) => c !== 'Lands')];
-const CATEGORY_QUOTA = {
-  White: config.colors.W, Blue: config.colors.U, Black: config.colors.B,
-  Red: config.colors.R, Green: config.colors.G,
-  Multicolored: config.multicolor, Colorless: config.colorless,
-};
 const tagCheckBySlug = new Map(ORACLE_TAG_CHECKS.map((t) => [t.slug, t]));
 
 function subtypeOf(type, colors) {
@@ -119,6 +113,8 @@ const cards = rows.map((r) => {
   };
 });
 
+const CATEGORY_QUOTA = Object.fromEntries(CATEGORIES.filter((c) => c !== 'Lands').map((cat) => [cat, cards.filter((c) => c.category === cat).length]));
+
 // Rule-blocked cards: otherwise-eligible staples carrying active rule or guideline flags.
 const mainNames = new Set(mainboardRows(rows).map((r) => norm(r.name)));
 const stationNames = new Set(rows.filter((r) => r.board !== 'mainboard').map((r) => norm(r.name)));
@@ -202,7 +198,7 @@ function uniqueByCluster(items) {
   });
 }
 
-// All qualifying gems (unchanged bars, no cap); per color: qualifiers plus top blocked up to the mainboard quota.
+// All qualifying gems (unchanged bars, no cap); per category: qualifiers plus top blocked up to the mainboard's count.
 const gemsAll = uniqueByCluster(blockedPool).filter((x) => isGem(x.info.ratings)).map(blockedDisplay);
 const gemsByCategory = {};
 for (const cat of GEMS_CATEGORIES.slice(1)) {
@@ -223,24 +219,15 @@ const addCmp = (a, b) =>
   Math.abs(a.info.cls.mv - 3) - Math.abs(b.info.cls.mv - 3) ||
   a.card.n.localeCompare(b.card.n);
 const cutCmp = (a, b) => addCmp(b, a);
-const byGroup = {};
-for (const x of blockedPool) {
-  if (x.land || !(x.group in expected)) continue;
-  (byGroup[x.group] ||= []).push(x);
-}
-for (const list of Object.values(byGroup)) list.sort(addCmp);
-for (const g of Object.keys(byGroup)) byGroup[g] = uniqueByCluster(byGroup[g]);
-const picked = [];
-for (const [g, target] of Object.entries(expected)) picked.push(...(byGroup[g] || []).slice(0, target));
+const candidates = uniqueByCluster(blockedPool.filter((x) => !x.land && !x.group.startsWith('X:')).sort(addCmp));
+const picked = candidates.slice(0, config.total);
 const pickedSet = new Set(picked);
-const inGroup = (g) => picked.filter((x) => x.group === g);
-const creaturesIn = (g) => inGroup(g).filter((x) => x.creature).length;
 const totalCreatures = () => picked.filter((x) => x.creature).length;
-const cutVictim = (g, creature) => inGroup(g).filter((x) => x.creature === creature).sort(cutCmp)[0];
-const addCandidate = (g, creature) => (byGroup[g] || []).find((x) => !pickedSet.has(x) && x.creature === creature);
-function swap(g, cutType, addType) {
-  const victim = cutVictim(g, cutType === 'creature');
-  const add = addCandidate(g, addType === 'creature');
+const cutVictim = (type) => picked.filter((x) => x.creature === (type === 'creature')).sort(cutCmp)[0];
+const addCandidate = (type) => candidates.find((x) => !pickedSet.has(x) && x.creature === (type === 'creature'));
+function swap(cutType, addType) {
+  const victim = cutVictim(cutType);
+  const add = addCandidate(addType);
   if (!victim || !add) return false;
   picked.splice(picked.indexOf(victim), 1);
   pickedSet.delete(victim);
@@ -248,33 +235,11 @@ function swap(g, cutType, addType) {
   pickedSet.add(add);
   return true;
 }
-for (const g of WUBRG) {
-  while (creaturesIn(g) > config.structure.perColorCreatureMax) { if (!swap(g, 'creature', 'spell')) break; }
-  while (creaturesIn(g) < config.structure.perColorCreatureMin) { if (!swap(g, 'spell', 'creature')) break; }
-}
-const swapGroups = Object.keys(expected);
-const groupsToAdjust = (creature, keep) => swapGroups
-  .filter((g) => keep(g) && cutVictim(g, creature) && addCandidate(g, !creature))
-  .sort((a, b) => cutCmp(cutVictim(a, creature), cutVictim(b, creature)));
-while (totalCreatures() > config.structure.creaturesMax) {
-  const g = groupsToAdjust(true, (g) => !WUBRG.includes(g) || creaturesIn(g) > config.structure.perColorCreatureMin)[0];
-  if (!g || !swap(g, 'creature', 'spell')) break;
-}
-while (totalCreatures() < config.structure.creaturesMin) {
-  const g = groupsToAdjust(false, (g) => !WUBRG.includes(g) || creaturesIn(g) < config.structure.perColorCreatureMax)[0];
-  if (!g || !swap(g, 'spell', 'creature')) break;
-}
-for (const [g, target] of Object.entries(expected)) {
-  if (inGroup(g).length !== target) throw new Error(`Missed 180: group ${g} has ${inGroup(g).length}, expected ${target}`);
-}
+while (totalCreatures() > config.structure.creaturesMax) { if (!swap('creature', 'spell')) break; }
+while (totalCreatures() < config.structure.creaturesMin) { if (!swap('spell', 'creature')) break; }
+if (picked.length !== config.total) throw new Error(`Missed 180: ${picked.length} cards, expected ${config.total}`);
 if (totalCreatures() < config.structure.creaturesMin || totalCreatures() > config.structure.creaturesMax) {
   throw new Error(`Missed 180: creatures ${totalCreatures()} outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
-}
-for (const g of WUBRG) {
-  const n = creaturesIn(g);
-  if (n < config.structure.perColorCreatureMin || n > config.structure.perColorCreatureMax) {
-    throw new Error(`Missed 180: ${g} creatures ${n} outside ${config.structure.perColorCreatureMin}-${config.structure.perColorCreatureMax}`);
-  }
 }
 const missed = picked.map(blockedDisplay);
 

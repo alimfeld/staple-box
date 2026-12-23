@@ -1,9 +1,9 @@
-// Audit cube/cubecobra-import.csv against cube/primer.md's rules, quotas, and staple floor.
+// Audit cube/cubecobra-import.csv against cube/primer.md's rules, creature guardrail, and staple floor.
 import { execFileSync } from 'node:child_process';
 import {
   PATHS, ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, fixedStationRows, groupOfRow,
-  expectedGroups, groupLabel, groupOfCard, norm, formatPct, structureCounts, eloSummary, BALANCE,
+  groupLabel, groupOfCard, norm, formatPct, structureCounts, eloSummary, BALANCE,
   classifyCard, cardSignals,
 } from './lib.mjs';
 import { cardType, themeTags, ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, COLORS, nearDuplicateClusters } from './rules.mjs';
@@ -11,6 +11,8 @@ import { cardType, themeTags, ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, COLORS
 // Soft sanity thresholds (percentages of the mainboard unless noted).
 const CHECKS = {
   creatures: [45, 65],
+  colorMin: 12,
+  colorMax: 40,
   removal: [15, 30],
   sweepersMax: 8,
   counterspellsMax: 10,
@@ -46,27 +48,22 @@ for (const r of fixed) {
 }
 if (fixed.length !== expectedBasics.size + expectedDuals.size) errors.push(`station rows: ${fixed.length} != ${expectedBasics.size + expectedDuals.size}`);
 
-// Quotas.
-const expected = expectedGroups(config);
-const actual = Object.fromEntries(Object.keys(expected).map((g) => [g, 0]));
+// Mainboard composition (color distribution is advisory; creature range is enforced below).
+const colorCounts = Object.fromEntries(COLORS.map((c) => [c, 0]));
+let multiCount = 0;
+let colorlessCount = 0;
 const seenNames = new Set();
 for (const row of main) {
   const key = norm(row.name);
   if (seenNames.has(key)) errors.push(`duplicate card in mainboard: ${row.name}`);
   seenNames.add(key);
-  const card = cache.byName.get(key);
   const g = groupOfRow(row, cache);
-  if (g.startsWith('X:')) errors.push(`${row.name}: more than two colors does not fit a quota group`);
-  actual[g] = (actual[g] || 0) + 1;
+  if (g.startsWith('X:')) errors.push(`${row.name}: more than two colors`);
+  if (COLORS.includes(g)) colorCounts[g]++;
+  else if (g === 'C') colorlessCount++;
+  else multiCount++;
 }
 if (main.length !== config.total) errors.push(`mainboard total ${main.length} != target ${config.total}`);
-for (const [g, want] of Object.entries(expected)) {
-  const got = actual[g] || 0;
-  if (got !== want) errors.push(`quota ${groupLabel(g)}: ${got} != target ${want}`);
-}
-for (const g of Object.keys(actual)) {
-  if (!(g in expected)) errors.push(`quota unexpected group ${groupLabel(g)}: ${actual[g]}`);
-}
 
 // Overrides referencing presence and hygiene.
 const overridesByCard = new Map();
@@ -120,7 +117,7 @@ for (const row of main) {
   if (row.Color && !/^[WUBRG]{1,2}$/.test(row.Color)) warnings.push(`CSV row invalid Color for ${row.name}: ${row.Color}`);
 }
 
-// Pool structure (enforced) and power balance (advisory).
+// Creature guardrail (enforced), color guardrails and power balance (advisory).
 const mainCards = main.map((row) => cache.byName.get(norm(row.name))).filter(Boolean);
 const duplicateExempt = (card) => overridesFor(overrides, card.n).some((o) => o.action === 'allow' && o.rule === 'duplicate');
 for (const members of nearDuplicateClusters(mainCards, cache.functionalTags)) {
@@ -144,10 +141,9 @@ for (const [key, n] of Object.entries(familyCounts)) {
 const sc = structureCounts(mainCards);
 if (sc.creatures < config.structure.creaturesMin || sc.creatures > config.structure.creaturesMax) errors.push(`structure: ${sc.creatures} creatures outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
 for (const c of COLORS) {
-  const n = sc.perColor[c];
-  if (n < config.structure.perColorCreatureMin || n > config.structure.perColorCreatureMax) {
-    errors.push(`structure: ${c} has ${n} creatures, outside ${config.structure.perColorCreatureMin}-${config.structure.perColorCreatureMax}`);
-  }
+  const n = colorCounts[c];
+  if (n < CHECKS.colorMin) warnings.push(`color guardrail: ${c} has ${n} cards (< ${CHECKS.colorMin})`);
+  if (n > CHECKS.colorMax) warnings.push(`color guardrail: ${c} has ${n} cards (> ${CHECKS.colorMax})`);
 }
 const elo = eloSummary(mainCards);
 if (elo.spread > BALANCE.eloSpreadMax) {
@@ -168,7 +164,7 @@ for (const c of classes) {
   mvSum += c.mv;
 }
 const avgMv = classes.length ? (mvSum / classes.length).toFixed(2) : '0.00';
-const breakdown = Object.entries(expected).map(([g]) => `${groupLabel(g)} ${actual[g] || 0}`).join(' | ');
+const breakdown = `${COLORS.map((c) => `${c} ${colorCounts[c]}`).join(' | ')} | multicolor ${multiCount} | colorless ${colorlessCount}`;
 const pct = (n) => (classes.length ? (n / classes.length) * 100 : 0);
 const pctStr = (n) => `${pct(n).toFixed(1)}%`;
 const tagCount = (pred) => cardTags.filter(pred).length;
@@ -242,5 +238,5 @@ if (errors.length) {
   for (const e of errors) console.log(`  ${e}`);
   process.exitCode = 1;
 } else {
-  console.log('\nOK: no rule, staple-floor, quota, or station errors.');
+  console.log('\nOK: no rule, staple-floor, structure, or station errors.');
 }

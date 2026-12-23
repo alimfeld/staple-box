@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify, themeTags, nearDuplicateClusters } from './rules.mjs';
-import { groupOfColors, multicolorTargets, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting } from './lib.mjs';
+import { groupOfColors, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -160,15 +160,11 @@ assert.equal(groupOfColors(['U', 'W']), 'M:WU');
 assert.equal(pairKey('U', 'W'), 'WU');
 assert.equal(groupOfColors(['W', 'U', 'B']), 'X:WUB');
 
-const cfg = { total: 180, colors: { W: 32, U: 32, B: 32, R: 32, G: 32 }, multicolor: 10, multicolorPerPairMax: 1, colorless: 10, structure: { creaturesMin: 86, creaturesMax: 94, perColorCreatureMin: 10, perColorCreatureMax: 16 }, stapleThresholdPct: 2, cube: { minCards: 180, maxCards: 720, maxAgeYears: 2 }, station: { basics: ['a'], duals: ['b'] } };
+const cfg = { total: 180, structure: { creaturesMin: 82, creaturesMax: 94 }, stapleThresholdPct: 2, cube: { minCards: 180, maxCards: 720, maxAgeYears: 2 }, station: { basics: ['a'], duals: ['b'] } };
 assert.deepEqual(validateConfig(cfg), []);
-assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 86, creaturesMax: 200, perColorCreatureMin: 10, perColorCreatureMax: 16 } }).length);
-assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 94, creaturesMax: 86, perColorCreatureMin: 10, perColorCreatureMax: 16 } }).length);
-assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 86, creaturesMax: 94, perColorCreatureMin: 16, perColorCreatureMax: 10 } }).length);
-assert.deepEqual(Object.values(multicolorTargets(cfg)), Array(10).fill(1));
-assert.equal(Object.values(multicolorTargets({ ...cfg, multicolor: 11, multicolorPerPairMax: 2 })).reduce((a, b) => a + b, 0), 11);
-assert.ok(validateConfig({ ...cfg, multicolor: 20, multicolorPerPairMax: 1 }).length);
-assert.ok(validateConfig({ ...cfg, total: 181 }).length);
+assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 82, creaturesMax: 200 } }).length);
+assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 94, creaturesMax: 82 } }).length);
+assert.ok(validateConfig({ ...cfg, total: 0 }).length);
 
 const tagRoots = [{ id: 't1', slug: 'tutor' }];
 const tagRecords = [

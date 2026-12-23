@@ -1,10 +1,10 @@
-// Propose (and only with --write apply) cuts and additions to reach config quotas and rules.
+// Propose (and only with --write apply) cuts and additions to reach the global popularity fill and creature guardrail.
 import {
   PATHS, loadConfig, loadOverrides, loadCache, readCsv, writeCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, groupOfRow, groupOfCard, groupLabel,
-  expectedGroups, norm, formatPct, newRowFromCard, isCreature, classifyCard,
+  norm, formatPct, newRowFromCard, isCreature, classifyCard,
 } from './lib.mjs';
-import { COLORS, nearDuplicateClusters } from './rules.mjs';
+import { nearDuplicateClusters } from './rules.mjs';
 
 const args = process.argv.slice(2);
 const write = args.includes('--write') || args.includes('--apply');
@@ -12,7 +12,6 @@ const config = loadConfig();
 const overrides = loadOverrides();
 const cache = loadCache();
 const csv = readCsv();
-const expected = expectedGroups(config);
 const stapleAllowedFor = (card) => overridesFor(overrides, card.n).some((o) => o.action === 'allow' && o.rule === 'staple');
 const allowFor = (card) => overridesFor(overrides, card.n).filter((o) => o.action === 'allow');
 const isExcluded = (name) => overridesFor(overrides, name).some((o) => o.action === 'exclude');
@@ -56,9 +55,9 @@ const ranked = (a, b) =>
   String(a.card?.n || a.row?.name).localeCompare(String(b.card?.n || b.row?.name));
 const cutCmp = (a, b) => ranked(b, a);
 
-const cuts = [];
-const adds = [];
+const forcedCuts = [];
 const forcedAdds = [];
+const cutReasons = new Map();
 const planErrors = [];
 
 // Forced cuts: excluded, rule violations, below staple floor, unknown, multi-color mismatch, duplicates.
@@ -78,7 +77,7 @@ for (const row of baselineRows) {
     if (!e.si.ok && !stapleAllowedFor(e.card)) reasons.push(`staple ${formatPct(e.si.pct)} < ${e.si.threshold}%`);
   }
   if (reasons.length) {
-    cuts.push({ ...e, reason: reasons.join('; ') });
+    forcedCuts.push({ ...e, reason: reasons.join('; ') });
     if (isForcedInclude(row.name)) planErrors.push(`${e.card?.n || row.name}: include override conflicts with forced cut (${reasons.join('; ')})`);
   } else entries.push(e);
 }
@@ -104,15 +103,14 @@ const entryForCard = (card) => {
   return { row, card, cls: classifyCard(cache, card), si: stapleInfo(card, cache.stats), group: groupOfCard(card), forcedAdd: false, dupExempt: duplicateExempt(card.n), reason: '' };
 };
 
-// Legal pool for every expected group (baseline cards included: each run re-ranks full groups).
-const poolByGroup = {};
+// Legal pool, ranked globally by popularity (baseline cards included: each run re-ranks the full pool).
+const pool = [];
 for (const card of cache.byName.values()) {
   if (isExcluded(card.n) || !isLegal(card)) continue;
-  const g = groupOfCard(card);
-  if (!(g in expected)) continue;
-  (poolByGroup[g] ||= []).push(entryForCard(card));
+  if (groupOfCard(card).startsWith('X:')) continue;
+  pool.push(entryForCard(card));
 }
-for (const g of Object.keys(poolByGroup)) poolByGroup[g].sort(ranked);
+pool.sort(ranked);
 
 const selected = [];
 const chosen = new Set();
@@ -130,87 +128,60 @@ for (const e of [...entries.filter((x) => isForcedInclude(cardName(x))), ...forc
     continue;
   }
   take(e);
-  if (e.forcedAdd) adds.push(e);
 }
 
-// Full re-rank per group, preserving the group's creature/spell split from the baseline.
-for (const g of Object.keys(expected)) {
-  const target = expected[g];
-  const kept = selected.filter((e) => e.group === g);
-  if (kept.length > target) {
-    planErrors.push(`quota ${groupLabel(g)}: protected/included cards exceed target ${target} (${kept.length})`);
-    continue;
-  }
-  const slots = target - kept.length;
-  const baseCreatures = entries.filter((e) => e.group === g && isCreature(e.card)).length + forcedAdds.filter((e) => e.group === g && isCreature(e.card)).length;
-  const wantCreatures = Math.min(slots, Math.max(0, baseCreatures - kept.filter((e) => isCreature(e.card)).length));
-  const avail = (poolByGroup[g] || []).filter((e) => !chosen.has(norm(cardName(e))) && !clusterBlocked(e.card));
-  const next = [];
-  const pick = (e) => { take(e); next.push(e); };
-  for (const e of avail.filter((x) => isCreature(x.card))) { if (next.length >= wantCreatures) break; if (!clusterBlocked(e.card)) pick(e); }
-  for (const e of avail.filter((x) => !isCreature(x.card))) { if (next.length >= slots) break; if (!clusterBlocked(e.card)) pick(e); }
-  for (const e of avail) { if (next.length >= slots) break; if (chosen.has(norm(cardName(e))) || clusterBlocked(e.card)) continue; pick(e); }
-  if (next.length < slots) planErrors.push(`quota ${groupLabel(g)}: need ${slots - next.length} more legal staple candidate(s), none available`);
+if (selected.length > config.total) planErrors.push(`protected/included cards exceed total ${config.total} (${selected.length})`);
+const slots = Math.max(0, config.total - selected.length);
+let taken = 0;
+for (const e of pool) {
+  if (taken >= slots) break;
+  if (chosen.has(norm(cardName(e))) || clusterBlocked(e.card)) continue;
+  take(e);
+  taken++;
 }
+if (taken < slots) planErrors.push(`pool: need ${slots - taken} more legal staple candidate(s), none available`);
 
-// Structure: global creature target and per-color creature range, via within-group swaps.
+// Structure: global creature range, via highest/lowest-ranked swaps.
 const structure = config.structure;
-const creaturesIn = (g) => selected.filter((e) => e.group === g && isCreature(e.card)).length;
 const totalCreatures = () => selected.filter((e) => isCreature(e.card)).length;
-const cutVictim = (g, type) => selected
-  .filter((e) => e.group === g && !protectedNames(e) && isCreature(e.card) === (type === 'creature'))
+const cutVictim = (type) => selected
+  .filter((e) => !protectedNames(e) && isCreature(e.card) === (type === 'creature'))
   .sort(cutCmp)[0];
-const addCandidate = (g, type) => (poolByGroup[g] || [])
+const addCandidate = (type) => pool
   .find((c) => !chosen.has(norm(cardName(c))) && !clusterBlocked(c.card) && isCreature(c.card) === (type === 'creature'));
-function swap(g, cutType, addType, reason) {
-  const victim = cutVictim(g, cutType);
+function swap(cutType, addType, reason) {
+  const victim = cutVictim(cutType);
   if (!victim) return `no ${cutType} to cut`;
-  const add = addCandidate(g, addType);
+  const add = addCandidate(addType);
   if (!add) return `no legal ${addType} staple to add`;
   selected.splice(selected.indexOf(victim), 1);
   chosen.delete(norm(cardName(victim)));
-  cuts.push({ ...victim, reason });
+  cutReasons.set(norm(cardName(victim)), reason);
   selected.push({ ...add, reason });
   chosen.add(norm(cardName(add)));
-  adds.push({ ...add, reason });
   return null;
 }
-for (const g of COLORS) {
-  while (creaturesIn(g) > structure.perColorCreatureMax) {
-    const err = swap(g, 'creature', 'spell', `structure: ${g} creatures ${creaturesIn(g)} > ${structure.perColorCreatureMax}`);
-    if (err) { planErrors.push(`structure ${groupLabel(g)}: ${err}`); break; }
-  }
-  while (creaturesIn(g) < structure.perColorCreatureMin) {
-    const err = swap(g, 'spell', 'creature', `structure: ${g} creatures ${creaturesIn(g)} < ${structure.perColorCreatureMin}`);
-    if (err) { planErrors.push(`structure ${groupLabel(g)}: ${err}`); break; }
-  }
-}
-const swapGroups = Object.keys(expected);
-const cutGroups = (type, keep) => swapGroups
-  .filter((g) => keep(g) && cutVictim(g, type) && addCandidate(g, type === 'creature' ? 'spell' : 'creature'))
-  .sort((a, b) => cutCmp(cutVictim(a, type), cutVictim(b, type)));
 while (totalCreatures() > structure.creaturesMax) {
-  const g = cutGroups('creature', (g) => !COLORS.includes(g) || creaturesIn(g) > structure.perColorCreatureMin)[0];
-  const err = g ? swap(g, 'creature', 'spell', `structure: creatures ${totalCreatures()} > ${structure.creaturesMax}`) : 'no swap available';
+  const err = swap('creature', 'spell', `structure: creatures ${totalCreatures()} > ${structure.creaturesMax}`);
   if (err) { planErrors.push(`structure: ${err}`); break; }
 }
 while (totalCreatures() < structure.creaturesMin) {
-  const g = cutGroups('spell', (g) => !COLORS.includes(g) || creaturesIn(g) < structure.perColorCreatureMax)[0];
-  const err = g ? swap(g, 'spell', 'creature', `structure: creatures ${totalCreatures()} < ${structure.creaturesMin}`) : 'no swap available';
+  const err = swap('spell', 'creature', `structure: creatures ${totalCreatures()} < ${structure.creaturesMin}`);
   if (err) { planErrors.push(`structure: ${err}`); break; }
 }
 
-// Report cuts/adds from the re-rank (forced cuts already recorded).
-for (const e of entries) {
+// Report only final differences from the baseline.
+const cuts = [];
+for (const e of [...forcedCuts, ...entries]) {
   const name = cardName(e);
   if (chosen.has(norm(name))) continue;
-  if (cuts.some((c) => norm(cardName(c)) === norm(name))) continue;
-  cuts.push({ ...e, reason: `outranked in ${groupLabel(e.group)}` });
+  cuts.push({ ...e, reason: e.reason || cutReasons.get(norm(name)) || 'outranked' });
 }
+const adds = [];
 for (const e of selected) {
   const name = cardName(e);
-  if (baselineNames.has(norm(name)) || adds.some((a) => norm(a.card.n) === norm(name))) continue;
-  adds.push({ ...e, reason: `ranked into ${groupLabel(e.group)}` });
+  if (baselineNames.has(norm(name))) continue;
+  adds.push({ ...e, reason: e.reason || 'ranked into pool' });
 }
 
 // Report.

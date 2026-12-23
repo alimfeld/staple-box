@@ -153,19 +153,7 @@ export function loadConfig() {
 export function validateConfig(c) {
   const errs = [];
   if (!Number.isInteger(c.total) || c.total < 1) errs.push('total must be a positive integer');
-  if (!c.colors || COLORS.some((x) => !Number.isInteger(c.colors[x]) || c.colors[x] < 0)) errs.push('colors must have non-negative integer counts for W,U,B,R,G');
-  if (!Number.isInteger(c.multicolor) || c.multicolor < 0) errs.push('multicolor must be a non-negative integer');
-  if (!Number.isInteger(c.multicolorPerPairMax) || c.multicolorPerPairMax < 0) errs.push('multicolorPerPairMax must be a non-negative integer');
-  if (!Number.isInteger(c.colorless) || c.colorless < 0) errs.push('colorless must be a non-negative integer');
-  if (c.colors && Number.isInteger(c.multicolor) && Number.isInteger(c.colorless)) {
-    const sum = COLORS.reduce((n, x) => n + (c.colors[x] || 0), 0) + c.multicolor + c.colorless;
-    if (Number.isInteger(c.total) && sum !== c.total) errs.push(`quota sum ${sum} != total ${c.total}`);
-  }
-  if (Number.isInteger(c.multicolor) && Number.isInteger(c.multicolorPerPairMax) && c.multicolor > c.multicolorPerPairMax * PAIRS.length) {
-    errs.push(`multicolor ${c.multicolor} exceeds multicolorPerPairMax ${c.multicolorPerPairMax} x ${PAIRS.length} pairs`);
-  }
   if (!c.structure || !Number.isInteger(c.structure.creaturesMin) || !Number.isInteger(c.structure.creaturesMax) || c.structure.creaturesMin < 0 || c.structure.creaturesMax < c.structure.creaturesMin || (Number.isInteger(c.total) && c.structure.creaturesMax > c.total)) errs.push('structure creature range invalid');
-  if (!c.structure || !Number.isInteger(c.structure.perColorCreatureMin) || !Number.isInteger(c.structure.perColorCreatureMax) || c.structure.perColorCreatureMin < 0 || c.structure.perColorCreatureMax < c.structure.perColorCreatureMin) errs.push('structure per-color creature range invalid');
   if (!(c.stapleThresholdPct > 0)) errs.push('stapleThresholdPct must be > 0');
   if (!c.cube || !(c.cube.minCards >= 1) || !(c.cube.maxCards >= c.cube.minCards) || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
   if (!c.station || !Array.isArray(c.station.basics) || !Array.isArray(c.station.duals)) errs.push('station basics/duals arrays required');
@@ -180,20 +168,6 @@ export function pairKey(a, b) {
 export function pairKeyFromList(cols) {
   if (cols.length === 2) return pairKey(cols[0], cols[1]);
   return [...cols].sort((x, y) => COLORS.indexOf(x) - COLORS.indexOf(y)).join('');
-}
-
-export function multicolorTargets(config) {
-  const targets = Object.fromEntries(PAIRS.map((p) => [p, 0]));
-  let left = config.multicolor;
-  let progressed = true;
-  while (left > 0 && progressed) {
-    progressed = false;
-    for (const p of PAIRS) {
-      if (left <= 0) break;
-      if (targets[p] < config.multicolorPerPairMax) { targets[p]++; left--; progressed = true; }
-    }
-  }
-  return targets;
 }
 
 export function groupOfColors(cols) {
@@ -219,14 +193,6 @@ export function groupLabel(g) {
   if (g === 'C') return 'colorless';
   if (g.startsWith('M:') || g.startsWith('X:')) return `multicolor ${g.slice(2)}`;
   return g;
-}
-
-export function expectedGroups(config) {
-  const out = {};
-  for (const c of COLORS) out[c] = config.colors[c];
-  for (const [p, n] of Object.entries(multicolorTargets(config))) out[`M:${p}`] = n;
-  out.C = config.colorless;
-  return out;
 }
 
 export function loadOverrides() {

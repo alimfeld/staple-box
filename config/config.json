@@ -1,20 +1,8 @@
 {
   "total": 180,
-  "colors": {
-    "W": 27,
-    "U": 27,
-    "B": 27,
-    "R": 27,
-    "G": 27
-  },
-  "multicolor": 30,
-  "multicolorPerPairMax": 3,
-  "colorless": 15,
   "structure": {
-    "creaturesMin": 86,
-    "creaturesMax": 94,
-    "perColorCreatureMin": 8,
-    "perColorCreatureMax": 20
+    "creaturesMin": 82,
+    "creaturesMax": 94
   },
   "stapleThresholdPct": 2,
   "cube": {
