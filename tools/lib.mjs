@@ -83,27 +83,6 @@ export function tagGroupMap(groups, tagRecords, oracleIds) {
   return out;
 }
 
-// Map oracle_id -> configured root tag slugs, expanding roots through the tag hierarchy.
-export function oracleTagMap(roots, tagRecords, oracleIds) {
-  return tagGroupMap(roots.map((r) => ({ name: r.slug, roots: [r] })), tagRecords, oracleIds);
-}
-
-// Exact-tag map: grouped oracle_id -> configured slugs, no parent/child hierarchy expansion. Weak taggings skipped.
-export function exactTagMap(tags, tagRecords, oracleIds) {
-  const byId = new Map(tags.map((t) => [t.id, t.slug]));
-  const out = {};
-  for (const record of tagRecords) {
-    const slug = byId.get(record.id);
-    if (!slug) continue;
-    for (const g of record.taggings || []) {
-      if (!g.oracle_id || g.weight === 'weak' || !oracleIds.has(g.oracle_id)) continue;
-      const list = (out[g.oracle_id] ??= []);
-      if (!list.includes(slug)) list.push(slug);
-    }
-  }
-  return out;
-}
-
 export const norm = (s) => String(s || '').normalize('NFC').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
 
 export const isCreature = (card) => /\bcreature\b/i.test(cardType(card));
@@ -286,7 +265,7 @@ export function loadCache() {
   for (const c of cards) { byName.set(norm(c.n), c); byId.set(c.o, c); }
   return {
     stats, cards, byName, byId,
-    tags: tagsFile?.cards || {}, functionalTags: tagsFile?.functional || {}, signals: tagsFile?.signals || {},
+    signals: tagsFile?.signals || {},
     tagsLoaded: !!tagsFile, generatedAt: cardsFile.generatedAt,
   };
 }

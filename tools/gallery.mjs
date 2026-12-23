@@ -5,8 +5,8 @@ import {
   stapleInfo, mainboardRows, fixedStationRows, norm, BALANCE,
   isCreature, classifyCard, comparePopularity,
 } from './lib.mjs';
-import { ORACLE_TAG_CHECKS, cardType } from './rules.mjs';
-import { runAudit, CHECKS } from './audit.mjs';
+import { cardType } from './rules.mjs';
+import { runAudit } from './audit.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
@@ -26,7 +26,6 @@ const CARD_CATEGORIES = CATEGORIES;
 const TABS = ['Mainboard', 'Maybeboard', 'Missed', 'Overrides', 'Lands'];
 const STATS_SUB = 'Stats';
 const TOP_N = 100;
-const tagCheckBySlug = new Map(ORACLE_TAG_CHECKS.map((t) => [t.slug, t]));
 
 function subtypeOf(type, colors) {
   if (colors.length > 1) {
@@ -60,10 +59,6 @@ function cardInfo(card) {
   const flags = [];
   for (const f of active) flags.push({ kind: 'active', text: `${f.rule}: ${f.label}`, title: f.id });
   for (const f of waived) flags.push({ kind: 'waived', text: `${f.rule} waived: ${f.label}`, title: includeOverride?.reason || '' });
-  for (const slug of cache.tags[card.o] || []) {
-    const t = tagCheckBySlug.get(slug);
-    if (t) flags.push({ kind: 'oracle', text: `Oracle: ${t.label}`, title: `${t.rule} ${t.slug}` });
-  }
   const si = stapleInfo(card, cache.stats);
   return {
     cls,
@@ -215,9 +210,9 @@ for (const o of overrides) {
 
 // Stats: same audit as check.mjs + plan status from plan.mjs.
 const audit = runAudit();
-const WARNING_GROUPS = ['Plan', 'Overrides', 'Rules', 'Oracle tags', 'Functional families', 'Color', 'Balance', 'Composition', 'Curve', 'Themes', 'Other'];
+const WARNING_GROUPS = ['Plan', 'Overrides', 'Rules', 'Color', 'Balance'];
 const warningItems = audit.warnings;
-const stats = { summary: audit.summary, errors: audit.errors, warnings: warningItems, plan: audit.plan, checks: CHECKS };
+const stats = { summary: audit.summary, errors: audit.errors, warnings: warningItems, plan: audit.plan };
 
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const html = `<!doctype html>
@@ -263,7 +258,6 @@ const html = `<!doctype html>
   .flag { font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
   .flag.active { border-color: #c0392b; color: #e74c3c; }
   .flag.waived { border-color: #27ae60; color: #2ecc71; }
-  .flag.oracle { border-color: #b8860b; color: #d4a017; }
   .flag.override { border-color: #d35400; color: #e67e22; }
   .miss { padding: 12px; color: var(--muted); }
   .empty { padding: 20px 0; color: var(--muted); }
@@ -530,7 +524,7 @@ function renderStats() {
     const wrap = el('div', 'hist-bar-wrap');
     const bar = el('div', 'hist-bar');
     bar.style.height = (x.count / curveMax * 100).toFixed(1) + '%';
-    bar.style.background = share(x.count) > STATS.checks.curveBucketMax ? 'var(--warn)' : 'var(--accent)';
+    bar.style.background = 'var(--accent)';
     wrap.appendChild(bar);
     col.appendChild(wrap);
     col.appendChild(el('div', 'hist-label', 'MV ' + x.mv));
@@ -605,26 +599,21 @@ function renderStats() {
 
   sec.appendChild(el('h3', null, 'Roles'));
   const roleWrap = el('div', 'hbars');
-  const checks = STATS.checks;
   const roleRows = [
-    ['Removal', s.roles.removal, checks.removal],
-    ['Sweepers', s.roles.sweepers, [null, checks.sweepersMax]],
-    ['Counterspells', s.roles.counterspells, [null, checks.counterspellsMax]],
-    ['Modal', s.roles.modal, null],
-    ['Multirole', s.roles.multirole, [checks.multiroleMin, null]],
-    ['Flex', s.roles.flex, null],
-    ['Draw 2+', s.roles.draw2, null],
-    ['Engines', s.roles.engines, null],
-    ['3 pips', s.roles.pips3, null],
-    ['4+ pips', s.roles.pips4, null],
+    ['Removal', s.roles.removal],
+    ['Sweepers', s.roles.sweepers],
+    ['Counterspells', s.roles.counterspells],
+    ['Modal', s.roles.modal],
+    ['Multirole', s.roles.multirole],
+    ['Flex', s.roles.flex],
+    ['Draw 2+', s.roles.draw2],
+    ['Engines', s.roles.engines],
+    ['3 pips', s.roles.pips3],
+    ['4+ pips', s.roles.pips4],
   ];
   const roleMax = Math.max(1, ...roleRows.map((r) => r[1]));
-  for (const [label, n, range] of roleRows) {
-    const p = share(n);
-    const breach = range && ((range[0] != null && p < range[0]) || (range[1] != null && p > range[1]));
-    const threshold = range ? (range[0] != null && range[1] != null ? range[0] + '–' + range[1] + '%' : range[0] != null ? '≥ ' + range[0] + '%' : '≤ ' + range[1] + '%') : '';
-    const text = n + ' · ' + p.toFixed(1) + '%' + (threshold ? ' (' + threshold + ')' : '');
-    roleWrap.appendChild(barRow(label, n, roleMax, text, breach ? 'var(--warn)' : 'var(--accent)', threshold ? 'target ' + threshold : ''));
+  for (const [label, n] of roleRows) {
+    roleWrap.appendChild(barRow(label, n, roleMax, n + ' · ' + share(n).toFixed(1) + '%', 'var(--accent)'));
   }
   sec.appendChild(roleWrap);
 
@@ -699,7 +688,7 @@ const RULE_COLUMNS = [
   { rule: 'Setup', title: 'Setup', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>' },
   { rule: '§1', title: '§1 No accessories', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle class="fill" cx="9" cy="9" r="1.4"/><circle class="fill" cx="15" cy="9" r="1.4"/><circle class="fill" cx="15" cy="15" r="1.4"/></svg>' },
   { rule: '§2', title: '§2 No library manipulation', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="5" height="16" rx="1"/><rect x="10" y="6" width="5" height="14" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>' },
-  { rule: '§3', title: '§3 No mana acceleration', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h5l-1 7 8-11h-5z"/></svg>' },
+  { rule: '§3', title: '§3 No acceleration', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h5l-1 7 8-11h-5z"/></svg>' },
 ];
 
 function renderRuleRow(active) {

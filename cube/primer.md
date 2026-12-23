@@ -19,7 +19,7 @@ The cards are the only components: play them as printed, with all game state rea
 
 - No tokens, counters, energy, poison, dice, coins, markers, stickers or other accessories; planeswalkers, sagas, battles and suspend are out because they need counters.
 - No sleeves, proxies, double-faced or flip cards, or anything that turns a card face down or over; split and aftermath cards are fine.
-- No hidden state or memory: no clones/copy effects, adventures, permanent type or base-power/toughness changes, lasting chosen names/types/colors (choices ending at cleanup are fine), class levels, phasing, monarch/initiative/dungeons/day-night, companions, "for the rest of the game", or graveyard-order tracking. Linked exile and "for as long as" effects are fine; memory must end at a named event, phase, step or turn.
+- No hidden state or memory: no clones or permanent copy effects, adventures, permanent type or base-power/toughness changes, lasting chosen names/types/colors (choices ending at cleanup are fine), class levels, phasing, monarch/initiative/dungeons/day-night, companions, "for the rest of the game", or graveyard-order tracking. Linked exile and "for as long as" effects are fine; memory must end at a named event, phase, step or turn.
 - No card may reference anything excluded by these rules (reminder text does not count; inert wording such as "nontoken" is fine), including a land card in a zone where none can exist.
 
 ### §2 No library manipulation
@@ -30,20 +30,21 @@ The library is shared and belongs to both players. Its contents and order never 
 - No private looks at cards in the library, and no revealing a top card and leaving it there.
 - Cards may leave the top into a hand, battlefield, graveyard, or exile in their existing order, including milling and dredge. Public reveal-and-remove effects are fine, but every revealed card must leave the library.
 
-### §3 No mana acceleration
+### §3 No acceleration
 
 Mana comes only from the station.
 
 - No card may add mana or grant extra land plays.
+- No card may grant an extra turn.
 - Station lands are untouchable: never targeted, destroyed, bounced, animated, untapped or moved; effects may check their printed land types.
 - No card may require 4+ pips of one color; hybrid, Phyrexian and `{2/B}` pips count as no color. Affinity, delve, emerge, cost reduction and cost increases (tax) are fine within that limit.
 
 ## Guiding principles (advisory)
 
-These are judgement calls for the maintainer, not enforced rules. The audit's categories, oracle-tag flags, roles and stats surface them; add an `exclude` override in `config/overrides.json` when you decide a card crosses a line.
+These are judgement calls for the maintainer, not enforced rules. The audit's categories, roles and stats surface them; add an `exclude` override in `config/overrides.json` when you decide a card crosses a line.
 
 1. **Favor versatility.** Avoid single-minded hate and dead draws: a hate card should bring a body or a fallback mode. Favor modal spells and two-job cards; minimize vanilla creatures unless they are icons. Avoid parasitic build-arounds that need specific other cards to be worth a slot (a particular type or strategy payoff, or a condition that is often false).
-2. **Avoid power outliers.** Keep power flat: avoid cards about a tier above the pool's average, or that win the game on their own (extra turns, etc.).
+2. **Avoid power outliers.** Keep power flat: avoid cards about a tier above the pool's average, or that win the game on their own.
 
 ## Pool structure
 

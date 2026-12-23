@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "card": "Ancestral Recall",
+    "action": "exclude",
+    "reason": "Power outlier (Elo 2330); Power Nine one-mana draw 3"
+  },
+  {
+    "card": "Broadside Bombardiers",
+    "action": "exclude",
+    "reason": "Power outlier (Elo 1770); 3-mana haste threat that turns permanents into removal"
+  },
+  {
+    "card": "Wheel of Fortune",
+    "action": "exclude",
+    "reason": "Power outlier (Elo 1692); build-around refuel unsuitable for Battle Box"
+  },
+  {
+    "card": "Skullclamp",
+    "action": "exclude",
+    "reason": "Power outlier (Elo 1653); repeatable draw engine with no real cost"
+  },
+  {
+    "card": "Brain Freeze",
+    "action": "exclude",
+    "reason": "Power outlier (Elo 1631); mill is dead in a shared-library Battle Box"
+  }
+]

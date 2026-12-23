@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify, themeTags, stripReminder } from './rules.mjs';
-import { groupOfColors, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity } from './lib.mjs';
+import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -19,7 +19,9 @@ not(card('Creatures you control get +1/+1 as long as you control a Forest.'), 'r
 not(card('Counter target spell.'), 'r1-counter');
 has(card('Put a +1/+1 counter on target creature.'), 'r1-counter');
 assert.ok(!ids(card('Draw three cards.')).length);
-assert.ok(!ids(card('Take an extra turn after this one.')).length);
+has(card('Take an extra turn after this one.'), 'r3-extraturn');
+has(card('Target player takes two extra turns after this one.'), 'r3-extraturn');
+not(card('If a player would take an extra turn, skip that turn instead.'), 'r3-extraturn');
 has(card('Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.'), 'r2-search');
 has(card('Plainscycling {1} ({1}, Discard this card: Search your library for a Plains card, reveal it, put it into your hand, then shuffle.)', { k: ['Plainscycling'] }), 'r2-search');
 not(card('Cycling {2} ({2}, Discard this card: Draw a card.)', { k: ['Cycling'] }), 'r2-search');
@@ -175,14 +177,6 @@ assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 94, creaturesMax: 
 assert.ok(validateConfig({ ...cfg, total: 0 }).length);
 assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 0 } }).length);
 
-const tagRoots = [{ id: 't1', slug: 'tutor' }];
-const tagRecords = [
-  { id: 't1', parent_ids: [], taggings: [{ oracle_id: 'a', weight: 'strong' }] },
-  { id: 't2', parent_ids: ['t1'], taggings: [{ oracle_id: 'b', weight: 'median' }, { oracle_id: 'c', weight: 'weak' }, { oracle_id: 'z', weight: 'strong' }] },
-  { id: 't3', parent_ids: ['t2'], taggings: [{ oracle_id: 'b', weight: 'strong' }] },
-];
-assert.deepEqual(oracleTagMap(tagRoots, tagRecords, new Set(['a', 'b', 'c', 'd'])), { a: ['tutor'], b: ['tutor'] });
-
 const pr = (x) => ({ released_at: '2024-01-01', promo: false, variation: false, border_color: 'black', frame_effects: [], full_art: false, collector_number: '1', set: 's', ...x });
 assert.ok(earlierPrinting(pr({ released_at: '1993-08-05', collector_number: '286', set: 'lea' }), pr({ released_at: '2019-07-12', collector_number: '337', set: 'm20' })));
 assert.ok(earlierPrinting(pr({}), pr({ promo: true, released_at: '2023-12-31' })));
@@ -193,15 +187,6 @@ assert.ok(earlierPrinting(pr({}), pr({ frame_effects: ['showcase'] })));
 assert.ok(earlierPrinting(pr({ set: 'lcc', collector_number: '86' }), pr({ set: 'lcc', collector_number: '54', frame_effects: ['extendedart'] })));
 assert.ok(earlierPrinting(pr({}), pr({ full_art: true })));
 assert.ok(earlierPrinting(pr({}), pr({ variation: true })));
-
-assert.deepEqual(exactTagMap(
-  [{ id: 't1', slug: 'banish' }],
-  [
-    { id: 't1', parent_ids: [], child_ids: ['t2'], taggings: [{ oracle_id: 'a', weight: 'strong' }] },
-    { id: 't2', parent_ids: ['t1'], taggings: [{ oracle_id: 'b', weight: 'strong' }] },
-  ],
-  new Set(['a', 'b']),
-), { a: ['banish'] });
 
 assert.deepEqual(tagConfigErrors(
   [{ name: 'g', roots: [{ id: 't1', slug: 'root' }], slugs: ['child'] }],

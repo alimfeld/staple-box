@@ -1,31 +1,11 @@
-// Hard rules (§1-§3 + setup), advisory oracle signals, and descriptive stats for the Staple Box.
+// Hard rules (§1-§3 + setup), Scryfall tag signals, and descriptive stats for the Staple Box.
 
 export const COLORS = ['W', 'U', 'B', 'R', 'G'];
 export const PAIRS = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'GU'];
 // Roles that count toward the multirole heuristic.
 export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', 'cantrip', 'selection', 'engine', 'trick', 'evasion', 'anthem', 'theft', 'reanimate', 'discard'];
 
-// Advisory Scryfall Oracle Tag roots (stable UUIDs; refresh verifies IDs, slugs, and hierarchy).
-export const ORACLE_TAG_CHECKS = [
-  { id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn', rule: 'principle', label: 'grants extra turns' },
-  { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor', rule: '§2', label: 'searches a library' },
-  { id: '5de06c91-5a7b-42ab-8f55-9d1fbb68cfa7', slug: 'dice-roll', rule: '§1', label: 'rolls dice' },
-  { id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics', rule: '§1', label: 'uses poison counters' },
-  { id: '79a091cf-7720-47ca-93ef-5265659ed013', slug: 'face-up-face-down-effects', rule: '§1', label: 'turns cards face down or over' },
-  { id: '5f1260dd-e1dc-435a-a9ff-ce7172b7a5cd', slug: 'mana-producer', rule: '§3', label: 'produces mana' },
-  { id: '8c0894c6-7275-4ea9-afbb-fe621e588b5b', slug: 'copy', rule: '§1', label: 'copies a card or spell' },
-];
-
-// Narrow functional oracle tags used for the advisory functional-family warning (exact tag IDs, no hierarchy expansion).
-// Broad tags (sweeper, burn-any, removal-exile, counterspell-soft, spot-removal) are too noisy to cluster on.
-export const FUNCTIONAL_TAG_FAMILIES = [
-  { id: 'd4c5578c-e9a9-41b5-beb3-0fbcd4068094', slug: 'banish' },
-  { id: '5f7cc6f6-d0f8-412d-8ba1-1d0e9aaceaf8', slug: 'pacifism' },
-  { id: '5c75484f-369a-4021-808b-ebf854d1269a', slug: 'disenchant-naturalize' },
-  { id: 'fcbd585a-d194-4d06-bdbb-5880be549c8e', slug: 'giant-growth' },
-];
-
-// Scryfall Tagger oracle tag groups for classify()/themeTags().
+// Scryfall Tagger tag groups for classify()/themeTags().
 // `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
 // Keywords are checked first, then these tag signals, then the regex fallbacks in classify().
 export const TAG_SIGNAL_GROUPS = [
@@ -114,6 +94,7 @@ export const TAG_SIGNAL_GROUPS = [
     'gains-firebending', 'powerstone-mana', 'chromatic-lantern', 'mana-abilities-matter', 'mana-source-type',
     'mana-egg',
   ] },
+  { name: 'extra-turn', roots: [{ id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn' }] },
   { name: 'landplay', roots: [
     { id: '88e643b3-9fd4-4f46-9f36-cb1a72a7bc3c', slug: 'extra-land' },
     { id: '96bf3655-ba91-47b6-a6d7-ad96f41be43c', slug: 'reanimate-land' },
@@ -428,10 +409,13 @@ export function classify(card, signals = null) {
     add('r2-top', '§2', 'privately looks at or leaves top cards revealed, scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
-  // §3: no mana acceleration; station lands untouchable; max 3 pips of one color.
+  // §3: no acceleration (mana or extra turns); station lands untouchable; max 3 pips of one color.
   if (tagOnly(['mana'], () =>
       /\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text))) {
     add('r3-mana', '§3', 'adds mana');
+  }
+  if (tagOnly(['extra-turn'], () => /\b(?:take|takes)\s+(?:an?\s+|\d+\s+|two\s+|three\s+|four\s+|that many\s+)?extra\s+turns?\b/i.test(text) && !/\bwould\s+(?:take|get)\b/i.test(text))) {
+    add('r3-extraturn', '§3', 'grants extra turns');
   }
   const playLandsFrom = /\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i;
   const oldLandplay = /\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bplay\s+any\s+number\s+of\s+lands?\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bland(?: card)?\b[^.;\n]{0,100}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i;

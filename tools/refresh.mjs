@@ -6,9 +6,9 @@ import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import {
-  ROOT, PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, oracleTagMap, tagGroupMap, exactTagMap, tagConfigErrors, earlierPrinting,
+  ROOT, PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, tagGroupMap, tagConfigErrors, earlierPrinting,
 } from './lib.mjs';
-import { ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, TAG_SIGNAL_GROUPS } from './rules.mjs';
+import { TAG_SIGNAL_GROUPS } from './rules.mjs';
 
 const UA = 'staple-box-tool/1.0';
 const CUBE = 'https://cubecobra-public.s3.amazonaws.com/export/';
@@ -221,27 +221,13 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
   writeJson(PATHS.cards, { generatedAt, cards: kept });
   const tagRecords = [];
   await forEachJsonlGz(tagBuf, (line) => tagRecords.push(JSON.parse(line)));
-  const tagErrors = tagConfigErrors([
-    { name: 'ORACLE_TAG_CHECKS', roots: ORACLE_TAG_CHECKS },
-    { name: 'FUNCTIONAL_TAG_FAMILIES', roots: FUNCTIONAL_TAG_FAMILIES },
-    ...TAG_SIGNAL_GROUPS,
-  ], tagRecords);
-  if (tagErrors.length) throw new Error(`oracle tag config/hierarchy inconsistent:\n${tagErrors.join('\n')}`);
-  const tagCards = oracleTagMap(ORACLE_TAG_CHECKS, tagRecords, neededIds);
-  const functionalCards = exactTagMap(FUNCTIONAL_TAG_FAMILIES, tagRecords, neededIds);
+  const tagErrors = tagConfigErrors(TAG_SIGNAL_GROUPS, tagRecords);
+  if (tagErrors.length) throw new Error(`tag config/hierarchy inconsistent:\n${tagErrors.join('\n')}`);
   const signalCards = tagGroupMap(TAG_SIGNAL_GROUPS, tagRecords, neededIds);
-  writeJson(PATHS.tags, {
-    generatedAt,
-    sourceUpdatedAt: tagItem.updated_at || null,
-    roots: ORACLE_TAG_CHECKS.map(({ id, slug, rule, label }) => ({ id, slug, rule, label })),
-    cards: tagCards,
-    functionalRoots: FUNCTIONAL_TAG_FAMILIES,
-    functional: functionalCards,
-    signals: signalCards,
-  });
+  writeJson(PATHS.tags, { generatedAt, sourceUpdatedAt: tagItem.updated_at || null, signals: signalCards });
   console.log(`cache: ${PATHS.staple}`);
   console.log(`cache: ${PATHS.cards} (${kept.length} cards, ${eloCount} with Elo)`);
-  console.log(`cache: ${PATHS.tags} (${Object.keys(tagCards).length} tagged cards)`);
+  console.log(`cache: ${PATHS.tags} (${Object.keys(signalCards).length} cards with tag signals)`);
   console.log(`cube export: ${stats.exportAt || stats.cubeDataLastModified}`);
 }
 
