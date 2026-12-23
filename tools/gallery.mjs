@@ -19,9 +19,9 @@ const SUPERTYPES = ['Snow', 'Legendary', 'Tribal', 'Basic', 'Elite', 'Host', 'On
 const CARD_TYPES = ['Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Conspiracy', 'Contraption', 'Phenomenon', 'Plane', 'Scheme', 'Vanguard', 'Land', 'Battle'];
 const GUILD_MAP = { WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: 'Selesnya', WB: 'Orzhov', UR: 'Izzet', BG: 'Golgari', WR: 'Boros', UG: 'Simic' };
 const SHARD_MAP = { WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur' };
-const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless', 'Lands'];
-const CARD_CATEGORIES = CATEGORIES.filter((c) => c !== 'Lands');
-const TABS = ['Mainboard', 'Maybeboard', 'Missed', 'Overrides'];
+const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless'];
+const CARD_CATEGORIES = CATEGORIES;
+const TABS = ['Mainboard', 'Maybeboard', 'Missed', 'Overrides', 'Lands'];
 const STATS_SUB = 'Stats';
 const TOP_N = 20;
 const tagCheckBySlug = new Map(ORACLE_TAG_CHECKS.map((t) => [t.slug, t]));
@@ -361,6 +361,7 @@ function tabCount(id) {
   if (id === 'Mainboard') return CARDS.filter(textMatch).length;
   if (id === 'Maybeboard') return MAYBE.filter(textMatch).length;
   if (id === 'Missed') return MISSED.filter(textMatch).length;
+  if (id === 'Lands') return STATION.filter(textMatch).length;
   return OVERRIDE_CARDS.filter(textMatch).length;
 }
 
@@ -401,30 +402,30 @@ function renderSubList(list) {
   root.appendChild(sec);
 }
 
+function renderLands() {
+  const list = STATION.filter(textMatch);
+  if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
+  const sec = el('section');
+  sec.appendChild(el('h2', null, 'Lands (station, fixed) — ' + list.length));
+  sec.appendChild(el('h3', null, '10 fixed station entries, outside the 180-card Mainboard'));
+  const groups = [...new Set(list.map((c) => c.subgroup))].sort();
+  for (const name of groups) {
+    const group = list.filter((c) => c.subgroup === name);
+    sec.appendChild(el('h3', null, name + ' — ' + group.length));
+    const grid = el('div', 'grid');
+    for (const c of group) renderCard(c, grid);
+    sec.appendChild(grid);
+  }
+  root.appendChild(sec);
+}
+
 function renderMainboard() {
   const sub = state.mainSub;
   makeSubnav(['All', ...CATEGORIES, STATS_SUB], sub, (item) => {
     if (item === STATS_SUB) return 0;
-    if (item === 'Lands') return STATION.filter(textMatch).length;
     return CARDS.filter((c) => (item === 'All' || c.category === item) && textMatch(c)).length;
   }, (item) => { state.mainSub = item; render(); });
   if (sub === STATS_SUB) { renderStats(); return; }
-  if (sub === 'Lands') {
-    const list = STATION.filter(textMatch);
-    if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
-    const sec = el('section');
-    sec.appendChild(el('h2', null, 'Station (fixed) — ' + list.length + ' (not counted in Mainboard)'));
-    const groups = [...new Set(list.map((c) => c.subgroup))].sort();
-    for (const name of groups) {
-      const group = list.filter((c) => c.subgroup === name);
-      sec.appendChild(el('h3', null, name + ' — ' + group.length));
-      const grid = el('div', 'grid');
-      for (const c of group) renderCard(c, grid);
-      sec.appendChild(grid);
-    }
-    root.appendChild(sec);
-    return;
-  }
   const list = CARDS.filter((c) => (sub === 'All' || c.category === sub) && textMatch(c)).slice().sort((a, b) =>
     CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
     subgroupRank(a) - subgroupRank(b) ||
@@ -599,6 +600,7 @@ function render() {
   root.textContent = '';
   if (state.tab === 'Mainboard') { renderMainboard(); return; }
   if (state.tab === 'Maybeboard' || state.tab === 'Missed') { renderSubList(state.tab === 'Maybeboard' ? MAYBE : MISSED); return; }
+  if (state.tab === 'Lands') { renderLands(); return; }
   renderOverrides();
 }
 

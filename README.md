@@ -66,9 +66,10 @@ Every library card in `cube/gallery.html` shows the four ratings, the descriptiv
 - **Power** — Cube Cobra Elo from `export/simpleCardDict.json`, shown raw (1200 baseline, 1300 typical staple, 1500+ strong).
 - **Sets** — number of distinct paper English sets the card was printed in (Scryfall `default_cards`), promo sets not counted separately from their set, shown raw.
 
-The gallery has four top-level tabs:
+The gallery has five top-level tabs:
 
-- **Mainboard** — the 180 library cards grouped by color category, type and mana value. The `Lands` sub-tab shows the 10 fixed station entries separately (not counted in the 180). The `Stats` sub-tab shows the same audit summary and grouped advisory warnings as `check.mjs`, plus `plan.mjs` status; warnings link to the matching card or color filter where possible.
+- **Mainboard** — the 180 library cards grouped by color category, type and mana value. The `Stats` sub-tab shows the same audit summary and grouped advisory warnings as `check.mjs`, plus `plan.mjs` status; warnings link to the matching card or color filter where possible.
 - **Maybeboard** — the next 20 rule-legal staples by the same pure-popularity ranking (lands excluded), filterable by color category.
 - **Missed** — the top 20 rule-blocked nonland staples by the same ranking, showing their active rule flags, filterable by color category. Lands are never in a Battle Box and are filtered out.
 - **Overrides** — every card with an entry in `config/overrides.json`, shown as a card with its override badges, reason and live status (for excluded cards, where it would otherwise rank). `include` overrides also appear marked on Mainboard.
+- **Lands** — the 10 fixed station entries (5 basics and 5 duals), kept outside Mainboard so they never count toward its 180-card stats.
