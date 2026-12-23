@@ -5,7 +5,7 @@ export const PAIRS = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'GU'
 // Roles that count toward the multirole heuristic.
 export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', 'cantrip', 'selection', 'engine', 'trick', 'evasion', 'anthem', 'theft', 'reanimate', 'discard'];
 
-// Advisory Scryfall Oracle Tag roots (stable UUIDs; slugs may drift). Expanded through the tag hierarchy in refresh.
+// Advisory Scryfall Oracle Tag roots (stable UUIDs; refresh verifies IDs, slugs, and hierarchy).
 export const ORACLE_TAG_CHECKS = [
   { id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn', rule: 'principle', label: 'grants extra turns' },
   { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor', rule: '§2', label: 'searches a library' },

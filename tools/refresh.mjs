@@ -6,7 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import {
-  ROOT, PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting,
+  ROOT, PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, oracleTagMap, tagGroupMap, exactTagMap, tagConfigErrors, earlierPrinting,
 } from './lib.mjs';
 import { ORACLE_TAG_CHECKS, FUNCTIONAL_TAG_FAMILIES, TAG_SIGNAL_GROUPS } from './rules.mjs';
 
@@ -218,9 +218,12 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
   writeJson(PATHS.cards, { generatedAt, cards: kept });
   const tagRecords = [];
   await forEachJsonlGz(tagBuf, (line) => tagRecords.push(JSON.parse(line)));
-  const tagSlugs = new Set(tagRecords.map((r) => r.slug));
-  const missingSlugs = TAG_SIGNAL_GROUPS.flatMap((g) => (g.slugs || []).filter((s) => !tagSlugs.has(s)).map((s) => `${g.name}:${s}`));
-  if (missingSlugs.length) throw new Error(`oracle tag slugs missing from Scryfall data: ${missingSlugs.join(', ')}`);
+  const tagErrors = tagConfigErrors([
+    { name: 'ORACLE_TAG_CHECKS', roots: ORACLE_TAG_CHECKS },
+    { name: 'FUNCTIONAL_TAG_FAMILIES', roots: FUNCTIONAL_TAG_FAMILIES },
+    ...TAG_SIGNAL_GROUPS,
+  ], tagRecords);
+  if (tagErrors.length) throw new Error(`oracle tag config/hierarchy inconsistent:\n${tagErrors.join('\n')}`);
   const tagCards = oracleTagMap(ORACLE_TAG_CHECKS, tagRecords, neededIds);
   const functionalCards = exactTagMap(FUNCTIONAL_TAG_FAMILIES, tagRecords, neededIds);
   const signalCards = tagGroupMap(TAG_SIGNAL_GROUPS, tagRecords, neededIds);

@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify, themeTags } from './rules.mjs';
-import { groupOfColors, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, earlierPrinting, resolveFlags, comparePopularity } from './lib.mjs';
+import { groupOfColors, validateConfig, pairKey, oracleTagMap, tagGroupMap, exactTagMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -195,6 +195,19 @@ assert.deepEqual(exactTagMap(
   ],
   new Set(['a', 'b']),
 ), { a: ['banish'] });
+
+assert.deepEqual(tagConfigErrors(
+  [{ name: 'g', roots: [{ id: 't1', slug: 'root' }], slugs: ['child'] }],
+  [
+    { id: 't1', slug: 'root', parent_ids: [], child_ids: ['t2'] },
+    { id: 't2', slug: 'child', parent_ids: ['t1'], child_ids: [] },
+  ],
+), []);
+assert.ok(tagConfigErrors([{ name: 'g', roots: [{ id: 'x', slug: 'root' }] }], [{ id: 't1', slug: 'root', parent_ids: [], child_ids: [] }]).length);
+assert.ok(tagConfigErrors([{ name: 'g', roots: [{ id: 't1', slug: 'renamed' }] }], [{ id: 't1', slug: 'root', parent_ids: [], child_ids: [] }]).length);
+assert.ok(tagConfigErrors([{ name: 'g', slugs: ['missing'] }], [{ id: 't1', slug: 'root', parent_ids: [], child_ids: [] }]).length);
+assert.ok(tagConfigErrors([], [{ id: 't1', slug: 'root', parent_ids: ['nope'], child_ids: [] }]).length);
+assert.ok(tagConfigErrors([], [{ id: 't1', slug: 'root', parent_ids: [], child_ids: ['t2'] }, { id: 't2', slug: 'child', parent_ids: [], child_ids: [] }]).length);
 
 // Override semantics: include waives rule flags, exclude does not; popularity is raw staple count then name.
 const clsStub = { name: 'Test Card', flags: [{ id: 'r3-mana', rule: '§3', label: 'adds mana' }] };

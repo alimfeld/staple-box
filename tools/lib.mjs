@@ -16,6 +16,36 @@ export const PATHS = {
   tags: `${ROOT}.cache/tags.json`,
 };
 
+// Validate configured roots/slugs against Scryfall oracle tags and parent/child hierarchy links.
+export function tagConfigErrors(groups, tagRecords) {
+  const errs = [];
+  const byId = new Map(tagRecords.map((r) => [r.id, r]));
+  const bySlug = new Map(tagRecords.map((r) => [r.slug, r]));
+  for (const group of groups) {
+    for (const r of group.roots || []) {
+      const rec = byId.get(r.id);
+      if (!rec) errs.push(`${group.name}: missing root id ${r.id} (${r.slug})`);
+      else if (rec.slug !== r.slug) errs.push(`${group.name}: root ${r.id} slug drifted: config ${r.slug}, Scryfall ${rec.slug}`);
+    }
+    for (const slug of group.slugs || []) {
+      if (!bySlug.has(slug)) errs.push(`${group.name}: missing slug ${slug}`);
+    }
+  }
+  for (const r of tagRecords) {
+    for (const p of r.parent_ids || []) {
+      const parent = byId.get(p);
+      if (!parent) errs.push(`tag ${r.slug}: missing parent ${p}`);
+      else if (!(parent.child_ids || []).includes(r.id)) errs.push(`tag ${r.slug}: parent ${parent.slug} missing child link`);
+    }
+    for (const c of r.child_ids || []) {
+      const child = byId.get(c);
+      if (!child) errs.push(`tag ${r.slug}: missing child ${c}`);
+      else if (!(child.parent_ids || []).includes(r.id)) errs.push(`tag ${r.slug}: child ${child.slug} missing parent link`);
+    }
+  }
+  return errs;
+}
+
 // Map oracle_id -> group names. `roots` expand through the tag hierarchy; `slugs` match only that exact tag. Weak taggings skipped.
 export function tagGroupMap(groups, tagRecords, oracleIds) {
   const children = new Map();
