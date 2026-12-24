@@ -4,11 +4,11 @@ The Staple Box is a singleton Battle Box for two players: one shared spell-only 
 
 ## Setup
 
-- **Station:** each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Play one station land per turn; it enters directly.
-- **Lands:** station lands are the only lands. No land cards start in libraries, hands, graveyards or exile, and cards that expect land cards outside the station are out.
+- **Station:** each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Play one station land per turn; it enters directly. Effects that let you play an additional land let you play an additional station land that turn.
+- **Lands:** station lands are the only lands. No land cards start in libraries, hands, graveyards or exile. Effects that look for land cards in those zones find none; a bounced station land in hand is the only land card a player can hold.
 - **Color pips:** the station has at most 3 lands of any one color, so no card may require 4+ pips of one color. Hybrid, Phyrexian and `{2/B}` pips count as no color.
 - **Game start:** shuffle the shared library once. Opening hand 4, no mulligans, 20 life, max hand size 7. A card belongs to whoever most recently took it from the shared library; graveyards are separate.
-- **Extras:** nothing exists outside the shared library and the station: no sideboards, no cards from outside the game, no pregame setup.
+- **Extras:** nothing exists outside the shared library and the station: no sideboards, no cards from outside the game, no pregame setup. Companion abilities can't be used (no starting deck or sideboard); companion cards are ordinary cards.
 - **Drafting:** no drafts or booster packs; draft-matters cards do nothing.
 - Otherwise normal Magic rules apply.
 
@@ -33,7 +33,7 @@ The shared library belongs to both players; no card may search or shuffle a libr
 
 > **Tip:** cards put on the bottom go face down on a separate stack beside the library; when the library runs out, that stack becomes the library.
 
-### §3 No interfering with station lands
+### §3 No removing or animating station lands
 
 Station lands can't be destroyed, sacrificed, discarded, exiled, animated or stolen, or put into a library. Returning a station land to its owner's hand, changing or denying its mana, tapping it, and temporary exile that returns it are fine.
 

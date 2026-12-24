@@ -395,14 +395,10 @@ export function classify(card, signals = null) {
   // §3: station lands can't be destroyed, sacrificed, discarded, exiled, animated, stolen, or put into a library;
   // bouncing to hand, mana change/denial, and tapping are fine. Bounce/conversion tags were dropped; removal-land
   // still catches conversion cards like Imprisoned in the Moon (include override if one should pass).
-  if (hasSig('land-interference')) add('r3-land', '§3', 'interferes with station lands');
+  if (hasSig('land-interference')) add('r3-land', '§3', 'removes or animates a station land');
 
-  // Format setup: no land cards in any zone, no drafting or booster packs, station mana caps colored pips.
+  // Format construction: no land cards in the library, station mana caps colored pips.
   if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
-  const landAssumption = /\b(?:basic )?land cards?\b/i.test(text) || /\bplay an additional land\b/i.test(text);
-  if (landAssumption || cyclingVariant) add('setup-land-assume', 'Setup', 'assumes land cards outside the station');
-  if (hasSig('draft')) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
-  if (hasKw('companion')) add('setup-companion', 'Setup', 'needs a starting deck and a card from outside the game');
   const pips = maxPips(card);
   if (pips >= 4) add('setup-pips', 'Setup', `requires ${pips} pips of one color`);
 

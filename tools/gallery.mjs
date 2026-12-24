@@ -272,7 +272,7 @@ const html = `<!doctype html>
   .bar-val { color: var(--muted); }
   .bar-track { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 2px; }
   .bar-fill { height: 100%; border-radius: 3px; }
-  .rule-row { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+  .rule-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid var(--line); }
   .rule-cell { display: flex; align-items: center; justify-content: center; padding: 6px 0; color: var(--muted); opacity: 0.4; }
   .rule-cell.on { color: var(--err); opacity: 1; }
   .rule-cell svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -798,12 +798,14 @@ function renderStats() {
   root.appendChild(sec);
 }
 
-const RULE_COLUMNS = [
+const RULE_DEFS = [
   { rule: 'Setup', title: 'Setup', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>' },
   { rule: '§1', title: '§1 No accessories', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle class="fill" cx="9" cy="9" r="1.4"/><circle class="fill" cx="15" cy="9" r="1.4"/><circle class="fill" cx="15" cy="15" r="1.4"/></svg>' },
   { rule: '§2', title: '§2 No shuffling or searching', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="5" height="16" rx="1"/><rect x="10" y="6" width="5" height="14" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>' },
-  { rule: '§3', title: '§3 No interfering with station lands', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 8v8"/></svg>' },
+  { rule: '§3', title: '§3 No removing or animating station lands', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 8v8"/></svg>' },
 ];
+// Setup only appears when a missed card is actually flagged by it (format construction rules rarely block staples).
+const RULE_COLUMNS = RULE_DEFS.filter((c) => MISSED_RULES.includes(c.rule));
 
 function renderRuleRow(active) {
   const row = el('div', 'rule-row');

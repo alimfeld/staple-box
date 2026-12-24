@@ -67,28 +67,24 @@ not(card('Mill three cards.', { k: ['Mill'] }), 'r2-shuffle');
 not(card('Dredge 3', { k: ['Dredge', 'Mill'] }), 'r2-shuffle');
 has(card('', { t: 'Land' }), 'setup-land');
 not(card('Scry 1', { t: 'Creature — Human Wizard' }), 'setup-land');
-has(card('Draft this card face up.\nAs you draft a card, you may draft an additional card from that booster pack.'), 'setup-draft', ['draft']);
-has(card('Open a sealed Magic booster pack, reveal the cards, and put one of them into your hand.'), 'setup-draft', ['draft']);
-not(card('When CARD enters, draw a card.'), 'setup-draft');
+// Draft-matters and companion are legal; their text simply does nothing.
+assert.ok(!classify(card('Draft this card face up.'), ['draft']).flags.length);
+assert.ok(!ids(card('X', { k: ['Companion'] })).length);
 
 // Reminder stripping handles nested parens.
 assert.equal(stripReminder('Draw a card. (Outer (nested) reminder.) End.').replace(/\s+/g, ' ').trim(), 'Draw a card. End.');
 assert.ok(!ids(card('X', { t: 'Enchantment — Class' })).length);
 assert.ok(!ids(card('X', { t: 'Enchantment — Room' })).length);
-has(card('X', { k: ['Companion'] }), 'setup-companion');
 
 // Keyword priority fixes.
 has(card('', { t: 'Artifact — Equipment', k: ['For Mirrodin!', 'Equip'] }), 'r1-token');
 has(card('X', { k: ['Plainscycling'] }), 'r2-shuffle');
-has(card('X', { k: ['Plainscycling'] }), 'setup-land-assume');
 has(card('X', { k: ['Basic landcycling'] }), 'r2-shuffle');
-has(card('X', { k: ['Basic landcycling'] }), 'setup-land-assume');
-has(card('Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.'), 'setup-land-assume');
-has(card('Draw a card. You may put a land card from your hand onto the battlefield.'), 'setup-land-assume');
-has(card('You may play an additional land this turn. Draw a card.'), 'setup-land-assume');
-not(card('Target player reveals their hand. You choose a nonland card from it.'), 'setup-land-assume');
-not(card('Destroy target land.'), 'setup-land-assume');
-not(card('Whenever a land you control enters, draw a card.'), 'setup-land-assume');
+// Land-card and additional-land assumptions are no longer filtered.
+assert.ok(!ids(card('Draw a card. You may put a land card from your hand onto the battlefield.')).length);
+assert.ok(!ids(card('You may play an additional land this turn. Draw a card.')).length);
+assert.ok(!ids(card('When this creature enters, reveal the top card of your library. If it\'s a land card, put it onto the battlefield. Otherwise, put it into your hand.')).length);
+has(card('Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.'), 'r2-shuffle');
 not(card('X', { k: ['Cycling'] }), 'r2-shuffle');
 not(card('', { t: 'Creature — Eldrazi', k: ['Battle Cannon'] }), 'r1-type');
 not(card('Boros Charm deals 4 damage to target player or planeswalker.'), 'r1-type');
@@ -118,7 +114,6 @@ assert.ok(classify(card('Draw a card, then shuffle your library.'), []).flags.so
 
 // Signals: hard rules use tags/keywords plus the token text check; role/theme stats keep regex fallback for descriptive data.
 assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
-assert.ok(classify(card(''), ['draft']).flags.some((f) => f.id === 'setup-draft'));
 assert.ok(classify(card('Destroy target creature.'), []).roles.includes('removal'));
 assert.ok(classify(card('Destroy target creature.')).roles.includes('removal'));
 assert.ok(classify(card(''), ['modal']).modal);
