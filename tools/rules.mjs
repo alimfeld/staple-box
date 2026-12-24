@@ -7,10 +7,9 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 
 // Scryfall Tagger tag groups for classify()/themeTags().
 // `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
-// Hard rules use Scryfall keywords, these tag signals, and minimal text checks for tokens and bottom-of-library; roles/theme stats keep regex fallbacks.
+// Hard rules use Scryfall keywords, these tag signals, and minimal text checks for tokens and library search/shuffle; roles/theme stats keep regex fallbacks.
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
-  { name: 'planeswalker-target', slugs: ['removal-planeswalker', 'counterspell-planeswalker'] },
   { name: 'sweeper', roots: [{ id: '3fb7e4fd-5304-4120-b7c4-8a89f70ad3f0', slug: 'sweeper' }] },
   { name: 'counterspell', roots: [{ id: '690fc968-48ba-4854-a948-3db6bf19d3a9', slug: 'counterspell' }] },
   { name: 'reanimate', roots: [{ id: '524d7da0-9b4b-4567-bf38-a867673e21f3', slug: 'reanimate' }] },
@@ -70,66 +69,11 @@ export const TAG_SIGNAL_GROUPS = [
   ], slugs: ['coin-flips-matter', 'dice-reroll', 'synergy-dice', 'exchange-dice-roll', 'scooch-dice', 'hate-dice', 'roll-to-visit'] },
   { name: 'poison', roots: [{ id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics' }],
     slugs: ['synergy-infect', 'synergy-toxic', 'hate-infect', 'hate-toxic', 'removes-toxic', 'removes-infect'] },
-  { name: 'face', roots: [{ id: '79a091cf-7720-47ca-93ef-5265659ed013', slug: 'face-up-face-down-effects' }],
-    slugs: ['synergy-foretell', 'day-night', 'night-matters'] },
+  { name: 'draft', roots: [{ id: '7788297d-aa4c-4c2d-b5ca-eff40f1e6ba9', slug: 'draft-matters' }], slugs: ['booster-tutor'] },
   { name: 'search', roots: [
     { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor' },
     { id: '2985debe-a8e9-490b-87ba-56a673d87bda', slug: 'force-shuffle' },
   ], slugs: ['just-shuffle', 'titan-immortality', 'donate-rampant-growth'] },
-  { name: 'draft', roots: [{ id: '7788297d-aa4c-4c2d-b5ca-eff40f1e6ba9', slug: 'draft-matters' }], slugs: ['booster-tutor'] },
-  { name: 'top', roots: [{ id: '68a5c081-8ebc-480a-8afc-d7bea07a7e8f', slug: 'peek-library' }], slugs: [
-    'future-sight-engine',
-    'tuck', 'counterspell-tuck', 'tuck-self', 'removal-tuck', 'scry', 'scry-like', 'repeatable-scry',
-    'fateseal', 'soothsaying', 'brainstorm', 'consult', 'tutor-to-top', 'impulse-to-top', 'restock-to-top',
-    'bottom-deck-manipulation', 'restock-to-bottom', 'rummage-to-library', 'discard-to-library',
-  ] },
-  { name: 'cascade', roots: [
-    { id: 'a9e54ad1-076b-4a02-ad34-4e520ef95248', slug: 'gives-cascade' },
-    { id: '4197aed6-97bc-4a55-be39-09c29ce79b26', slug: 'gains-cascade' },
-    { id: '9b942e73-cdc5-4a54-96fb-09973b0dd56d', slug: 'synergy-cascade' },
-  ] },
-  { name: 'mana', slugs: [
-    'ramp', 'mana-producer', 'ritual', 'adds-multiple-mana', 'mana-ability-with-extra-effect',
-    'non-mana-ability-mana', 'gives-mana-ability', 'mana-storage', 'mana-filter', 'offcolor-mana-generation',
-    'mana-increaser', 'mana-dork', 'mana-rock', 'mana-dork-egg', 'moxen', 'cycle-lea-moxen',
-    'utility-mana-rock', 'mana-rock-with-set-s-mechanic', 'combat-ramp', 'firebend-like', 'gives-firebending',
-    'gains-firebending', 'powerstone-mana', 'chromatic-lantern', 'mana-source-type',
-    'mana-egg',
-  ] },
-  { name: 'extra-turn', roots: [{ id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn' }] },
-  { name: 'landplay', roots: [
-    { id: '88e643b3-9fd4-4f46-9f36-cb1a72a7bc3c', slug: 'extra-land' },
-    { id: '96bf3655-ba91-47b6-a6d7-ad96f41be43c', slug: 'reanimate-land' },
-  ], slugs: ['tutor-land-to-battlefield', 'donate-rampant-growth', 'precognition-engine', 'future-sight-engine', 'repeatable-landers'] },
-  { name: 'station', roots: [
-    { id: 'd2a563f5-66f7-442c-91cd-3e8b6c0fc0c5', slug: 'removal-land' },
-    { id: 'b22df5c9-4679-42aa-838f-5f0b69609041', slug: 'animate-land' },
-    { id: '23ac6310-39a5-484f-a6d4-9551169837e8', slug: 'rescue-land' },
-    { id: '917ab124-2cfb-46a1-9b63-b893bc9718c3', slug: 'rescue-permanent' },
-    { id: 'cd9220c5-c4bc-4f31-857b-260dc6571cb1', slug: 'sacrifice-outlet-land' },
-    { id: '2635e17c-0f04-4dcd-80f6-1cdf633ba86b', slug: 'sacrifice-cost-land' },
-    { id: 'e4ec0dc1-8826-430b-bf77-9ca518d1ba19', slug: 'freeze-land' },
-    { id: '846fe0d4-cb48-49db-b87c-73ae97bad3e9', slug: 'lockdown-land' },
-    { id: '6e3b4cc6-a9f7-484f-be72-04eee8237db2', slug: 'theft-land' },
-    { id: '9eb8eaa8-5821-4a40-b49e-f3fe2c1b390a', slug: 'theft-permanent' },
-    { id: '534622f1-3350-457e-b20e-bb39e25370d0', slug: 'copy-land' },
-    { id: 'cd12a44c-1aee-4ece-b8ea-3eb118ef0230', slug: 'mass-land-denial' },
-  ] },
-  { name: 'station-temp', roots: [
-    { id: '73a27d8b-e267-47dc-887c-8f9a2a2f3e1e', slug: 'tapper-land' },
-    { id: 'a00b79bd-b890-4279-a3b5-0c744772f7e9', slug: 'flicker-land' },
-  ] },
-  { name: 'untapper-land', slugs: ['untapper-land'] },
-  { name: 'ritual-untap', slugs: ['ritual-untap'] },
-  { name: 'clone', roots: [
-    { id: '8873d737-51bf-416b-8124-9db521e00541', slug: 'clone' },
-    { id: '7a6f7b6d-45b1-423f-97a7-4d083ea47ea0', slug: 'copy-creature' },
-    { id: '22009eba-4c66-4c7b-9d7f-accb19f7f099', slug: 'copy-nonland' },
-    { id: '2b357c24-a179-4322-8e81-17691874888f', slug: 'shapesharing' },
-  ], slugs: [
-    'copy-permanent', 'copy-artifact', 'copy-enchantment', 'copy-aura', 'copy-equipment', 'copy-planeswalker',
-    'copy-land', 'copy-token', 'copy-from-graveyard', 'copy-noncreature', 'copy-legendary', 'multi-copy',
-  ] },
   { name: 'phasing', roots: [{ id: '27f2eb0a-135c-4e53-81a5-29149a2b74b6', slug: 'phasing' }] },
   { name: 'graveyard-hate', roots: [
     { id: '486b89e1-bd1c-4cbc-8aaf-5e9249478650', slug: 'hate-graveyard' },
@@ -212,13 +156,6 @@ export const TAG_SIGNAL_GROUPS = [
     'synergy-contraption', 'roll-to-visit', 'un-design',
   ] },
   { name: 'suspend', slugs: ['gives-suspend', 'gains-suspend', 'recurring-suspend', 'synergy-suspend', 'hate-suspend'] },
-  { name: 'state', slugs: [
-    'leveler', 'graveyard-order-matters', 'monarch-matters', 'deck-requirement', 'day-night', 'synergy-dungeon',
-    'take-the-initiative', 'phasing', 'phasing-matters', 'gives-phasing', 'restart-game', 'restart-turn',
-    'noted-tracked-information', 'emblem-lite', 'synergy-class',
-  ] },
-  { name: 'leveler', slugs: ['shapechange', 'pseudo-leveler'] },
-  { name: 'choice', slugs: ['color-choose-land', 'hate-named', 'nemesis-mega-cycle'] },
 ];
 
 // Scryfall keywords used directly where a keyword fully answers the question.
@@ -226,8 +163,8 @@ const TOKEN_KEYWORDS = new Set(['living weapon', 'investigate', 'incubate', 'ama
 const COUNTER_KEYWORDS = new Set(['undying', 'persist', 'infect', 'toxic', 'poisonous', 'wither', 'graft', 'modular', 'sunburst', 'fabricate', 'evolve', 'adapt', 'bolster', 'support', 'outlast', 'scavenge', 'unleash', 'monstrosity', 'tribute', 'bloodthirst', 'renown', 'mentor', 'training', 'backup', 'riot', 'devour', 'amass', 'incubate', 'vanishing', 'fading', 'connive', 'proliferate', 'level up', 'cumulative upkeep', 'earthbend', 'endure', 'ravenous', 'suspend']);
 const EVASION_KEYWORDS = new Set(['flying', 'trample', 'menace', 'intimidate', 'fear', 'shadow', 'horsemanship']);
 const FLEX_KEYWORDS = new Set(['kicker', 'multikicker', 'cycling', 'flashback', 'jump-start', 'evoke', 'escape', 'aftermath', 'unearth', 'dash', 'overload', 'cleave', 'spree', 'entwine', 'escalate', 'bargain', 'rebound', 'investigate', 'convoke', 'delve', 'affinity', 'emerge']);
-const FACE_LAYOUTS = new Set(['transform', 'modal_dfc', 'meld', 'flip', 'reversible', 'double_faced_token']);
-const FACE_KEYWORDS = new Set(['morph', 'megamorph', 'manifest', 'manifest dread', 'disguise', 'cloak', 'foretell', 'transform']);
+const FACE_LAYOUTS = new Set(['transform', 'modal_dfc', 'meld', 'reversible', 'double_faced_token']);
+const FACE_KEYWORDS = new Set(['transform', 'convert']);
 
 export function stripReminder(s = '') {
   let out = '';
@@ -431,7 +368,7 @@ export function classify(card, signals = null) {
   const layout = (card.l || '').toLowerCase();
   const isCreatureType = hasWord(type, 'creature');
 
-  // §1: no accessories. Hard rules use Scryfall keywords, existing tag signals, and a minimal token text check.
+  // §1: no accessories. Only things Magic needs a physical marker, item, or extra component for are out.
   const tokenText = /\btokens?\b/i.test(text.replace(/\bnon-?tokens?\b/gi, ''));
   if (kw.some((k) => TOKEN_KEYWORDS.has(k)) || hasSig('token') || tokenText) add('r1-token', '§1', 'creates or references tokens');
   if (kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter')) add('r1-counter', '§1', 'uses counters');
@@ -440,50 +377,25 @@ export function classify(card, signals = null) {
   if (hasKw('suspend') || hasSig('suspend')) add('r1-suspend', '§1', 'uses suspend');
   if (hasSig('dice')) add('r1-dice', '§1', 'flips coins or rolls dice');
   if (hasSig('marker')) add('r1-marker', '§1', 'needs another accessory');
-  if (['planeswalker', 'saga', 'room', 'battle'].some((w) => hasWord(type, w)) || hasSig('planeswalker-target')) add('r1-type', '§1', 'is or references an excluded card type');
+  if (['planeswalker', 'saga', 'battle'].some((w) => hasWord(type, w))) add('r1-type', '§1', 'needs counters for its card type');
 
-  // §1: no sleeves or proxies; play as printed.
-  if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k)) || hasSig('face')) {
-    add('r1-face', '§1', 'double-faced, flip, or face-down effect');
+  // §1: no sleeves or substitute cards, so double-faced and meld cards are out; face-down and flip cards are fine.
+  if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k))) {
+    add('r1-face', '§1', 'double-faced or meld card needs sleeves or substitute cards');
   }
 
-  // §1: state lives on the cards, no hidden memory.
-  const stateInType = hasWord(type, 'class') || hasWord(type, 'room');
-  if (hasKw('daybound', 'nightbound', 'companion') || hasSig('state') || stateInType) {
-    add('r1-state', '§1', 'state or memory not readable from the cards');
-  }
-  if (hasSig('choice')) add('r1-choice', '§1', 'needs a chosen name, type, or color');
-
-  // Adventure cards need an unprinted "on an adventure" state in exile that isn't readable from the card.
-  if (layout === 'adventure' || hasWord(type, 'adventure')) {
-    add('r1-adventure', '§1', 'adventure card needs an unprinted exile state');
-  }
-
-  // Copy/clone effects hide the card's own characteristics and need memory to track.
-  if (hasSig('clone')) add('r1-copy', '§1', 'copy/clone effect hides the card\'s characteristics');
-
-  // Leveler-style permanent type/base-P/T changes need an accessory to track; temporary ones end at cleanup.
-  if (hasSig('leveler')) add('r1-leveler', '§1', 'permanent type/base-P/T change needs tracking');
-
-  // §2: the shared library is fixed and opaque. Removing top cards in order is allowed; peeking, revealing-and-leaving, and reordering are not.
+  // §2: the shared library never searches or shuffles. Looking, revealing, reordering, and putting cards on top, bottom, or any position are fine.
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
-  if (cyclingVariant || hasSig('search')) add('r2-search', '§2', 'searches or shuffles a library');
-  if (hasKw('cascade') || hasSig('cascade')) add('r2-cascade', '§2', 'randomizes the bottom of the shared library');
-  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top') || /\bbottom of [^.\n]{0,25}\blibrary\b/i.test(text)) {
-    add('r2-top', '§2', 'privately looks at or leaves top cards revealed, scries, surveils, tucks, reorders, or puts a card into a library');
+  if (cyclingVariant || hasSig('search') || /\b(?:search|shuffle)/i.test(text)) {
+    add('r2-shuffle', '§2', 'searches or shuffles a library');
   }
 
-  // §3: no acceleration (mana or extra turns); station lands untouchable except tapping, one-time untapping, and returning flicker.
-  if (hasSig('mana')) add('r3-mana', '§3', 'adds mana');
-  if (hasSig('extra-turn')) add('r3-extraturn', '§3', 'grants extra turns');
-  if (hasSig('landplay')) add('r3-landplay', '§3', 'adds land plays or moves a land onto the battlefield');
-  let station = hasSig('station');
-  if (hasSig('untapper-land') && !hasSig('ritual-untap')) station = true;
-  if (station) add('r3-station', '§3', 'targets or changes a station land');
+  // §3: station lands are protected at the table (destroy/exile/bounce/animate/steal/mana change). No card-level bans.
 
   // Format setup: no land cards in any zone, no drafting or booster packs, station mana caps colored pips.
   if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
   if (hasSig('draft')) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
+  if (hasKw('companion')) add('setup-companion', 'Setup', 'needs a starting deck and a card from outside the game');
   const pips = maxPips(card);
   if (pips >= 4) add('setup-pips', 'Setup', `requires ${pips} pips of one color`);
 
@@ -506,8 +418,7 @@ export function classify(card, signals = null) {
   if (bySignal(['trick'], () => /\b(?:gets? \+|target creature gains|creatures you control get \+)\b/i.test(text) && /\binstant\b/i.test(type))) roles.add('trick');
   if (kw.some((k) => EVASION_KEYWORDS.has(k)) || hasSig('evasion') || /\bcan't be blocked\b/i.test(text)) roles.add('evasion');
   if (bySignal(['anthem'], () => /\bcreatures you control get \+/i.test(text))) roles.add('anthem');
-  const locked = flags.some((f) => f.id === 'r1-choice');
-  const isModal = !locked && bySignal(['modal'], () => /•|\bchoose (?:one|two|three|one or more|one or both|any number)\b[^\n]*—/i.test(text));
+  const isModal = bySignal(['modal'], () => /•|\bchoose (?:one|two|three|one or more|one or both|any number)\b[^\n]*—/i.test(text));
   if (isModal) roles.add('modal');
   const flex = isModal || kw.some((k) => FLEX_KEYWORDS.has(k)) || /\b(?:kicker|multikicker|cycling|flashback|jump-start|evoke|escape|aftermath|unearth|dash|overload|cleave|spree|entwine|escalate|bargain|rebound|investigate|convoke|delve|affinity|emerge)\b/i.test(text) || ['split', 'aftermath'].includes(layout);
   if (flex) roles.add('flex');
