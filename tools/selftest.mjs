@@ -8,10 +8,12 @@ const ids = (c, signals = []) => classify(c, signals).flags.map((f) => f.id);
 const has = (c, id, signals = []) => assert.ok(ids(c, signals).includes(id), `expected ${id} on ${JSON.stringify(c.x)}; got ${ids(c, signals)}`);
 const not = (c, id, signals = []) => assert.ok(!ids(c, signals).includes(id), `did not expect ${id} on ${JSON.stringify(c.x)}; got ${ids(c, signals)}`);
 
-// Hard rules use only Scryfall keywords, type/layout, pips, and existing tag signals.
+// Hard rules use Scryfall keywords, type/layout, pips, existing tag signals, and a minimal token text check.
 not(card('Lightning Bolt deals 3 damage to any target.'), 'r1-token');
 has(card('Create a 1/1 white Soldier creature token.'), 'r1-token', ['token']);
-not(card('Create a 1/1 white Soldier creature token.'), 'r1-token', []);
+has(card('Create a 1/1 white Soldier creature token.'), 'r1-token', []);
+has(card('Create a Blood token.'), 'r1-token', []);
+has(card('Create a 2/2 white Knight creature token with vigilance.'), 'r1-token', []);
 has(card('Living weapon', { t: 'Artifact — Equipment', k: ['Living weapon'] }), 'r1-token');
 has(card('When this creature enters, investigate.', { k: ['Investigate'] }), 'r1-token');
 not(card('Nontoken creatures you control get +1/+1.', { t: 'Enchantment' }), 'r1-token');
@@ -147,7 +149,7 @@ assert.ok(!classify(card('Tap target land.'), ['station-temp']).flags.some((f) =
 assert.ok(!classify(card('Exile another target permanent. Return that card to the battlefield at the beginning of the next end step.'), ['station-temp']).flags.some((f) => f.id === 'r3-station'));
 assert.ok(classify(card('Tap target permanent.'), ['station', 'station-temp']).flags.some((f) => f.id === 'r3-station'));
 
-// Signals: hard rules use tags/keywords only; role/theme stats keep regex fallback for descriptive data.
+// Signals: hard rules use tags/keywords plus the token text check; role/theme stats keep regex fallback for descriptive data.
 assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
 assert.ok(classify(card(''), ['draft']).flags.some((f) => f.id === 'setup-draft'));
 assert.ok(classify(card('Life text'), ['station']).flags.some((f) => f.id === 'r3-station'));

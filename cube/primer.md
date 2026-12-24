@@ -21,7 +21,7 @@ The cards are the only components: play them as printed, with all game state rea
 - No tokens, counters, energy, poison, dice, coins, markers, stickers or other accessories; planeswalkers, sagas, battles and suspend are out because they need counters.
 - No sleeves, proxies, double-faced or flip cards, or anything that turns a card face down or over; split and aftermath cards are fine.
 - No hidden state or memory: no clones or permanent copy effects, adventures, permanent type or base-power/toughness changes, lasting chosen names/types/colors (choices ending at cleanup are fine), class levels, phasing, monarch/initiative/dungeons/day-night, companions, "for the rest of the game", or graveyard-order tracking. Linked exile and "for as long as" effects are fine; memory must end at a named event, phase, step or turn.
-- Cards that require or produce anything excluded here are caught by Scryfall keywords and Tagger tag signals. Incidental text references are not matched by text patterns; cards that slip through are curated with `exclude` overrides.
+- Cards that require or produce anything excluded here are caught by Scryfall keywords, Tagger tag signals, and a minimal token-word text check. Incidental text references are not matched by text patterns; cards that slip through are curated with `exclude` overrides.
 
 ### §2 No library manipulation
 

@@ -7,7 +7,7 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 
 // Scryfall Tagger tag groups for classify()/themeTags().
 // `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
-// Hard rules use only Scryfall keywords and these tag signals; roles/theme stats keep regex fallbacks.
+// Hard rules use Scryfall keywords, these tag signals, and a minimal token text check; roles/theme stats keep regex fallbacks.
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
   { name: 'planeswalker-target', slugs: ['removal-planeswalker', 'counterspell-planeswalker'] },
@@ -431,8 +431,9 @@ export function classify(card, signals = null) {
   const layout = (card.l || '').toLowerCase();
   const isCreatureType = hasWord(type, 'creature');
 
-  // §1: no accessories. Hard rules use only Scryfall keywords and existing tag signals.
-  if (kw.some((k) => TOKEN_KEYWORDS.has(k)) || hasSig('token')) add('r1-token', '§1', 'creates or references tokens');
+  // §1: no accessories. Hard rules use Scryfall keywords, existing tag signals, and a minimal token text check.
+  const tokenText = /\btokens?\b/i.test(text.replace(/\bnon-?tokens?\b/gi, ''));
+  if (kw.some((k) => TOKEN_KEYWORDS.has(k)) || hasSig('token') || tokenText) add('r1-token', '§1', 'creates or references tokens');
   if (kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter')) add('r1-counter', '§1', 'uses counters');
   if (hasSig('energy')) add('r1-energy', '§1', 'uses energy');
   if (hasKw('infect', 'toxic') || hasSig('poison')) add('r1-poison', '§1', 'uses poison');
