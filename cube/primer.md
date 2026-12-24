@@ -1,6 +1,6 @@
 # The Staple Box
 
-The Staple Box is a 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple: it is played in active public Cube Cobra cubes (updated within the last year).
+The Staple Box is a 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple: it is played in active landless public Cube Cobra cubes (0 mainboard lands, at least 90 cards, updated within the last year).
 
 ## Setup
 
@@ -49,8 +49,8 @@ These are judgement calls for the maintainer, not enforced rules. The audit's ca
 
 ## Pool structure
 
-The 180-card library is filled purely by popularity across all colors and card types; colors may skew (the shared library and five-color station make color balance less important than in a draft cube). The one hard composition guardrail is creature density: the library holds 90 creatures (the rest noncreature cards). As an advisory guardrail, the audit warns when any single color falls below 12 cards or rises above 40. No lands are in the library; the station entries stay outside it.
+The 180-card library is filled purely by popularity across all colors and card types, then adjusted by lowest-cost popularity swaps to satisfy the hard bounds in `config/config.json` (`structure`): 90 creatures (the rest noncreature cards), per-color min/max for W/U/B/R/G/C (currently exactly 27 each, colorless 15), per-guild min/max for each of the ten two-color pairs (currently exactly 2 each), and per-triple min/max for the ten three-color identities (currently exactly 1 each). Unconfigured groups are left unconstrained. Colors without configured bounds keep an advisory 12–40 warning. No lands are in the library; the station entries stay outside it.
 
 ## How the pool was chosen
 
-Every card had to pass the setup rules and hard rules §1–§3 above (guiding principles are advisory and never reject a card), have an ordinary paper printing, and be a staple of active public cubes (updated within the last year). The remaining cards were ranked globally by how many active cubes play them, with alphabetical name only as the exact-tie breaker. Elo is an advisory display rating, never a selection criterion. The top 180 cards were taken, then the tool swapped the lowest-popularity spells for the best remaining creatures (or creatures for spells) to reach the 90 creature count.
+Every card had to pass the setup rules and hard rules §1–§3 above (guiding principles are advisory and never reject a card), have an ordinary paper printing, and be a staple of active landless public cubes (0 mainboard lands, at least 90 cards, updated within the last year). The remaining cards were ranked globally by how many active landless cubes play them, with alphabetical name only as the exact-tie breaker. Elo is an advisory display rating, never a selection criterion. The top 180 cards were taken, then the tool swapped cards by lowest popularity cost until the creature, per-color and per-guild bounds were met.

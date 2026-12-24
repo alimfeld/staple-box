@@ -7,6 +7,7 @@ import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import {
   ROOT, PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, tagGroupMap, tagConfigErrors, earlierPrinting,
+  cubeIncludedInPopularity,
 } from './lib.mjs';
 import { TAG_SIGNAL_GROUPS } from './rules.mjs';
 
@@ -104,17 +105,19 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
   const now = Date.now();
   const maxAgeMs = config.cube.maxAgeYears * 365.25 * 24 * 3600 * 1000;
   const cutoff = now - maxAgeMs;
+  const landIds = new Set(Object.entries(simpleDict).filter(([, v]) => /\bland\b/i.test(v.type || '')).map(([id]) => id));
   const counts = {};
   let activeCubes = 0;
   for (const cube of cubes) {
     const updated = Number(cube.date_last_updated);
     if (!Number.isFinite(updated) || updated < cutoff) continue;
-    activeCubes++;
     const seen = new Set();
     for (const idx of cube.cards || []) {
       const oid = idxMap[idx];
       if (oid) seen.add(oid);
     }
+    if (!cubeIncludedInPopularity(config.cube, seen, landIds)) continue;
+    activeCubes++;
     for (const oid of seen) counts[oid] = (counts[oid] || 0) + 1;
   }
   if (!activeCubes) throw new Error('no active cubes matched the config filters');
@@ -125,7 +128,8 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, candidateLimit)
     .map(([id]) => id));
-  console.log(`active public cubes: ${activeCubes}; cached top ${qualified.size} candidates (limit ${candidateLimit})`);
+  const popNote = config.cube.landlessOnly ? ` (landless, min ${config.cube.landlessMinCards ?? 90} cards)` : '';
+  console.log(`active public cubes${popNote}: ${activeCubes}; cached top ${qualified.size} candidates (limit ${candidateLimit})`);
 
   const kept = [];
   const foundNames = new Set();

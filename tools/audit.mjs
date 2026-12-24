@@ -4,10 +4,10 @@ import { execFileSync } from 'node:child_process';
 import {
   ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
   resolveFlags, mainboardRows, fixedStationRows, groupOfRow,
-  norm, structureCounts, eloSummary, BALANCE,
+  norm, structureCounts, eloSummary, BALANCE, normalizeGuildKey, normalizeTripleKey,
   classifyCard, cardSignals,
 } from './lib.mjs';
-import { themeTags, THEMES, COLORS } from './rules.mjs';
+import { themeTags, THEMES, COLORS, PAIRS } from './rules.mjs';
 
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
 
@@ -44,6 +44,8 @@ export function runAudit({ checkPlan = true } = {}) {
 
   // Mainboard composition (color distribution is advisory; creature range is enforced below).
   const colorCounts = Object.fromEntries(COLORS.map((c) => [c, 0]));
+  const guildCounts = Object.fromEntries(PAIRS.map((p) => [p, 0]));
+  const tripleCounts = {};
   let multiCount = 0;
   let colorlessCount = 0;
   const seenNames = new Set();
@@ -54,7 +56,11 @@ export function runAudit({ checkPlan = true } = {}) {
     const g = groupOfRow(row, cache);
     if (COLORS.includes(g)) colorCounts[g]++;
     else if (g === 'C') colorlessCount++;
-    else multiCount++;
+    else {
+      multiCount++;
+      if (g.startsWith('M:')) guildCounts[g.slice(2)] = (guildCounts[g.slice(2)] || 0) + 1;
+      else if (g.startsWith('X:')) tripleCounts[g.slice(2)] = (tripleCounts[g.slice(2)] || 0) + 1;
+    }
   }
   if (main.length !== config.total) errors.push(`mainboard total ${main.length} != target ${config.total}`);
 
@@ -98,10 +104,30 @@ export function runAudit({ checkPlan = true } = {}) {
   const mainCards = main.map((row) => cache.byName.get(norm(row.name))).filter(Boolean);
   const sc = structureCounts(mainCards);
   if (sc.creatures < config.structure.creaturesMin || sc.creatures > config.structure.creaturesMax) errors.push(`structure: ${sc.creatures} creatures outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
+  const colorLimits = config.structure.colors || {};
+  const colorlessLim = colorLimits.C;
+  if (colorlessLim && (colorlessCount < colorlessLim.min || colorlessCount > colorlessLim.max)) {
+    errors.push(`structure: color C has ${colorlessCount} cards outside ${colorlessLim.min}-${colorlessLim.max}`);
+  }
   for (const c of COLORS) {
     const n = colorCounts[c];
-    if (n < CHECKS.colorMin) warn(`color guardrail: ${c} has ${n} cards (< ${CHECKS.colorMin})`, 'Color', { type: 'category', value: COLOR_NAMES[c], label: `Show ${COLOR_NAMES[c]}` });
-    if (n > CHECKS.colorMax) warn(`color guardrail: ${c} has ${n} cards (> ${CHECKS.colorMax})`, 'Color', { type: 'category', value: COLOR_NAMES[c], label: `Show ${COLOR_NAMES[c]}` });
+    const lim = colorLimits[c];
+    if (lim) {
+      if (n < lim.min || n > lim.max) errors.push(`structure: color ${c} has ${n} cards outside ${lim.min}-${lim.max}`);
+    } else {
+      if (n < CHECKS.colorMin) warn(`color guardrail: ${c} has ${n} cards (< ${CHECKS.colorMin})`, 'Color', { type: 'category', value: COLOR_NAMES[c], label: `Show ${COLOR_NAMES[c]}` });
+      if (n > CHECKS.colorMax) warn(`color guardrail: ${c} has ${n} cards (> ${CHECKS.colorMax})`, 'Color', { type: 'category', value: COLOR_NAMES[c], label: `Show ${COLOR_NAMES[c]}` });
+    }
+  }
+  for (const [key, lim] of Object.entries(config.structure.guilds || {})) {
+    const pair = normalizeGuildKey(key) || key;
+    const n = guildCounts[pair] ?? 0;
+    if (n < lim.min || n > lim.max) errors.push(`structure: guild ${pair} has ${n} cards outside ${lim.min}-${lim.max}`);
+  }
+  for (const [key, lim] of Object.entries(config.structure.triples || {})) {
+    const triple = normalizeTripleKey(key) || key;
+    const n = tripleCounts[triple] ?? 0;
+    if (n < lim.min || n > lim.max) errors.push(`structure: triple ${triple} has ${n} cards outside ${lim.min}-${lim.max}`);
   }
   const elo = eloSummary(mainCards);
   if (elo.spread > BALANCE.eloSpreadMax) {
@@ -185,6 +211,8 @@ export function runAudit({ checkPlan = true } = {}) {
       breakdown,
       avgMv,
       colors: colorCounts,
+      guilds: guildCounts,
+      triples: tripleCounts,
       multiCount,
       colorlessCount,
       staple: {

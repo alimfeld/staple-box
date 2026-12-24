@@ -175,11 +175,42 @@ export function loadConfig() {
   return config;
 }
 
+// Popularity population filter: optionally only landless cubes of a minimum size.
+export function cubeIncludedInPopularity(filter, oids, landIds) {
+  if (!filter?.landlessOnly) return true;
+  if (oids.size < (filter.landlessMinCards ?? 90)) return false;
+  for (const oid of oids) if (landIds.has(oid)) return false;
+  return true;
+}
+
 export function validateConfig(c) {
   const errs = [];
   if (!Number.isInteger(c.total) || c.total < 1) errs.push('total must be a positive integer');
   if (!c.structure || !Number.isInteger(c.structure.creaturesMin) || !Number.isInteger(c.structure.creaturesMax) || c.structure.creaturesMin < 0 || c.structure.creaturesMax < c.structure.creaturesMin || (Number.isInteger(c.total) && c.structure.creaturesMax > c.total)) errs.push('structure creature range invalid');
   if (!c.cube || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
+  const rangeOk = (v) => v && Number.isInteger(v.min) && Number.isInteger(v.max) && v.min >= 0 && v.max >= v.min;
+  if (c.structure?.colors !== undefined) {
+    if (!c.structure.colors || typeof c.structure.colors !== 'object' || Array.isArray(c.structure.colors)) errs.push('structure.colors must be an object');
+    else for (const [k, v] of Object.entries(c.structure.colors)) {
+      if (![...COLORS, 'C'].includes(k)) errs.push(`structure.colors invalid color: ${k}`);
+      else if (!rangeOk(v)) errs.push(`structure.colors.${k} requires non-negative integer min <= max`);
+    }
+  }
+  for (const [field, normalize, noun] of [['guilds', normalizeGuildKey, 'guild'], ['triples', normalizeTripleKey, 'triple']]) {
+    if (c.structure?.[field] === undefined) continue;
+    const map = c.structure[field];
+    if (!map || typeof map !== 'object' || Array.isArray(map)) { errs.push(`structure.${field} must be an object`); continue; }
+    const seen = new Set();
+    for (const [k, v] of Object.entries(map)) {
+      const normKey = normalize(k);
+      if (!normKey) errs.push(`structure.${field} invalid ${noun}: ${k}`);
+      else if (seen.has(normKey)) errs.push(`structure.${field} duplicate ${noun}: ${normKey}`);
+      else if (!rangeOk(v)) errs.push(`structure.${field}.${k} requires non-negative integer min <= max`);
+      if (normKey) seen.add(normKey);
+    }
+  }
+  if (c.cube && c.cube.landlessOnly !== undefined && typeof c.cube.landlessOnly !== 'boolean') errs.push('cube landlessOnly must be boolean');
+  if (c.cube && c.cube.landlessMinCards !== undefined && (!Number.isInteger(c.cube.landlessMinCards) || c.cube.landlessMinCards < 1)) errs.push('cube landlessMinCards must be a positive integer');
   if (!c.station || !Array.isArray(c.station.basics) || !Array.isArray(c.station.duals)) errs.push('station basics/duals arrays required');
   return errs;
 }
@@ -192,6 +223,18 @@ export function pairKey(a, b) {
 export function pairKeyFromList(cols) {
   if (cols.length === 2) return pairKey(cols[0], cols[1]);
   return [...cols].sort((x, y) => COLORS.indexOf(x) - COLORS.indexOf(y)).join('');
+}
+
+export function normalizeGuildKey(key) {
+  const s = String(key || '').toUpperCase();
+  if (s.length !== 2 || s[0] === s[1] || ![...s].every((ch) => COLORS.includes(ch))) return null;
+  return pairKeyFromList([...s]);
+}
+
+export function normalizeTripleKey(key) {
+  const s = String(key || '').toUpperCase();
+  if (s.length !== 3 || new Set(s).size !== 3 || ![...s].every((ch) => COLORS.includes(ch))) return null;
+  return pairKeyFromList([...s]);
 }
 
 export function groupOfColors(cols) {

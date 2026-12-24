@@ -677,7 +677,7 @@ function renderStats() {
     'Roles and theme tags are heuristic summaries.',
     'Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}.',
     '${cards.length} library cards · ${stationCards.length} fixed station entries · Maybeboard/Missed = top ${TOP_N} by staple share (excluded cards keep their slot and are marked).',
-    'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : ''),
+    'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (' + (s.staple.filters.landlessOnly ? 'landless ≥' + (s.staple.filters.landlessMinCards ?? 90) + ' cards, ' : '') + 'updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : ''),
   ]) aboutList.appendChild(el('li', null, line));
   about.appendChild(aboutList);
   if (s.waivedLog.length) {

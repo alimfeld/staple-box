@@ -2,7 +2,7 @@
 import {
   PATHS, loadConfig, loadOverrides, loadCache, readCsv, writeCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, groupOfRow, groupOfCard, groupLabel,
-  norm, formatPct, newRowFromCard, isCreature, classifyCard, comparePopularity,
+  norm, formatPct, newRowFromCard, isCreature, classifyCard, comparePopularity, normalizeGuildKey, normalizeTripleKey,
 } from './lib.mjs';
 
 const args = process.argv.slice(2);
@@ -111,33 +111,74 @@ for (const e of pool) {
 }
 if (taken < slots) planErrors.push(`pool: need ${slots - taken} more legal staple candidate(s), none available`);
 
-// Structure: global creature range, via highest/lowest-ranked swaps.
+// Structure: creature range, per-color bounds, and per-guild bounds via lowest-cost swaps.
 const structure = config.structure;
-const totalCreatures = () => selected.filter((e) => isCreature(e.card)).length;
-const cutVictim = (type) => selected
-  .filter((e) => !protectedNames(e) && isCreature(e.card) === (type === 'creature'))
-  .sort(cutCmp)[0];
-const addCandidate = (type) => pool
-  .find((c) => !chosen.has(norm(cardName(c))) && isCreature(c.card) === (type === 'creature'));
-function swap(cutType, addType, reason) {
-  const victim = cutVictim(cutType);
-  if (!victim) return `no ${cutType} to cut`;
-  const add = addCandidate(addType);
-  if (!add) return `no legal ${addType} staple to add`;
-  selected.splice(selected.indexOf(victim), 1);
-  chosen.delete(norm(cardName(victim)));
-  cutReasons.set(norm(cardName(victim)), reason);
-  selected.push({ ...add, reason });
-  chosen.add(norm(cardName(add)));
-  return null;
+const constraints = [
+  { label: 'creatures', match: (e) => isCreature(e.card), min: structure.creaturesMin, max: structure.creaturesMax },
+];
+for (const [c, lim] of Object.entries(structure.colors || {})) {
+  constraints.push({ label: `color ${c}`, match: (e) => e.group === c, min: lim.min, max: lim.max });
 }
-while (totalCreatures() > structure.creaturesMax) {
-  const err = swap('creature', 'spell', `structure: creatures ${totalCreatures()} > ${structure.creaturesMax}`);
-  if (err) { planErrors.push(`structure: ${err}`); break; }
+for (const [key, lim] of Object.entries(structure.guilds || {})) {
+  const pair = normalizeGuildKey(key) || key;
+  constraints.push({ label: `guild ${pair}`, match: (e) => e.group === `M:${pair}`, min: lim.min, max: lim.max });
 }
-while (totalCreatures() < structure.creaturesMin) {
-  const err = swap('spell', 'creature', `structure: creatures ${totalCreatures()} < ${structure.creaturesMin}`);
-  if (err) { planErrors.push(`structure: ${err}`); break; }
+for (const [key, lim] of Object.entries(structure.triples || {})) {
+  const triple = normalizeTripleKey(key) || key;
+  constraints.push({ label: `triple ${triple}`, match: (e) => e.group === `X:${triple}`, min: lim.min, max: lim.max });
+}
+const countByConstraint = () => constraints.map((con) => selected.filter((e) => con.match(e)).length);
+const violationTotal = (counts) => counts.reduce((sum, n, i) => {
+  const { min, max } = constraints[i];
+  return sum + (n < min ? min - n : n > max ? n - max : 0);
+}, 0);
+const swapCounts = (counts, victim, add) => counts.map((n, i) =>
+  n - (constraints[i].match(victim) ? 1 : 0) + (constraints[i].match(add) ? 1 : 0));
+let structCounts = countByConstraint();
+for (let repairSteps = 0; ; repairSteps++) {
+  const viols = [];
+  structCounts.forEach((n, i) => {
+    const { min, max, label } = constraints[i];
+    if (n < min) viols.push({ i, dir: 'min', amount: min - n, label, min, max });
+    else if (n > max) viols.push({ i, dir: 'max', amount: n - max, label, min, max });
+  });
+  if (!viols.length) break;
+  if (repairSteps > 500) { planErrors.push('structure: too many swaps while satisfying constraints'); break; }
+  const beforeScore = violationTotal(structCounts);
+  let best = null;
+  for (const v of viols) {
+    const con = constraints[v.i];
+    const addCandidates = pool
+      .filter((e) => !chosen.has(norm(cardName(e))) && (v.dir === 'min' ? con.match(e) : true))
+      .sort(ranked);
+    const victimCandidates = selected
+      .filter((e) => !protectedNames(e) && (v.dir === 'min' ? !con.match(e) : con.match(e)))
+      .sort(cutCmp);
+    for (const add of addCandidates) {
+      for (const victim of victimCandidates) {
+        if (norm(cardName(add)) === norm(cardName(victim))) continue;
+        const next = swapCounts(structCounts, victim, add);
+        const score = violationTotal(next);
+        if (score >= beforeScore) continue;
+        const loss = (victim.si?.count ?? 0) - (add.si?.count ?? 0);
+        if (!best || score < best.score || (score === best.score && loss < best.loss)) {
+          best = { score, loss, add, victim, label: v.label, count: structCounts[v.i], dir: v.dir, min: v.min, max: v.max };
+        }
+      }
+    }
+  }
+  if (!best) {
+    planErrors.push(`structure: unable to satisfy ${viols.map((v) => `${v.label} ${structCounts[v.i]} ${v.dir === 'min' ? '<' : '>'} ${v.dir === 'min' ? v.min : v.max}`).join('; ')}`);
+    break;
+  }
+  const reason = `structure: ${best.label} ${best.count} ${best.dir === 'min' ? '<' : '>'} ${best.dir === 'min' ? best.min : best.max}`;
+  selected.splice(selected.indexOf(best.victim), 1);
+  chosen.delete(norm(cardName(best.victim)));
+  cutReasons.set(norm(cardName(best.victim)), reason);
+  const addEntry = { ...best.add, reason };
+  selected.push(addEntry);
+  chosen.add(norm(cardName(addEntry)));
+  structCounts = swapCounts(structCounts, best.victim, addEntry);
 }
 
 // Report only final differences from the baseline.

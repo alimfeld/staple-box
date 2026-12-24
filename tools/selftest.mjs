@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify, themeTags, stripReminder, TAG_SIGNAL_GROUPS } from './rules.mjs';
-import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity } from './lib.mjs';
+import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity, cubeIncludedInPopularity, normalizeGuildKey, normalizeTripleKey } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c) => classify(c).flags.map((f) => f.id);
@@ -212,6 +212,32 @@ assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 82, creaturesMax: 
 assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 94, creaturesMax: 82 } }).length);
 assert.ok(validateConfig({ ...cfg, total: 0 }).length);
 assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 0 } }).length);
+const landlessCfg = { ...cfg, cube: { maxAgeYears: 1, landlessOnly: true, landlessMinCards: 90 } };
+assert.deepEqual(validateConfig(landlessCfg), []);
+assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, landlessOnly: 'yes' } }).length);
+assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, landlessMinCards: 0 } }).length);
+const popFilter = { landlessOnly: true, landlessMinCards: 2 };
+assert.equal(cubeIncludedInPopularity(popFilter, new Set(['a', 'b']), new Set(['b'])), false);
+assert.equal(cubeIncludedInPopularity(popFilter, new Set(['a', 'b']), new Set(['c'])), true);
+assert.equal(cubeIncludedInPopularity(popFilter, new Set(['a']), new Set(['c'])), false);
+assert.equal(cubeIncludedInPopularity(cfg.cube, new Set(), new Set(['c'])), true);
+assert.equal(normalizeGuildKey('UW'), 'WU');
+assert.equal(normalizeGuildKey('WG'), 'GW');
+assert.equal(normalizeGuildKey('WW'), null);
+assert.equal(normalizeTripleKey('GWU'), 'WUG');
+assert.equal(normalizeTripleKey('RGW'), 'WRG');
+assert.equal(normalizeTripleKey('WWU'), null);
+const boundedCfg = { ...cfg, structure: { ...cfg.structure, colors: { W: { min: 20, max: 30 } }, guilds: { WU: { min: 2, max: 2 } } } };
+assert.deepEqual(validateConfig(boundedCfg), []);
+assert.deepEqual(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, colors: { C: { min: 8, max: 8 } } } }), []);
+assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, colors: { X: { min: 1, max: 2 } } } }).length);
+assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, colors: { W: { min: 31, max: 30 } } } }).length);
+assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, guilds: { ZZ: { min: 1, max: 1 } } } }).length);
+assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, guilds: { WU: { min: 2, max: 2 }, UW: { min: 1, max: 1 } } } }).length);
+const tripleCfg = { ...boundedCfg, structure: { ...boundedCfg.structure, triples: { WUB: { min: 0, max: 1 } } } };
+assert.deepEqual(validateConfig(tripleCfg), []);
+assert.ok(validateConfig({ ...tripleCfg, structure: { ...tripleCfg.structure, triples: { WWU: { min: 0, max: 1 } } } }).length);
+assert.ok(validateConfig({ ...tripleCfg, structure: { ...tripleCfg.structure, triples: { WUB: { min: 0, max: 1 }, BUW: { min: 0, max: 1 } } } }).length);
 
 const pr = (x) => ({ released_at: '2024-01-01', promo: false, variation: false, border_color: 'black', frame_effects: [], full_art: false, collector_number: '1', set: 's', ...x });
 assert.ok(earlierPrinting(pr({ released_at: '1993-08-05', collector_number: '286', set: 'lea' }), pr({ released_at: '2019-07-12', collector_number: '337', set: 'm20' })));
