@@ -10,6 +10,7 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 // Hard rules use only Scryfall keywords and these tag signals; roles/theme stats keep regex fallbacks.
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
+  { name: 'planeswalker-target', slugs: ['removal-planeswalker', 'counterspell-planeswalker'] },
   { name: 'sweeper', roots: [{ id: '3fb7e4fd-5304-4120-b7c4-8a89f70ad3f0', slug: 'sweeper' }] },
   { name: 'counterspell', roots: [{ id: '690fc968-48ba-4854-a948-3db6bf19d3a9', slug: 'counterspell' }] },
   { name: 'reanimate', roots: [{ id: '524d7da0-9b4b-4567-bf38-a867673e21f3', slug: 'reanimate' }] },
@@ -438,7 +439,7 @@ export function classify(card, signals = null) {
   if (hasKw('suspend') || hasSig('suspend')) add('r1-suspend', '§1', 'uses suspend');
   if (hasSig('dice')) add('r1-dice', '§1', 'flips coins or rolls dice');
   if (hasSig('marker')) add('r1-marker', '§1', 'needs another accessory');
-  if (['planeswalker', 'saga', 'room', 'battle'].some((w) => hasWord(type, w))) add('r1-type', '§1', 'is or references an excluded card type');
+  if (['planeswalker', 'saga', 'room', 'battle'].some((w) => hasWord(type, w)) || hasSig('planeswalker-target')) add('r1-type', '§1', 'is or references an excluded card type');
 
   // §1: no sleeves or proxies; play as printed.
   if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k)) || hasSig('face')) {

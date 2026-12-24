@@ -108,6 +108,8 @@ not(card('Destroy target creature or planeswalker.'), 'r1-type');
 not(card('Deals 4 damage divided as you choose among any number of target creatures and/or planeswalkers.'), 'r1-type');
 not(card('Destroy target planeswalker.'), 'r1-type');
 not(card('Each opponent sacrifices a planeswalker of their choice.'), 'r1-type');
+has(card('Destroy target creature or planeswalker.'), 'r1-type', ['planeswalker-target']);
+has(card('Counter target creature or planeswalker spell.'), 'r1-type', ['planeswalker-target']);
 has(card('', { t: 'Legendary Planeswalker — Jace' }), 'r1-type');
 has(card('', { t: 'Enchantment — Saga' }), 'r1-type');
 has(card('', { t: 'Battle — Siege' }), 'r1-type');
