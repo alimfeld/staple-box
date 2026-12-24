@@ -35,7 +35,7 @@ The shared library belongs to both players; no card may search or shuffle a libr
 
 ### §3 No interfering with station lands
 
-Station lands can't be destroyed, exiled, bounced, animated or stolen, and their mana can't be changed or denied.
+Station lands can't be destroyed, exiled, bounced, animated or stolen, and their mana can't be permanently changed or denied. Temporary exile that returns the land and temporary tapping are fine.
 
 ## Guiding principles (advisory)
 

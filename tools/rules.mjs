@@ -74,6 +74,8 @@ export const TAG_SIGNAL_GROUPS = [
     { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor' },
     { id: '2985debe-a8e9-490b-87ba-56a673d87bda', slug: 'force-shuffle' },
   ], slugs: ['just-shuffle', 'titan-immortality', 'donate-rampant-growth'] },
+  { name: 'land-interference', roots: [{ id: 'b22df5c9-4679-42aa-838f-5f0b69609041', slug: 'animate-land' }],
+    slugs: ['removal-land', 'rescue-land', 'theft-land', 'mass-land-denial', 'land-conversion', 'blood-moon-effect', 'chromatic-lantern'] },
   { name: 'phasing', roots: [{ id: '27f2eb0a-135c-4e53-81a5-29149a2b74b6', slug: 'phasing' }] },
   { name: 'graveyard-hate', roots: [
     { id: '486b89e1-bd1c-4cbc-8aaf-5e9249478650', slug: 'hate-graveyard' },
@@ -390,7 +392,8 @@ export function classify(card, signals = null) {
     add('r2-shuffle', '§2', 'searches or shuffles a library');
   }
 
-  // §3: station lands are protected at the table (destroy/exile/bounce/animate/steal/mana change). No card-level bans.
+  // §3: station lands can't be destroyed, exiled, bounced, animated, stolen, or have their mana changed or denied.
+  if (hasSig('land-interference')) add('r3-land', '§3', 'interferes with station lands');
 
   // Format setup: no land cards in any zone, no drafting or booster packs, station mana caps colored pips.
   if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
