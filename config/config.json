@@ -1,5 +1,5 @@
 {
-  "sizes": [180, 360, 450],
+  "sizes": [180, 360, 540],
   "structure": {
     "creatures": {
       "min": 0.5,
@@ -39,7 +39,7 @@
   "cube": {
     "maxAgeYears": 2,
     "landlessOnly": true,
-    "minCards": 100,
+    "minCards": 90,
     "maxCards": 540,
     "minFollowing": 1
   },

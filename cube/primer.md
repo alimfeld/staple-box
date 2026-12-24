@@ -1,6 +1,6 @@
 # The Staple Box
 
-The Staple Box is a singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. The base cube is 180 cards, extended prefix-cumulatively to configured larger sizes (360, 450) by adding the next slice. Every card is a cube staple, meaning it is played in active landless public Cube Cobra cubes (0 mainboard lands, 100–540 cards, at least 1 follower, updated within the last two years).
+The Staple Box is a singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. The base cube is 180 cards, extended prefix-cumulatively to configured larger sizes (360, 540) by adding the next slice. Every card is a cube staple, meaning it is played in active landless public Cube Cobra cubes (0 mainboard lands, 90–540 cards, at least 1 follower, updated within the last two years).
 
 ## Setup
 
@@ -49,8 +49,8 @@ Advisory judgement calls; they never reject a card.
 
 `config/config.json` sets the cube sizes and percentage bounds; each configured size must satisfy the bounds on its own prefix:
 
-- **Sizes:** 180, 360, 450. Slices are the consecutive bands 1–180, 181–360 and 361–450.
-- **Creatures:** 50% of each size (90 / 180 / 225).
-- **Colors:** 13.89–16.67% of each size per color (W, U, B, R, G), i.e. 25–30 at 180, 50–60 at 360, 63–75 at 450.
-- **Colorless:** 5.56–11.11% (10–20 / 20–40 / 25–50).
-- **Multicolor:** 11.11–16.67% (20–30 / 40–60 / 50–75).
+- **Sizes:** 180, 360, 540. Slices are the consecutive bands 1–180, 181–360 and 361–540.
+- **Creatures:** 50% of each size (90 / 180 / 270).
+- **Colors:** 13.89–16.67% of each size per color (W, U, B, R, G), i.e. 25–30 at 180, 50–60 at 360, 75–90 at 540.
+- **Colorless:** 5.56–11.11% (10–20 / 20–40 / 30–60).
+- **Multicolor:** 11.11–16.67% (20–30 / 40–60 / 60–90).
