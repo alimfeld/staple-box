@@ -32,7 +32,8 @@ not(card('Put target creature on the bottom of its owner\'s library.'), 'r2-shuf
 not(card('Cascade', { k: ['Cascade'] }), 'r2-shuffle');
 has(card('Destroy target land.'), 'r3-land', ['land-interference']);
 has(card('Target land you control becomes a 4/4 Elemental creature until end of turn. It\'s still a land.'), 'r3-land', ['land-interference']);
-has(card('Return target land you control to its owner\'s hand.'), 'r3-land', ['land-interference']);
+not(card('Return target land you control to its owner\'s hand.'), 'r3-land', []);
+not(card('Target land becomes a colorless land. It loses all other card types and abilities.'), 'r3-land', []);
 const landSignal = TAG_SIGNAL_GROUPS.find((g) => g.name === 'land-interference');
 assert.ok(!landSignal.slugs.includes('flicker-land'));
 assert.ok(!landSignal.slugs.includes('tapper-land'));
