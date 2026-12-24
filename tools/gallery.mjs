@@ -66,7 +66,7 @@ function cardInfo(card) {
   return {
     cls,
     activeCount: active.length,
-    active: active.map((f) => ({ rule: f.rule, label: f.label })),
+    active: active.map((f) => ({ rule: f.rule, label: f.label, id: f.id })),
     flags,
     staple: { count: si.count, total: si.total },
     ratings: {
@@ -349,6 +349,12 @@ const MANA_COLORS = ${json(MANA_COLORS)};
 const TABS = ${json(TABS)};
 const SLICES = ${json(slices)};
 const MISSED_RULES = ${json([...new Set(missedCards.flatMap((c) => c.rules))].sort((a, b) => ['Setup', '§1', '§2', '§3'].indexOf(a) - ['Setup', '§1', '§2', '§3'].indexOf(b)))};
+const S1_SUB = [
+  { id: 'r1-token', label: 'Tokens' },
+  { id: 'r1-counter', label: 'Counters' },
+  { id: 'r1-face', label: 'Double-faced' },
+  { id: 'other', label: 'Other' },
+];
 const STATS_SUB = ${json(STATS_SUB)};
 const WARNING_GROUPS = ${json(WARNING_GROUPS)};
 const BAR_METRICS = [
@@ -367,6 +373,7 @@ const state = {
   missedSub: 'All',
   slices: new Set(SLICES.map((s) => s.tag)),
   missedRules: new Set(MISSED_RULES),
+  missedS1: new Set(S1_SUB.map((s) => s.id)),
   q: '',
 };
 const root = document.getElementById('root');
@@ -413,9 +420,19 @@ function subgroupRank(c) {
   return i >= 0 ? i : 50;
 }
 
+function s1Reasons(c) {
+  const ids = (c.active || []).filter((f) => f.rule === '§1').map((f) => S1_SUB.some((s) => s.id === f.id) ? f.id : 'other');
+  return [...new Set(ids)];
+}
+
+function missedMatch(c) {
+  const matched = (c.rules || []).filter((r) => state.missedRules.has(r));
+  return matched.some((r) => r !== '§1' || s1Reasons(c).some((id) => state.missedS1.has(id)));
+}
+
 function tabCount(id) {
   if (id === 'Mainboard') return CARDS.filter((c) => state.slices.has(c.slice) && textMatch(c)).length;
-  if (id === 'Missed') return MISSED.filter((c) => (c.rules || []).some((r) => state.missedRules.has(r)) && textMatch(c)).length;
+  if (id === 'Missed') return MISSED.filter((c) => missedMatch(c) && textMatch(c)).length;
   if (id === 'Lands') return STATION.filter(textMatch).length;
   return OVERRIDE_CARDS.filter(textMatch).length;
 }
@@ -442,9 +459,10 @@ function makeSubnav(parent, items, current, counts, onPick) {
   parent.appendChild(nav);
 }
 
-function renderChecks(list) {
+function renderChecks(list, opts = {}) {
   const wrap = el('div', 'checks');
   if (!list.length) return wrap;
+  if (opts.title) wrap.appendChild(el('span', 'checks-title', opts.title));
   for (const item of list) {
     const label = el('label');
     const cb = el('input');
@@ -456,6 +474,14 @@ function renderChecks(list) {
     if (item.title) label.title = item.title;
     wrap.appendChild(label);
   }
+  if (opts.onAll) {
+    const all = list.every((item) => item.checked);
+    const b = el('button', 'tab', all ? 'None' : 'All');
+    b.type = 'button';
+    b.title = all ? 'Uncheck all' : 'Check all';
+    b.onclick = () => { opts.onAll(!all); render(); };
+    wrap.appendChild(b);
+  }
   return wrap;
 }
 
@@ -465,23 +491,28 @@ function renderSliceChecks() {
     checked: state.slices.has(s.tag),
     title: s.tag,
     onToggle: (on) => { if (on) state.slices.add(s.tag); else state.slices.delete(s.tag); },
-  })));
+  })), { onAll: (on) => SLICES.forEach((s) => (on ? state.slices.add(s.tag) : state.slices.delete(s.tag))) });
 }
 
 function renderMissed() {
   const sub = state.missedSub;
   const bar = el('div', 'subfilters');
   makeSubnav(bar, ['All', ...CARD_CATEGORIES], sub, (item) => MISSED.filter((c) => (item === 'All' || c.category === item) &&
-    (c.rules || []).some((r) => state.missedRules.has(r)) && textMatch(c)).length, (item) => { state.missedSub = item; render(); });
+    missedMatch(c) && textMatch(c)).length, (item) => { state.missedSub = item; render(); });
   const ruleTitle = Object.fromEntries(RULE_COLUMNS.map((c) => [c.rule, c.title]));
   bar.appendChild(renderChecks(MISSED_RULES.map((r) => ({
     label: (ruleTitle[r] || r) + ' (' + MISSED.filter((c) => (c.rules || []).includes(r)).length + ')',
     checked: state.missedRules.has(r),
     onToggle: (on) => { if (on) state.missedRules.add(r); else state.missedRules.delete(r); },
-  }))));
+  })), { onAll: (on) => MISSED_RULES.forEach((r) => (on ? state.missedRules.add(r) : state.missedRules.delete(r))) }));
+  bar.appendChild(renderChecks(S1_SUB.map((s) => ({
+    label: s.label + ' (' + MISSED.filter((c) => s1Reasons(c).includes(s.id)).length + ')',
+    checked: state.missedS1.has(s.id),
+    onToggle: (on) => { if (on) state.missedS1.add(s.id); else state.missedS1.delete(s.id); },
+  })), { title: '§1 reasons:', onAll: (on) => S1_SUB.forEach((s) => (on ? state.missedS1.add(s.id) : state.missedS1.delete(s.id))) }));
   root.appendChild(bar);
   const filtered = MISSED.filter((c) => (sub === 'All' || c.category === sub) &&
-    (c.rules || []).some((r) => state.missedRules.has(r)) && textMatch(c));
+    missedMatch(c) && textMatch(c));
   if (!filtered.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
   const sec = el('section');
   sec.appendChild(el('h2', null, 'Missed — ' + filtered.length));
