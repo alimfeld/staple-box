@@ -6,32 +6,32 @@
     "colors": {
       "W": {
         "min": 25,
-        "max": 29
+        "max": 30
       },
       "U": {
         "min": 25,
-        "max": 29
+        "max": 30
       },
       "B": {
         "min": 25,
-        "max": 29
+        "max": 30
       },
       "R": {
         "min": 25,
-        "max": 29
+        "max": 30
       },
       "G": {
         "min": 25,
-        "max": 29
+        "max": 30
       }
     },
     "colorless": {
-      "min": 12,
-      "max": 16
+      "min": 10,
+      "max": 20
     },
     "multicolor": {
-      "min": 26,
-      "max": 34
+      "min": 20,
+      "max": 30
     }
   },
   "cube": {

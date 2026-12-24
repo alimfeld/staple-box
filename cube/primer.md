@@ -49,7 +49,7 @@ These are judgement calls for the maintainer, not enforced rules. The audit's ca
 
 ## Pool structure
 
-The 180-card library is filled purely by popularity across all colors and card types, then adjusted by lowest-cost popularity swaps to satisfy the hard bounds in `config/config.json` (`structure`): 90 creatures (the rest noncreature cards), per-color min/max for W/U/B/R/G (currently 25–29 each), plus overall colorless (currently 12–16) and multicolor (currently 26–34). Optional per-guild and per-triple bounds are supported but unconfigured. Unconfigured groups are left unconstrained. Colors without configured bounds keep an advisory 12–40 warning. No lands are in the library; the station entries stay outside it.
+The 180-card library is filled purely by popularity across all colors and card types, then adjusted by lowest-cost popularity swaps to satisfy the hard bounds in `config/config.json` (`structure`): 90 creatures (the rest noncreature cards), per-color min/max for W/U/B/R/G (currently 25–30 each), plus overall colorless (currently 10–20) and multicolor (currently 20–30). Optional per-guild and per-triple bounds are supported but unconfigured. Unconfigured groups are left unconstrained. Colors without configured bounds keep an advisory 12–40 warning. No lands are in the library; the station entries stay outside it.
 
 ## How the pool was chosen
 
