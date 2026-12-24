@@ -4,7 +4,7 @@ The Staple Box is a 180-card singleton Battle Box for two players: one shared sp
 
 ## Setup
 
-- Each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Station lands are the only lands; no land cards start in libraries, hands, graveyards, or exile. No card may reference a land card outside the battlefield (reminder text does not count). Play one station land per turn; it enters directly.
+- Each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Station lands are the only lands; no land cards start in libraries, hands, graveyards, or exile. Play one station land per turn; it enters directly. Effects that expect land cards outside the station do nothing.
 - The station has at most 3 lands of any one color, so no card may require 4+ pips of one color; hybrid, Phyrexian and `{2/B}` pips count as no color.
 - Shuffle the shared library once. Opening hand 4, no mulligans, 20 life, max hand size 7, no sideboard. A card belongs to whoever most recently took it from the shared library; graveyards are separate.
 - No drafting or booster packs; draft-matters cards do nothing.
@@ -21,7 +21,7 @@ The cards are the only components: play them as printed, with all game state rea
 - No tokens, counters, energy, poison, dice, coins, markers, stickers or other accessories; planeswalkers, sagas, battles and suspend are out because they need counters.
 - No sleeves, proxies, double-faced or flip cards, or anything that turns a card face down or over; split and aftermath cards are fine.
 - No hidden state or memory: no clones or permanent copy effects, adventures, permanent type or base-power/toughness changes, lasting chosen names/types/colors (choices ending at cleanup are fine), class levels, phasing, monarch/initiative/dungeons/day-night, companions, "for the rest of the game", or graveyard-order tracking. Linked exile and "for as long as" effects are fine; memory must end at a named event, phase, step or turn.
-- No card may reference anything excluded by these rules (reminder text does not count; inert wording such as "nontoken" or an optional alternative like "creature or planeswalker" is fine).
+- Cards that require or produce anything excluded here are caught by Scryfall keywords and Tagger tag signals. Incidental text references are not matched by text patterns; cards that slip through are curated with `exclude` overrides.
 
 ### §2 No library manipulation
 

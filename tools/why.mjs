@@ -31,7 +31,7 @@ if (!row || row.board === 'mainboard') {
     const { active, waived } = resolveFlags(cls, cardOverrides);
     console.log(`Flags: ${cls.flags.length ? cls.flags.map((f) => `${f.id} [${f.rule}] ${f.label}`).join('; ') : 'none'}`);
     const sigs = cache.tagsLoaded ? (cache.signals[card.o] || []) : null;
-    console.log(`Signals: ${sigs === null ? 'tag cache missing (regex fallback)' : (sigs.join(', ') || 'none')}`);
+    console.log(`Signals: ${sigs === null ? 'tag cache missing (tag rules skipped)' : (sigs.join(', ') || 'none')}`);
     if (waived.length) console.log(`Waived by include override: ${waived.map((f) => f.id).join(', ')}`);
     console.log(`Active flags: ${active.length ? active.map((f) => f.id).join(', ') : 'none'}`);
     const roles = cls.roles.filter((r) => !['creature', 'instant', 'sorcery', 'artifact', 'enchantment', 'land'].includes(r));

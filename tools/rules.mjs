@@ -7,7 +7,7 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 
 // Scryfall Tagger tag groups for classify()/themeTags().
 // `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
-// Keywords are checked first, then these tag signals, then the regex fallbacks in classify().
+// Hard rules use only Scryfall keywords and these tag signals; roles/theme stats keep regex fallbacks.
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
   { name: 'sweeper', roots: [{ id: '3fb7e4fd-5304-4120-b7c4-8a89f70ad3f0', slug: 'sweeper' }] },
@@ -76,7 +76,8 @@ export const TAG_SIGNAL_GROUPS = [
     { id: '2985debe-a8e9-490b-87ba-56a673d87bda', slug: 'force-shuffle' },
   ], slugs: ['just-shuffle', 'titan-immortality', 'donate-rampant-growth'] },
   { name: 'draft', roots: [{ id: '7788297d-aa4c-4c2d-b5ca-eff40f1e6ba9', slug: 'draft-matters' }], slugs: ['booster-tutor'] },
-  { name: 'top', slugs: [
+  { name: 'top', roots: [{ id: '68a5c081-8ebc-480a-8afc-d7bea07a7e8f', slug: 'peek-library' }], slugs: [
+    'future-sight-engine',
     'tuck', 'counterspell-tuck', 'tuck-self', 'removal-tuck', 'scry', 'scry-like', 'repeatable-scry',
     'fateseal', 'soothsaying', 'brainstorm', 'consult', 'tutor-to-top', 'impulse-to-top', 'restock-to-top',
     'bottom-deck-manipulation', 'restock-to-bottom', 'rummage-to-library', 'discard-to-library',
@@ -91,7 +92,7 @@ export const TAG_SIGNAL_GROUPS = [
     'non-mana-ability-mana', 'gives-mana-ability', 'mana-storage', 'mana-filter', 'offcolor-mana-generation',
     'mana-increaser', 'mana-dork', 'mana-rock', 'mana-dork-egg', 'moxen', 'cycle-lea-moxen',
     'utility-mana-rock', 'mana-rock-with-set-s-mechanic', 'combat-ramp', 'firebend-like', 'gives-firebending',
-    'gains-firebending', 'powerstone-mana', 'chromatic-lantern', 'mana-abilities-matter', 'mana-source-type',
+    'gains-firebending', 'powerstone-mana', 'chromatic-lantern', 'mana-source-type',
     'mana-egg',
   ] },
   { name: 'extra-turn', roots: [{ id: '03b17ebf-f5d3-4063-bfd4-1ae156a16a8f', slug: 'extra-turn' }] },
@@ -101,7 +102,6 @@ export const TAG_SIGNAL_GROUPS = [
   ], slugs: ['tutor-land-to-battlefield', 'donate-rampant-growth', 'precognition-engine', 'future-sight-engine', 'repeatable-landers'] },
   { name: 'station', roots: [
     { id: 'd2a563f5-66f7-442c-91cd-3e8b6c0fc0c5', slug: 'removal-land' },
-    { id: '2dd4acda-3e47-4bf2-91e4-d128271c13dc', slug: 'untapper-permanent' },
     { id: 'b22df5c9-4679-42aa-838f-5f0b69609041', slug: 'animate-land' },
     { id: '23ac6310-39a5-484f-a6d4-9551169837e8', slug: 'rescue-land' },
     { id: '917ab124-2cfb-46a1-9b63-b893bc9718c3', slug: 'rescue-permanent' },
@@ -199,9 +199,9 @@ export const TAG_SIGNAL_GROUPS = [
   { name: 'token', slugs: [
     'repeatable-creature-tokens', 'repeatable-artifact-tokens', 'repeatable-noncreature-tokens', 'multiple-bodies',
     'creates-bigger-body', 'splits-on-death', 'leaves-body-behind', 'donate-token', 'temporary-token',
-    'token-errata', 'token-without-a-card', 'creates-token-of-a-card', 'creates-oracle-copy', 'predefined-token',
+    'token-errata', 'creates-token-of-a-card', 'creates-oracle-copy', 'predefined-token', 'enters-in-company',
     'repeatable-treasures', 'repeatable-food', 'repeatable-clues', 'repeatable-maps', 'repeatable-blood',
-    'unprinted-token', 'unique-token', 'token-doubler', 'token-increaser', 'token-replacer', 'synergy-token',
+    'unprinted-token', 'token-doubler', 'token-increaser', 'token-replacer', 'synergy-token',
     'synergy-token-creature', 'tokenfall', 'hate-token', 'out-of-color-token', 'copy-token',
     'young-pyromancer-ability', 'synergy-treasure', 'synergy-food', 'synergy-clue', 'synergy-blood',
     'karnstructs', 'living-weapon',
@@ -238,12 +238,42 @@ export function stripReminder(s = '') {
   }
   return out;
 }
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const isLetter = (ch) => {
+  const c = ch.charCodeAt(0);
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+};
 
-const costValue = (cost = '') => (cost.match(/\{[^}]+\}/g) || []).reduce((n, sym) => {
-  const p = sym.slice(1, -1);
-  const d = p.match(/^\d+$/);
-  return n + (d ? +d[0] : p.toUpperCase() === 'X' ? 0 : 1);
+function hasWord(value, word) {
+  const text = String(value || '').toLowerCase();
+  const target = String(word || '').toLowerCase();
+  if (!target) return false;
+  let at = text.indexOf(target);
+  while (at >= 0) {
+    if ((at === 0 || !isLetter(text[at - 1])) && (at + target.length >= text.length || !isLetter(text[at + target.length]))) return true;
+    at = text.indexOf(target, at + 1);
+  }
+  return false;
+}
+
+function symbols(value = '') {
+  const out = [];
+  const s = String(value);
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== '{') continue;
+    const j = s.indexOf('}', i + 1);
+    if (j <= i + 1) continue;
+    const inner = s.slice(i + 1, j);
+    if (!inner.includes('\n')) out.push(inner);
+    i = j;
+  }
+  return out;
+}
+
+const isDigits = (s) => s.length > 0 && [...s].every((ch) => ch >= '0' && ch <= '9');
+
+const costValue = (cost = '') => symbols(cost).reduce((n, sym) => {
+  const p = sym.trim();
+  return n + (isDigits(p) ? Number(p) : p.toUpperCase() === 'X' ? 0 : 1);
 }, 0);
 
 export function cardMv(card) {
@@ -263,10 +293,10 @@ export function cardType(card) {
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const numValue = (w) => NUM[w.toLowerCase()] ?? (Number(w) || 0);
 
-function purePips(cost = '') {
+function purePips(syms) {
   const pips = { W: 0, U: 0, B: 0, R: 0, G: 0 };
-  for (const sym of (cost.match(/\{[^}\n]+\}/g) || [])) {
-    const parts = sym.slice(1, -1).split('/').map((p) => p.trim().toUpperCase());
+  for (const sym of syms) {
+    const parts = sym.split('/').map((p) => p.trim().toUpperCase());
     if (parts.length === 1 && COLORS.includes(parts[0])) pips[parts[0]]++;
   }
   return pips;
@@ -275,12 +305,31 @@ function purePips(cost = '') {
 export function maxPips(card) {
   let max = 0;
   const costs = card.faces?.length ? card.faces.map((f) => f.m || '') : [card.m || ''];
-  for (const cost of costs) max = Math.max(max, ...Object.values(purePips(cost)));
+  for (const cost of costs) max = Math.max(max, ...Object.values(purePips(symbols(cost))));
   for (const raw of cardTexts(card)) {
     const text = stripReminder(raw);
-    for (const seq of (text.match(/(?:\{[^}\n]+\}\s*){2,}/g) || [])) {
-      max = Math.max(max, ...Object.values(purePips(seq)));
+    let run = [];
+    const flush = () => {
+      if (run.length >= 2) max = Math.max(max, ...Object.values(purePips(run)));
+      run = [];
+    };
+    let i = 0;
+    while (i < text.length) {
+      if (text[i] === '{') {
+        const j = text.indexOf('}', i + 1);
+        if (j > i + 1) {
+          const inner = text.slice(i + 1, j);
+          if (!inner.includes('\n')) { run.push(inner); i = j + 1; continue; }
+        }
+        flush();
+        i++;
+        continue;
+      }
+      if (text[i].trim() === '') { i++; continue; }
+      flush();
+      i++;
     }
+    flush();
   }
   return max;
 }
@@ -363,20 +412,6 @@ function drawInfo(card) {
   return { maxNet, engine };
 }
 
-const COUNTER_SPELL = /\bcounters?\s+(?:up to\s+(?:one|two|three|\d+)\s+)?(?:target|that|this|it|them)(?:\s+[\w'-]+){0,6}\s+(?:spell|ability)\b|\bcountered\b|\bcountering\b/gi;
-
-function hasCounters(text) {
-  const s = text.replace(COUNTER_SPELL, ' ');
-  return (
-    /\+\d+\/\+\d+ counter|-\d+\/-\d+ counter/i.test(s) ||
-    /\bcounters?\s+(?:on|placed|are put|is put|remain on|with)\b/i.test(s) ||
-    /\b(?:put|remove|enter|enters|get|gets|gain|gains|create|creates|add|adds|move|moves)\b[^.;\n]{0,50}\bcounters?\b/i.test(s) ||
-    /\bwith\s+(?:a|an|one|two|three|four|\d+|x)\b[^.;\n]{0,30}\bcounters?\b/i.test(s)
-  );
-}
-
-const GY_ORDER = /\b(?:top|bottom|second from the top)\b[^.;\n]{0,80}\bgraveyard\b|\bfrom the (?:top|bottom) of\b[^.;\n]{0,50}\bgraveyard\b|\bgraveyard\b[^.;\n]{0,30}\border\b/i;
-
 export function classify(card, signals = null) {
   const flags = [];
   const seen = new Set();
@@ -384,132 +419,69 @@ export function classify(card, signals = null) {
     if (!seen.has(id)) { seen.add(id); flags.push({ id, rule, label }); }
   };
 
-  const rawText = cardTexts(card).join('\n');
-  const text = stripReminder(rawText).replace(/\bnon-?tokens?\b/gi, 'creatures');
+  const text = stripReminder(cardTexts(card).join('\n'));
   const type = cardType(card).toLowerCase();
   const kw = (card.k || []).map((k) => String(k).toLowerCase());
   const kset = new Set(kw);
   const hasKw = (...words) => words.some((w) => kset.has(w));
   const hasSig = (...names) => signals !== null && names.some((n) => signals.includes(n));
-  // Tag signals are authoritative when the tag cache is loaded; regex is only the missing-cache fallback.
-  const tagOnly = (names, regexFallback) => (signals !== null ? hasSig(...names) : regexFallback());
   // Role/theme signals keep the old OR-with-regex behavior while stats remain descriptive.
   const bySignal = (names, regexFallback) => hasSig(...names) || regexFallback();
   const layout = (card.l || '').toLowerCase();
-  const allText = `${text}\n${kw.join(' ')}`;
-  const isCreatureType = /\bcreature\b/i.test(type);
+  const isCreatureType = hasWord(type, 'creature');
 
-  // §1: no accessories.
-  if (/\btokens?\b/i.test(text) || kw.some((k) => TOKEN_KEYWORDS.has(k)) || hasSig('token')) add('r1-token', '§1', 'creates or references tokens');
-  if (hasCounters(text) || kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter')) add('r1-counter', '§1', 'uses counters');
-  if (tagOnly(['energy'], () => /\{E\}|\benergy\b/i.test(text))) add('r1-energy', '§1', 'uses energy');
-  if (hasKw('infect', 'toxic') || tagOnly(['poison'], () => /\bpoison(?:ed|ous)?\b|\btoxic\b|\binfect\b/i.test(allText))) add('r1-poison', '§1', 'uses poison');
-  if (hasKw('suspend') || tagOnly(['suspend'], () => /\bsuspend\b/i.test(allText))) add('r1-suspend', '§1', 'uses suspend');
-  if (tagOnly(['dice'], () => /\bcoin\b|\bdice\b|\bd\d+\b|\broll\s+(?:a|one|two|three|\d+)\s+(?:d\d+|six-sided die|die)\b/i.test(text))) add('r1-dice', '§1', 'flips coins or rolls dice');
-  if (tagOnly(['marker'], () => /\b(?:stickers?|attractions?|contraptions?|emblems?|markers?|tickets?|planechase|scheme|vanguard)\b/i.test(text))) add('r1-marker', '§1', 'needs another accessory');
-  const refText = kw.reduce((s, k) => s.replace(new RegExp(`\\b${escapeRe(k)}\\b`, 'gi'), ' '), text)
-    .replace(/(?:and\/)?or\s+(?:planeswalkers?|sagas?|rooms?|battles?)\b/gi, ' ');
-  const excludedTypeRef = /\b(?:planeswalkers?|sagas?|rooms?|battles?)\b/i;
-  if (excludedTypeRef.test(type) || excludedTypeRef.test(refText)) add('r1-type', '§1', 'references an excluded card type');
+  // §1: no accessories. Hard rules use only Scryfall keywords and existing tag signals.
+  if (kw.some((k) => TOKEN_KEYWORDS.has(k)) || hasSig('token')) add('r1-token', '§1', 'creates or references tokens');
+  if (kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter')) add('r1-counter', '§1', 'uses counters');
+  if (hasSig('energy')) add('r1-energy', '§1', 'uses energy');
+  if (hasKw('infect', 'toxic') || hasSig('poison')) add('r1-poison', '§1', 'uses poison');
+  if (hasKw('suspend') || hasSig('suspend')) add('r1-suspend', '§1', 'uses suspend');
+  if (hasSig('dice')) add('r1-dice', '§1', 'flips coins or rolls dice');
+  if (hasSig('marker')) add('r1-marker', '§1', 'needs another accessory');
+  if (['planeswalker', 'saga', 'room', 'battle'].some((w) => hasWord(type, w))) add('r1-type', '§1', 'is or references an excluded card type');
 
   // §1: no sleeves or proxies; play as printed.
-  if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k)) || hasSig('face') ||
-      /\bface[- ]?down\b|\bturn\b[^.;\n]{0,30}\bface\s+(?:up|down)\b|\bturn\s+(?:it|that card|this card|a card)?\s*over\b|\btransform\b/i.test(text)) {
+  if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k)) || hasSig('face')) {
     add('r1-face', '§1', 'double-faced, flip, or face-down effect');
   }
 
   // §1: state lives on the cards, no hidden memory.
-  const choiceAsEnters = /\bas\b[^.;\n]{0,80}\benters\b[^.;\n]{0,80}\bchoose\b/i;
-  const oldChoice = /\bchoose\s+(?:a|an|one)\s+(?:nonland\s+)?(?:card name|creature type|basic land type|land type|card type|type|color|name|word|number)\b|\bchosen\s+(?:color|type|name|creature type|card name)\b/i;
-  if (choiceAsEnters.test(text) || tagOnly(['choice'], () => oldChoice.test(text))) {
-    add('r1-choice', '§1', 'needs a chosen name, type, or color');
-  }
-  const stateInType = /\bclass\b|\brooms?\b/i.test(type);
-  const stateInText = [
-    /\blevel\s+\d+\b/i,
-    /\bphases?\s+(?:out|in)\b|\bphasing\b/i,
-    /\bmonarch\b|\bthe initiative\b|\bdungeon\b|\bventure into\b|\bdaybound\b|\bnightbound\b|\bday or night\b|\bday becomes night\b|\bnight becomes day\b/i,
-    /\b(?:top|bottom)\b[^.;\n]{0,30}\b(?:card|cards)\b[^.;\n]{0,20}\bgraveyard\b/i,
-    /\bunlock\b/i,
-    /\b(?:for the rest of the game|until end of game|outside the game)\b/i,
-  ].some((re) => re.test(text));
-  const stateText = stateInType || stateInText;
-  const oldState = stateInType || stateInText || GY_ORDER.test(text) || /\bcompanion\b/i.test(text);
-  if (hasKw('daybound', 'nightbound', 'companion') || hasSig('state') || stateText || (signals === null && oldState)) {
+  const stateInType = hasWord(type, 'class') || hasWord(type, 'room');
+  if (hasKw('daybound', 'nightbound', 'companion') || hasSig('state') || stateInType) {
     add('r1-state', '§1', 'state or memory not readable from the cards');
   }
+  if (hasSig('choice')) add('r1-choice', '§1', 'needs a chosen name, type, or color');
 
   // Adventure cards need an unprinted "on an adventure" state in exile that isn't readable from the card.
-  if (layout === 'adventure' || /—\s*adventure\b/i.test(type)) {
+  if (layout === 'adventure' || hasWord(type, 'adventure')) {
     add('r1-adventure', '§1', 'adventure card needs an unprinted exile state');
   }
 
   // Copy/clone effects hide the card's own characteristics and need memory to track.
-  if (hasSig('clone') || /\bcop(?:y|ies)\s+of\b/i.test(text)) add('r1-copy', '§1', 'copy/clone effect hides the card\'s characteristics');
+  if (hasSig('clone')) add('r1-copy', '§1', 'copy/clone effect hides the card\'s characteristics');
 
   // Leveler-style permanent type/base-P/T changes need an accessory to track; temporary ones end at cleanup.
-  if (tagOnly(['leveler'], () => text.split(/[.\n]/).some((clause) => /\bbecomes?\b[^.\n]*\bwith base power and toughness\b/i.test(clause) && !/\buntil end of turn\b|\bthis turn\b/i.test(clause)))) {
-    add('r1-leveler', '§1', 'permanent type/base-P/T change needs tracking');
-  }
+  if (hasSig('leveler')) add('r1-leveler', '§1', 'permanent type/base-P/T change needs tracking');
 
   // §2: the shared library is fixed and opaque. Removing top cards in order is allowed; peeking, revealing-and-leaving, and reordering are not.
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
-  if (cyclingVariant || hasSig('search') || /\bshuffl\w*\b/i.test(allText) ||
-      (signals === null && /\bsearch\w*\b[^.;\n]{0,80}\blibrary\b/i.test(allText))) add('r2-search', '§2', 'searches or shuffles a library');
+  if (cyclingVariant || hasSig('search')) add('r2-search', '§2', 'searches or shuffles a library');
   if (hasKw('cascade') || hasSig('cascade')) add('r2-cascade', '§2', 'randomizes the bottom of the shared library');
-  const putIntoLibrary = /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}?\b(?:onto|into|on top of|on the top of|on the bottom of|at the bottom of|to the top of|to the bottom of)\s+(?:(?!\bfrom\b)[^.;\n]){0,35}?\blibrary\b/i;
-  const oldTop = /\bscry\b|\bsurveil\b|\bfateseal\b|\breorder\b|\btuck\b/i.test(text) ||
-    /\b(?:puts?|places?|returns?|moves?)\b[^.;\n]{0,120}\b(?:onto|into|to|on top of|on the bottom of|at the bottom of)\b[^.;\n]{0,50}\blibrary\b/i.test(text);
-  // shortcut: text checks cover private looks and persistent top reveals; conditional reveal-and-leave wording relies on other flags or review, upgrade if a legal card slips through.
-  const privateLook = /\blook\w*\b[^.;\n]{0,60}\btop\b/i.test(text);
-  const topRevealed = /\btop card\b[^.;\n]{0,60}\brevealed\b/i.test(text);
-  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top') || putIntoLibrary.test(text) || privateLook || topRevealed || (signals === null && oldTop)) {
+  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top')) {
     add('r2-top', '§2', 'privately looks at or leaves top cards revealed, scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
   // §3: no acceleration (mana or extra turns); station lands untouchable except tapping, one-time untapping, and returning flicker.
-  if (tagOnly(['mana'], () =>
-      /\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text))) {
-    add('r3-mana', '§3', 'adds mana');
-  }
-  if (tagOnly(['extra-turn'], () => /\b(?:take|takes)\s+(?:an?\s+|\d+\s+|two\s+|three\s+|four\s+|that many\s+)?extra\s+turns?\b/i.test(text) && !/\bwould\s+(?:take|get)\b/i.test(text))) {
-    add('r3-extraturn', '§3', 'grants extra turns');
-  }
-  const playLandsFrom = /\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i;
-  const oldLandplay = /\bplays? an additional land\b|\bplays? an extra land\b|\badditional land drop\b|\bplay\s+any\s+number\s+of\s+lands?\b|\bputs?\b[^.;\n]{0,80}\bland\b[^.;\n]{0,80}\bonto the battlefield\b|\bland(?: card)?\b[^.;\n]{0,100}\bonto the battlefield\b|\bplays?\b[^.;\n]{0,60}\blands?\b[^.;\n]{0,60}\b(?:from|off)\b/i;
-  if (hasSig('landplay') || playLandsFrom.test(text) || (signals === null && oldLandplay.test(text))) {
-    add('r3-landplay', '§3', 'adds land plays or moves a land onto the battlefield');
-  }
+  if (hasSig('mana')) add('r3-mana', '§3', 'adds mana');
+  if (hasSig('extra-turn')) add('r3-extraturn', '§3', 'grants extra turns');
+  if (hasSig('landplay')) add('r3-landplay', '§3', 'adds land plays or moves a land onto the battlefield');
   let station = hasSig('station');
   if (hasSig('untapper-land') && !hasSig('ritual-untap')) station = true;
-  const tempStation = hasSig('station-temp') && !station;
-  if (!tempStation) {
-    if (/\benchant\s+(?:a\s+|an\s+)?(?:basic\s+)?land\b/i.test(text) || /\btarget\s+(?:a\s+|an\s+|up to one\s+|up to two\s+)?(?:(?:basic|nonbasic|noncreature)\s+)?land\b(?!\s+card)/i.test(text)) station = true;
-    if (signals === null) {
-      const LAND_NOUN = '(?:land(?:\\s+card)?|plains|island|swamp|mountain|forest)s?';
-      if (new RegExp(`\\btarget\\s+(?:a\\s+|an\\s+|up to one\\s+|up to two\\s+)?(?:basic\\s+)?${LAND_NOUN}\\b|\\btarget\\b[^.;\\n]{0,60}\\b(?:or|and)\\s+(?:a\\s+|one\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
-      for (const m of text.matchAll(/\btarget\b[^.;,\n]{0,90}\bpermanent\b(?:\s+card\b)?/gi)) {
-        if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
-      }
-      if (new RegExp(`\\bsacrifices?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b|\\bsacrifices?\\b[^.;\\n]{0,60}\\bpermanents?\\b|\\b${LAND_NOUN}\\b[^.;\\n]{0,120}\\bsacrifices?\\s+(?:the rest|them|it|any number of them)\\b`, 'i').test(text)) station = true;
-      if (new RegExp(`\\b(?:destroys?|exiles?)\\s+(?:target|all|each|any number of)?\\s*(?:basic\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
-      if (new RegExp(`\\breturns?\\b[^.;,\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,40}\\b(?:to|from)\\b`, 'i').test(text)) station = true;
-      for (const m of text.matchAll(/\breturns?\b[^.;\n]{0,80}\bpermanents?\b(?:\s+card\b)?/gi)) {
-        if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
-      }
-      if (new RegExp(`\\bputs?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\\b`, 'i').test(text)) station = true;
-      for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
-        if (!/\bnonland\b/i.test(m[0])) station = true;
-      }
-      if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreatures?\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
-    }
-  }
   if (station) add('r3-station', '§3', 'targets or changes a station land');
 
   // Format setup: no land cards in any zone, no drafting or booster packs, station mana caps colored pips.
-  if (/\bland\b/i.test(cardType(card))) add('setup-land', 'Setup', 'land in the library');
-  if (/\bland cards?\b/i.test(text)) add('setup-land-card', 'Setup', 'references a land card outside the battlefield');
-  if (tagOnly(['draft'], () => /\bdraft(?:s|ed|ing)?\b|\bbooster pack\b/i.test(text))) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
+  if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
+  if (hasSig('draft')) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
   const pips = maxPips(card);
   if (pips >= 4) add('setup-pips', 'Setup', `requires ${pips} pips of one color`);
 

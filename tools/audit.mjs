@@ -28,7 +28,7 @@ export function runAudit({ checkPlan = true } = {}) {
   const warnings = [];
   const warn = (text, group, action = null) => warnings.push({ text, group, action });
   const waivedLog = [];
-  if (!cache.tagsLoaded) warn('tag cache missing; run node tools/refresh.mjs for tag-based rule detection', 'Rules');
+  if (!cache.tagsLoaded) warn('tag cache missing; run node tools/refresh.mjs so tag-based rules fire', 'Rules');
 
   // Station entries are fixed and outside the 180.
   const expectedBasics = new Set(config.station.basics.map(norm));

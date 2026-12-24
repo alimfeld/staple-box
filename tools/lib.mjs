@@ -313,7 +313,7 @@ export function loadCache() {
   };
 }
 
-// Signal group names for a card, or null when the tag cache is unavailable (triggers regex fallbacks).
+// Signal group names for a card, or null when the tag cache is unavailable (hard tag rules do not fire).
 export function cardSignals(cache, card) {
   return cache.tagsLoaded ? (cache.signals[card.o] || []) : null;
 }
