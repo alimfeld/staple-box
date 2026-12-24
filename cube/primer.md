@@ -27,7 +27,7 @@ The cards are the only components: play them as printed, with all game state rea
 
 The library is shared and belongs to both players. Its contents and order never change except by cards leaving from the top, and cards in it are unknown until they leave it.
 
-- No searching, shuffling, scrying, surveilling, fatesealing, tucking, bottoming, reordering, cascade, or otherwise putting a card into a library.
+- No searching, shuffling, scrying, surveilling, fatesealing, tucking, bottoming, reordering, cascade, or otherwise putting a card into a library. Caught by Scryfall keywords, Tagger tag signals, and a minimal bottom-of-library text check.
 - No private looks at cards in the library, and no revealing a top card and leaving it there.
 - Cards may leave the top into a hand, battlefield, graveyard, or exile in their existing order, including milling and dredge. Public reveal-and-remove effects are fine, but every revealed card must leave the library.
 

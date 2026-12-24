@@ -8,7 +8,7 @@ const ids = (c, signals = []) => classify(c, signals).flags.map((f) => f.id);
 const has = (c, id, signals = []) => assert.ok(ids(c, signals).includes(id), `expected ${id} on ${JSON.stringify(c.x)}; got ${ids(c, signals)}`);
 const not = (c, id, signals = []) => assert.ok(!ids(c, signals).includes(id), `did not expect ${id} on ${JSON.stringify(c.x)}; got ${ids(c, signals)}`);
 
-// Hard rules use Scryfall keywords, type/layout, pips, existing tag signals, and a minimal token text check.
+// Hard rules use Scryfall keywords, type/layout, pips, existing tag signals, and minimal text checks for tokens and bottom-of-library.
 not(card('Lightning Bolt deals 3 damage to any target.'), 'r1-token');
 has(card('Create a 1/1 white Soldier creature token.'), 'r1-token', ['token']);
 has(card('Create a 1/1 white Soldier creature token.'), 'r1-token', []);
@@ -62,6 +62,8 @@ has(card('Flip a coin. If you win the flip, draw a card.'), 'r1-dice', ['dice'])
 has(card('Scry 2.', { k: ['Scry'] }), 'r2-top');
 not(card('Exile the top card of your library. You may play it this turn.'), 'r2-top');
 has(card('Look at the top three cards of your library. Put one into your hand and the rest on the bottom of your library in any order.'), 'r2-top', ['top']);
+has(card('Look at the top three cards of your library. Put one into your hand and the rest on the bottom of your library in any order.'), 'r2-top');
+has(card('Put target creature on the bottom of its owner\'s library.'), 'r2-top');
 has(card('Look at the top card of target player\'s library.'), 'r2-top', ['top']);
 has(card('Surveil 1.', { k: ['Surveil'] }), 'r2-top');
 has(card('Play with the top card of your library revealed.'), 'r2-top', ['top']);

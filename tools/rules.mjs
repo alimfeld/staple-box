@@ -7,7 +7,7 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 
 // Scryfall Tagger tag groups for classify()/themeTags().
 // `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
-// Hard rules use Scryfall keywords, these tag signals, and a minimal token text check; roles/theme stats keep regex fallbacks.
+// Hard rules use Scryfall keywords, these tag signals, and minimal text checks for tokens and bottom-of-library; roles/theme stats keep regex fallbacks.
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
   { name: 'planeswalker-target', slugs: ['removal-planeswalker', 'counterspell-planeswalker'] },
@@ -469,7 +469,7 @@ export function classify(card, signals = null) {
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
   if (cyclingVariant || hasSig('search')) add('r2-search', '§2', 'searches or shuffles a library');
   if (hasKw('cascade') || hasSig('cascade')) add('r2-cascade', '§2', 'randomizes the bottom of the shared library');
-  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top')) {
+  if (hasKw('scry', 'surveil', 'fateseal') || hasSig('top') || /\bbottom of [^.\n]{0,25}\blibrary\b/i.test(text)) {
     add('r2-top', '§2', 'privately looks at or leaves top cards revealed, scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
