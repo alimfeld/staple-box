@@ -77,7 +77,7 @@ Every library card in `cube/gallery.html` shows the three ratings and any per-ca
 The gallery has five top-level tabs:
 
 - **Mainboard** — the 180 library cards grouped by color category, type and mana value. The `Stats` sub-tab shows the same audit summary and grouped advisory warnings as `check.mjs`, plus `plan.mjs` status; warnings link to the matching card or color filter where possible.
-- **Maybeboard** — the next 100 rule-legal staples by the same pure-popularity ranking (lands excluded), filterable by color category. Excluded cards keep their ranked slot and are marked excluded.
-- **Missed** — the top 100 rule-blocked nonland staples by the same ranking, showing their active rule flags, filterable by color category. Lands are never in a Battle Box and are filtered out. Excluded cards keep their ranked slot and are marked excluded.
+- **Maybeboard** — the next 180 rule-legal staples by the same pure-popularity ranking (lands excluded), filterable by color category. Excluded cards keep their ranked slot and are marked excluded.
+- **Missed** — the top 180 rule-blocked nonland staples by the same ranking, showing their active rule flags, filterable by color category. Lands are never in a Battle Box and are filtered out. Excluded cards keep their ranked slot and are marked excluded.
 - **Overrides** — every card with an entry in `config/overrides.json`, shown as a card with its override badges, reason and live status (for excluded cards, where it would otherwise rank). `include` overrides also appear marked on Mainboard.
 - **Lands** — the 10 fixed station entries (5 basics and 5 duals), kept outside Mainboard so they never count toward its 180-card stats.
