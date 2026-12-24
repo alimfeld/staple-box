@@ -4,7 +4,7 @@ The Staple Box is a 180-card singleton Battle Box for two players: one shared sp
 
 ## Setup
 
-- Each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Station lands are the only lands; no land cards exist in libraries, hands, graveyards, or exile. No card may reference a land card outside the battlefield (reminder text does not count). Play one station land per turn; it enters directly and never leaves.
+- Each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Station lands are the only lands; no land cards start in libraries, hands, graveyards, or exile. No card may reference a land card outside the battlefield (reminder text does not count). Play one station land per turn; it enters directly.
 - The station has at most 3 lands of any one color, so no card may require 4+ pips of one color; hybrid, Phyrexian and `{2/B}` pips count as no color.
 - Shuffle the shared library once. Opening hand 4, no mulligans, 20 life, max hand size 7, no sideboard. A card belongs to whoever most recently took it from the shared library; graveyards are separate.
 - No drafting or booster packs; draft-matters cards do nothing.
@@ -37,7 +37,7 @@ Mana comes only from the station.
 
 - No card may add mana, grant extra land plays, or grant an extra turn.
 - One-time untaps of lands are fine: they refund mana already spent rather than accelerating permanently.
-- Station lands are otherwise untouchable: never targeted, destroyed, bounced, animated or moved; effects may check their printed land types.
+- Station lands cannot be destroyed, bounced, animated, stolen, or kept off the battlefield; tapping and temporary exile that returns the land are fine. Effects may check their printed land types.
 - Affinity, delve, emerge, cost reduction and cost increases (tax) are fine.
 
 ## Guiding principles (advisory)

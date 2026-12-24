@@ -102,19 +102,21 @@ export const TAG_SIGNAL_GROUPS = [
   { name: 'station', roots: [
     { id: 'd2a563f5-66f7-442c-91cd-3e8b6c0fc0c5', slug: 'removal-land' },
     { id: '2dd4acda-3e47-4bf2-91e4-d128271c13dc', slug: 'untapper-permanent' },
-    { id: '73a27d8b-e267-47dc-887c-8f9a2a2f3e1e', slug: 'tapper-land' },
     { id: 'b22df5c9-4679-42aa-838f-5f0b69609041', slug: 'animate-land' },
     { id: '23ac6310-39a5-484f-a6d4-9551169837e8', slug: 'rescue-land' },
     { id: '917ab124-2cfb-46a1-9b63-b893bc9718c3', slug: 'rescue-permanent' },
     { id: 'cd9220c5-c4bc-4f31-857b-260dc6571cb1', slug: 'sacrifice-outlet-land' },
     { id: '2635e17c-0f04-4dcd-80f6-1cdf633ba86b', slug: 'sacrifice-cost-land' },
-    { id: 'a00b79bd-b890-4279-a3b5-0c744772f7e9', slug: 'flicker-land' },
     { id: 'e4ec0dc1-8826-430b-bf77-9ca518d1ba19', slug: 'freeze-land' },
     { id: '846fe0d4-cb48-49db-b87c-73ae97bad3e9', slug: 'lockdown-land' },
     { id: '6e3b4cc6-a9f7-484f-be72-04eee8237db2', slug: 'theft-land' },
     { id: '9eb8eaa8-5821-4a40-b49e-f3fe2c1b390a', slug: 'theft-permanent' },
     { id: '534622f1-3350-457e-b20e-bb39e25370d0', slug: 'copy-land' },
     { id: 'cd12a44c-1aee-4ece-b8ea-3eb118ef0230', slug: 'mass-land-denial' },
+  ] },
+  { name: 'station-temp', roots: [
+    { id: '73a27d8b-e267-47dc-887c-8f9a2a2f3e1e', slug: 'tapper-land' },
+    { id: 'a00b79bd-b890-4279-a3b5-0c744772f7e9', slug: 'flicker-land' },
   ] },
   { name: 'untapper-land', slugs: ['untapper-land'] },
   { name: 'ritual-untap', slugs: ['ritual-untap'] },
@@ -465,7 +467,7 @@ export function classify(card, signals = null) {
     add('r2-top', '§2', 'privately looks at or leaves top cards revealed, scries, surveils, tucks, reorders, or puts a card into a library');
   }
 
-  // §3: no acceleration (mana or extra turns); station lands untouchable except untapping.
+  // §3: no acceleration (mana or extra turns); station lands untouchable except tapping, one-time untapping, and returning flicker.
   if (tagOnly(['mana'], () =>
       /\badds?\b[^.;\n]{0,60}\bmana\b|\badds?\s+(?:an?\s+additional\s+)?(?:\{[^}\n]+\}\s*)+|\badd\b[^.;\n]{0,40}\bmana\b|\bproduces?\b[^.;\n]{0,40}(?:\bmana\b|\{[^}\n]+\})/i.test(text))) {
     add('r3-mana', '§3', 'adds mana');
@@ -480,24 +482,27 @@ export function classify(card, signals = null) {
   }
   let station = hasSig('station');
   if (hasSig('untapper-land') && !hasSig('ritual-untap')) station = true;
-  if (/\benchant\s+(?:a\s+|an\s+)?(?:basic\s+)?land\b/i.test(text) || /\btarget\s+(?:a\s+|an\s+|up to one\s+|up to two\s+)?(?:(?:basic|nonbasic|noncreature)\s+)?land\b(?!\s+card)/i.test(text)) station = true;
-  if (signals === null) {
-    const LAND_NOUN = '(?:land(?:\\s+card)?|plains|island|swamp|mountain|forest)s?';
-    if (new RegExp(`\\btarget\\s+(?:a\\s+|an\\s+|up to one\\s+|up to two\\s+)?(?:basic\\s+)?${LAND_NOUN}\\b|\\btarget\\b[^.;\\n]{0,60}\\b(?:or|and)\\s+(?:a\\s+|one\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
-    for (const m of text.matchAll(/\btarget\b[^.;,\n]{0,90}\bpermanent\b(?:\s+card\b)?/gi)) {
-      if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
+  const tempStation = hasSig('station-temp') && !station;
+  if (!tempStation) {
+    if (/\benchant\s+(?:a\s+|an\s+)?(?:basic\s+)?land\b/i.test(text) || /\btarget\s+(?:a\s+|an\s+|up to one\s+|up to two\s+)?(?:(?:basic|nonbasic|noncreature)\s+)?land\b(?!\s+card)/i.test(text)) station = true;
+    if (signals === null) {
+      const LAND_NOUN = '(?:land(?:\\s+card)?|plains|island|swamp|mountain|forest)s?';
+      if (new RegExp(`\\btarget\\s+(?:a\\s+|an\\s+|up to one\\s+|up to two\\s+)?(?:basic\\s+)?${LAND_NOUN}\\b|\\btarget\\b[^.;\\n]{0,60}\\b(?:or|and)\\s+(?:a\\s+|one\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
+      for (const m of text.matchAll(/\btarget\b[^.;,\n]{0,90}\bpermanent\b(?:\s+card\b)?/gi)) {
+        if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
+      }
+      if (new RegExp(`\\bsacrifices?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b|\\bsacrifices?\\b[^.;\\n]{0,60}\\bpermanents?\\b|\\b${LAND_NOUN}\\b[^.;\\n]{0,120}\\bsacrifices?\\s+(?:the rest|them|it|any number of them)\\b`, 'i').test(text)) station = true;
+      if (new RegExp(`\\b(?:destroys?|exiles?)\\s+(?:target|all|each|any number of)?\\s*(?:basic\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
+      if (new RegExp(`\\breturns?\\b[^.;,\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,40}\\b(?:to|from)\\b`, 'i').test(text)) station = true;
+      for (const m of text.matchAll(/\breturns?\b[^.;\n]{0,80}\bpermanents?\b(?:\s+card\b)?/gi)) {
+        if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
+      }
+      if (new RegExp(`\\bputs?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\\b`, 'i').test(text)) station = true;
+      for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
+        if (!/\bnonland\b/i.test(m[0])) station = true;
+      }
+      if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreatures?\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
     }
-    if (new RegExp(`\\bsacrifices?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b|\\bsacrifices?\\b[^.;\\n]{0,60}\\bpermanents?\\b|\\b${LAND_NOUN}\\b[^.;\\n]{0,120}\\bsacrifices?\\s+(?:the rest|them|it|any number of them)\\b`, 'i').test(text)) station = true;
-    if (new RegExp(`\\b(?:destroys?|exiles?)\\s+(?:target|all|each|any number of)?\\s*(?:basic\\s+)?${LAND_NOUN}\\b`, 'i').test(text)) station = true;
-    if (new RegExp(`\\breturns?\\b[^.;,\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,40}\\b(?:to|from)\\b`, 'i').test(text)) station = true;
-    for (const m of text.matchAll(/\breturns?\b[^.;\n]{0,80}\bpermanents?\b(?:\s+card\b)?/gi)) {
-      if (!/\bnonland\b|\bpermanent card\b/i.test(m[0])) station = true;
-    }
-    if (new RegExp(`\\bputs?\\b[^.;\\n]{0,60}\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:onto the battlefield|into (?:its owner's|your) hand|on top of|on the bottom of|into (?:its owner's|your) library)\\b`, 'i').test(text)) station = true;
-    for (const m of text.matchAll(/\b(?:destroys?|exiles?|sacrifices?|returns?|bounce)\b[^.;\n]{0,60}\b(?:all|each|any number of)\b[^.;\n]{0,60}\bpermanents?\b/gi)) {
-      if (!/\bnonland\b/i.test(m[0])) station = true;
-    }
-    if (new RegExp(`\\b${LAND_NOUN}\\b[^.;\\n]{0,60}\\b(?:is|are|becomes?|become)\\b[^.;\\n]{0,50}\\bcreatures?\\b|\\banimates?\\b[^.;\\n]{0,40}\\b${LAND_NOUN}\\b`, 'i').test(text)) station = true;
   }
   if (station) add('r3-station', '§3', 'targets or changes a station land');
 

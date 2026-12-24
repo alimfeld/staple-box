@@ -133,6 +133,10 @@ assert.ok(!classify(ritualUntap, ['untapper-land', 'ritual-untap']).flags.some((
 assert.ok(classify(ritualUntap, ['untapper-land']).flags.some((f) => f.id === 'r3-station'));
 assert.ok(classify(card('Gain control of target permanent.'), ['station']).flags.some((f) => f.id === 'r3-station'));
 assert.ok(classify(card('Untap target permanent.'), ['station']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(!classify(card('Tap target permanent.'), ['station-temp']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(!classify(card('Tap target land.'), ['station-temp']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(!classify(card('Exile another target permanent. Return that card to the battlefield at the beginning of the next end step.'), ['station-temp']).flags.some((f) => f.id === 'r3-station'));
+assert.ok(classify(card('Tap target permanent.'), ['station', 'station-temp']).flags.some((f) => f.id === 'r3-station'));
 
 // Signals: tags when present, regex fallback always runs for untagged cards.
 assert.ok(classify(card('Destroy target creature.'), ['removal']).roles.includes('removal'));
@@ -154,8 +158,15 @@ assert.deepEqual(sigTags, { a: ['removal'], b: ['removal'] });
 const stationSig = tagGroupMap(TAG_SIGNAL_GROUPS.filter((g) => g.name === 'station'), [
   { id: '2dd4acda-3e47-4bf2-91e4-d128271c13dc', slug: 'untapper-permanent', parent_ids: [], child_ids: [], taggings: [{ oracle_id: 'a', weight: 'median' }] },
   { id: '9eb8eaa8-5821-4a40-b49e-f3fe2c1b390a', slug: 'theft-permanent', parent_ids: [], child_ids: [], taggings: [{ oracle_id: 'b', weight: 'median' }] },
-], new Set(['a', 'b']));
+  { id: '73a27d8b-e267-47dc-887c-8f9a2a2f3e1e', slug: 'tapper-land', parent_ids: [], child_ids: ['t2'], taggings: [{ oracle_id: 'c', weight: 'median' }] },
+  { id: 't2', slug: 'tapper-permanent', parent_ids: ['73a27d8b-e267-47dc-887c-8f9a2a2f3e1e'], child_ids: [], taggings: [{ oracle_id: 'd', weight: 'median' }] },
+], new Set(['a', 'b', 'c', 'd']));
 assert.deepEqual(stationSig, { a: ['station'], b: ['station'] });
+const stationTempSig = tagGroupMap(TAG_SIGNAL_GROUPS.filter((g) => g.name === 'station-temp'), [
+  { id: '73a27d8b-e267-47dc-887c-8f9a2a2f3e1e', slug: 'tapper-land', parent_ids: [], child_ids: ['t2'], taggings: [{ oracle_id: 'c', weight: 'median' }] },
+  { id: 't2', slug: 'tapper-permanent', parent_ids: ['73a27d8b-e267-47dc-887c-8f9a2a2f3e1e'], child_ids: [], taggings: [{ oracle_id: 'd', weight: 'median' }] },
+], new Set(['c', 'd']));
+assert.deepEqual(stationTempSig, { c: ['station-temp'], d: ['station-temp'] });
 const untapSig = tagGroupMap(TAG_SIGNAL_GROUPS.filter((g) => g.name === 'untapper-land' || g.name === 'ritual-untap'), [
   { id: 'u1', slug: 'untapper-land', parent_ids: [], child_ids: ['u2'], taggings: [{ oracle_id: 'a', weight: 'median' }] },
   { id: 'u2', slug: 'untapper-permanent', parent_ids: ['u1'], child_ids: [], taggings: [{ oracle_id: 'b', weight: 'median' }] },
