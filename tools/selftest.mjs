@@ -99,6 +99,12 @@ has(card('', { t: 'Artifact — Equipment', k: ['For Mirrodin!', 'Equip'] }), 'r
 has(card('Its controller manifests the top card of their library.', { k: ['Manifest'] }), 'r1-face');
 has(card('X', { k: ['Plainscycling'] }), 'r2-search');
 not(card('', { t: 'Creature — Eldrazi', k: ['Battle Cannon'] }), 'r1-type');
+not(card('Boros Charm deals 4 damage to target player or planeswalker.'), 'r1-type');
+not(card('Destroy target creature or planeswalker.'), 'r1-type');
+not(card('Deals 4 damage divided as you choose among any number of target creatures and/or planeswalkers.'), 'r1-type');
+has(card('Destroy target planeswalker.'), 'r1-type');
+has(card('Each opponent sacrifices a planeswalker of their choice.'), 'r1-type');
+has(card('', { t: 'Legendary Planeswalker — Jace' }), 'r1-type');
 assert.equal(classify(card('Choose two target creature cards in your graveyard. Return them to your hand.')).modal, false);
 
 // Keyword and tag-signal replacements.

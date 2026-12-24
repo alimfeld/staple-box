@@ -405,7 +405,8 @@ export function classify(card, signals = null) {
   if (hasKw('suspend') || tagOnly(['suspend'], () => /\bsuspend\b/i.test(allText))) add('r1-suspend', '§1', 'uses suspend');
   if (tagOnly(['dice'], () => /\bcoin\b|\bdice\b|\bd\d+\b|\broll\s+(?:a|one|two|three|\d+)\s+(?:d\d+|six-sided die|die)\b/i.test(text))) add('r1-dice', '§1', 'flips coins or rolls dice');
   if (tagOnly(['marker'], () => /\b(?:stickers?|attractions?|contraptions?|emblems?|markers?|tickets?|planechase|scheme|vanguard)\b/i.test(text))) add('r1-marker', '§1', 'needs another accessory');
-  const refText = kw.reduce((s, k) => s.replace(new RegExp(`\\b${escapeRe(k)}\\b`, 'gi'), ' '), text);
+  const refText = kw.reduce((s, k) => s.replace(new RegExp(`\\b${escapeRe(k)}\\b`, 'gi'), ' '), text)
+    .replace(/(?:and\/)?or\s+(?:planeswalkers?|sagas?|rooms?|battles?)\b/gi, ' ');
   const excludedTypeRef = /\b(?:planeswalkers?|sagas?|rooms?|battles?)\b/i;
   if (excludedTypeRef.test(type) || excludedTypeRef.test(refText)) add('r1-type', '§1', 'references an excluded card type');
 
