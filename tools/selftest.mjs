@@ -1,7 +1,7 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
 import { classify, themeTags, stripReminder, TAG_SIGNAL_GROUPS } from './rules.mjs';
-import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity, cubeIncludedInPopularity, normalizeGuildKey, normalizeTripleKey } from './lib.mjs';
+import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity, cubeIncludedInPopularity, normalizeGuildKey, normalizeTripleKey, percentBounds, sliceBands, structureChecks, sliceTagOf } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c, signals = []) => classify(c, signals).flags.map((f) => f.id);
@@ -189,12 +189,51 @@ assert.equal(groupOfColors(['U', 'W']), 'M:WU');
 assert.equal(pairKey('U', 'W'), 'WU');
 assert.equal(groupOfColors(['W', 'U', 'B']), 'X:WUB');
 
-const cfg = { total: 180, structure: { creaturesMin: 82, creaturesMax: 94 }, cube: { maxAgeYears: 1 }, station: { basics: ['a'], duals: ['b'] } };
+const cfg = {
+  sizes: [180, 360, 450],
+  structure: {
+    creatures: { min: 0.5, max: 0.5 },
+    colors: { W: { min: 0.1389, max: 0.1667 } },
+    colorless: { min: 0.0556, max: 0.1111 },
+    multicolor: { min: 0.1111, max: 0.1667 },
+  },
+  cube: { maxAgeYears: 1 },
+  station: { basics: ['a'], duals: ['b'] },
+};
 assert.deepEqual(validateConfig(cfg), []);
-assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 82, creaturesMax: 200 } }).length);
-assert.ok(validateConfig({ ...cfg, structure: { creaturesMin: 94, creaturesMax: 82 } }).length);
-assert.ok(validateConfig({ ...cfg, total: 0 }).length);
+assert.ok(validateConfig({ ...cfg, sizes: [] }).length);
+assert.ok(validateConfig({ ...cfg, sizes: [0] }).length);
+assert.ok(validateConfig({ ...cfg, sizes: [180, 180] }).length);
+assert.ok(validateConfig({ ...cfg, sizes: [360, 180] }).length);
+assert.ok(validateConfig({ ...cfg, structure: { creatures: { min: 0.6, max: 0.4 } } }).length);
+assert.ok(validateConfig({ ...cfg, structure: { creatures: { min: 0.5, max: 1.2 } } }).length);
+assert.ok(validateConfig({ ...cfg, structure: { creatures: { min: 0.5, max: 0.5 }, colors: { X: { min: 0, max: 1 } } } }).length);
+assert.ok(validateConfig({ ...cfg, structure: { ...cfg.structure, colorless: { min: 0.2, max: 0.1 } } }).length);
+assert.ok(validateConfig({ ...cfg, structure: { ...cfg.structure, guilds: { ZZ: { min: 0, max: 1 } } } }).length);
+assert.ok(validateConfig({ ...cfg, structure: { ...cfg.structure, guilds: { WU: { min: 0, max: 0.1 }, UW: { min: 0, max: 0.1 } } } }).length);
+assert.deepEqual(validateConfig({ ...cfg, structure: { ...cfg.structure, triples: { WUB: { min: 0, max: 0.1 } } } }), []);
 assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 0 } }).length);
+
+// Percentage bounds round per cube size; slices are derived from the configured sizes.
+assert.deepEqual(percentBounds({ min: 0.1389, max: 0.1667 }, 180), { min: 25, max: 30 });
+assert.deepEqual(percentBounds({ min: 0.1389, max: 0.1667 }, 360), { min: 50, max: 60 });
+assert.deepEqual(percentBounds({ min: 0.1389, max: 0.1667 }, 450), { min: 63, max: 75 });
+const bands = sliceBands([180, 360, 450]);
+assert.deepEqual(bands.map((b) => b.tag), ['slice-1-180', 'slice-181-360', 'slice-361-450']);
+assert.deepEqual(bands.map((b) => b.count), [180, 180, 90]);
+assert.equal(sliceTagOf({ tags: 'foo, slice-181-360' }, bands), 'slice-181-360');
+assert.equal(sliceTagOf({ tags: '' }, bands), null);
+const checks = structureChecks(cfg.structure, 180);
+const chk = (label) => checks.find((c) => c.label === label);
+assert.deepEqual([chk('creatures').min, chk('creatures').max], [90, 90]);
+assert.deepEqual([chk('color W').min, chk('color W').max], [25, 30]);
+assert.deepEqual([chk('colorless').min, chk('colorless').max], [10, 20]);
+assert.deepEqual([chk('multicolor').min, chk('multicolor').max], [20, 30]);
+assert.equal(chk('creatures').match({ t: 'Creature — Human' }), true);
+assert.equal(chk('creatures').match({ t: 'Instant' }), false);
+assert.equal(chk('color W').match({}, 'W'), true);
+assert.equal(chk('color W').match({}, 'U'), false);
+
 const landlessCfg = { ...cfg, cube: { maxAgeYears: 1, landlessOnly: true, minCards: 90, minFollowing: 0 } };
 assert.deepEqual(validateConfig(landlessCfg), []);
 assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, landlessOnly: 'yes' } }).length);
@@ -217,21 +256,6 @@ assert.equal(normalizeGuildKey('WW'), null);
 assert.equal(normalizeTripleKey('GWU'), 'WUG');
 assert.equal(normalizeTripleKey('RGW'), 'WRG');
 assert.equal(normalizeTripleKey('WWU'), null);
-const boundedCfg = { ...cfg, structure: { ...cfg.structure, colors: { W: { min: 20, max: 30 } }, guilds: { WU: { min: 2, max: 2 } } } };
-assert.deepEqual(validateConfig(boundedCfg), []);
-assert.deepEqual(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, multicolor: { min: 20, max: 30 } } }), []);
-assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, multicolor: { min: 30, max: 20 } } }).length);
-assert.deepEqual(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, colorless: { min: 8, max: 8 } } }), []);
-assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, colors: { C: { min: 8, max: 8 } } } }).length);
-assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, colorless: { min: 9, max: 8 } } }).length);
-assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, colors: { X: { min: 1, max: 2 } } } }).length);
-assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, colors: { W: { min: 31, max: 30 } } } }).length);
-assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, guilds: { ZZ: { min: 1, max: 1 } } } }).length);
-assert.ok(validateConfig({ ...boundedCfg, structure: { ...boundedCfg.structure, guilds: { WU: { min: 2, max: 2 }, UW: { min: 1, max: 1 } } } }).length);
-const tripleCfg = { ...boundedCfg, structure: { ...boundedCfg.structure, triples: { WUB: { min: 0, max: 1 } } } };
-assert.deepEqual(validateConfig(tripleCfg), []);
-assert.ok(validateConfig({ ...tripleCfg, structure: { ...tripleCfg.structure, triples: { WWU: { min: 0, max: 1 } } } }).length);
-assert.ok(validateConfig({ ...tripleCfg, structure: { ...tripleCfg.structure, triples: { WUB: { min: 0, max: 1 }, BUW: { min: 0, max: 1 } } } }).length);
 
 const pr = (x) => ({ released_at: '2024-01-01', promo: false, variation: false, border_color: 'black', frame_effects: [], full_art: false, collector_number: '1', set: 's', ...x });
 assert.ok(earlierPrinting(pr({ released_at: '1993-08-05', collector_number: '286', set: 'lea' }), pr({ released_at: '2019-07-12', collector_number: '337', set: 'm20' })));

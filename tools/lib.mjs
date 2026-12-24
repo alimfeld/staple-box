@@ -196,21 +196,72 @@ export function cubeFilterNote(f) {
   return parts.length ? parts.join(', ') + ', ' : '';
 }
 
+// Percentage structure bounds for a cube size: counts are rounded per size.
+export function percentBounds(range, size) {
+  return { min: Math.round(range.min * size), max: Math.round(range.max * size) };
+}
+
+// Consecutive slices derived from the configured cube sizes; the tag carries the range.
+export function sliceBands(sizes) {
+  let prev = 0;
+  return sizes.map((end) => {
+    const start = prev + 1;
+    prev = end;
+    return { start, end, count: end - start + 1, tag: `slice-${start}-${end}` };
+  });
+}
+
+// All structure constraints for a checkpoint size, each with integer count bounds.
+export function structureChecks(structure, size) {
+  const checks = [];
+  const add = (label, match, lim) => {
+    if (!lim) return;
+    const { min, max } = percentBounds(lim, size);
+    checks.push({ label, match, min, max });
+  };
+  add('creatures', (card) => isCreature(card), structure.creatures);
+  for (const [c, lim] of Object.entries(structure.colors || {})) add(`color ${c}`, (card, group) => group === c, lim);
+  add('colorless', (card, group) => group === 'C', structure.colorless);
+  add('multicolor', (card, group) => group.startsWith('M:') || group.startsWith('X:'), structure.multicolor);
+  for (const [key, lim] of Object.entries(structure.guilds || {})) {
+    const pair = normalizeGuildKey(key) || key;
+    add(`guild ${pair}`, (card, group) => group === `M:${pair}`, lim);
+  }
+  for (const [key, lim] of Object.entries(structure.triples || {})) {
+    const triple = normalizeTripleKey(key) || key;
+    add(`triple ${triple}`, (card, group) => group === `X:${triple}`, lim);
+  }
+  return checks;
+}
+
+// Cube Cobra tags are comma/space separated; find the slice tag on a CSV row.
+export function sliceTagOf(row, bands) {
+  const tags = String(row.tags || '').split(/[\s,]+/).filter(Boolean);
+  return bands.find((b) => tags.includes(b.tag))?.tag || null;
+}
+
 export function validateConfig(c) {
   const errs = [];
-  if (!Number.isInteger(c.total) || c.total < 1) errs.push('total must be a positive integer');
-  if (!c.structure || !Number.isInteger(c.structure.creaturesMin) || !Number.isInteger(c.structure.creaturesMax) || c.structure.creaturesMin < 0 || c.structure.creaturesMax < c.structure.creaturesMin || (Number.isInteger(c.total) && c.structure.creaturesMax > c.total)) errs.push('structure creature range invalid');
-  if (!c.cube || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
-  const rangeOk = (v) => v && Number.isInteger(v.min) && Number.isInteger(v.max) && v.min >= 0 && v.max >= v.min;
+  if (!Array.isArray(c.sizes) || !c.sizes.length) errs.push('sizes must be a non-empty array of positive integers');
+  else {
+    for (let i = 0; i < c.sizes.length; i++) {
+      const n = c.sizes[i];
+      if (!Number.isInteger(n) || n < 1) errs.push('sizes must contain positive integers');
+      else if (i && n <= c.sizes[i - 1]) errs.push('sizes must be strictly increasing');
+    }
+  }
+  if (!c.structure || typeof c.structure !== 'object') errs.push('structure required');
+  const pctOk = (v) => v && Number.isFinite(v.min) && Number.isFinite(v.max) && v.min >= 0 && v.max <= 1 && v.min <= v.max;
+  if (!pctOk(c.structure?.creatures)) errs.push('structure.creatures requires percentage min <= max in 0..1');
   if (c.structure?.colors !== undefined) {
     if (!c.structure.colors || typeof c.structure.colors !== 'object' || Array.isArray(c.structure.colors)) errs.push('structure.colors must be an object');
     else for (const [k, v] of Object.entries(c.structure.colors)) {
       if (!COLORS.includes(k)) errs.push(`structure.colors invalid color: ${k}`);
-      else if (!rangeOk(v)) errs.push(`structure.colors.${k} requires non-negative integer min <= max`);
+      else if (!pctOk(v)) errs.push(`structure.colors.${k} requires percentage min <= max in 0..1`);
     }
   }
-  if (c.structure?.colorless !== undefined && !rangeOk(c.structure.colorless)) errs.push('structure.colorless requires non-negative integer min <= max');
-  if (c.structure?.multicolor !== undefined && !rangeOk(c.structure.multicolor)) errs.push('structure.multicolor requires non-negative integer min <= max');
+  if (c.structure?.colorless !== undefined && !pctOk(c.structure.colorless)) errs.push('structure.colorless requires percentage min <= max in 0..1');
+  if (c.structure?.multicolor !== undefined && !pctOk(c.structure.multicolor)) errs.push('structure.multicolor requires percentage min <= max in 0..1');
   for (const [field, normalize, noun] of [['guilds', normalizeGuildKey, 'guild'], ['triples', normalizeTripleKey, 'triple']]) {
     if (c.structure?.[field] === undefined) continue;
     const map = c.structure[field];
@@ -220,10 +271,18 @@ export function validateConfig(c) {
       const normKey = normalize(k);
       if (!normKey) errs.push(`structure.${field} invalid ${noun}: ${k}`);
       else if (seen.has(normKey)) errs.push(`structure.${field} duplicate ${noun}: ${normKey}`);
-      else if (!rangeOk(v)) errs.push(`structure.${field}.${k} requires non-negative integer min <= max`);
+      else if (!pctOk(v)) errs.push(`structure.${field}.${k} requires percentage min <= max in 0..1`);
       if (normKey) seen.add(normKey);
     }
   }
+  if (!errs.length) {
+    for (const size of c.sizes) {
+      for (const ch of structureChecks(c.structure, size)) {
+        if (ch.min > ch.max) errs.push(`structure.${ch.label} rounds to ${ch.min}-${ch.max} at size ${size}`);
+      }
+    }
+  }
+  if (!c.cube || !(c.cube.maxAgeYears > 0)) errs.push('cube filters invalid');
   if (c.cube && c.cube.landlessOnly !== undefined && typeof c.cube.landlessOnly !== 'boolean') errs.push('cube landlessOnly must be boolean');
   if (c.cube && c.cube.minCards !== undefined && (!Number.isInteger(c.cube.minCards) || c.cube.minCards < 1)) errs.push('cube minCards must be a positive integer');
   if (c.cube && c.cube.maxCards !== undefined && (!Number.isInteger(c.cube.maxCards) || c.cube.maxCards < 1)) errs.push('cube maxCards must be a positive integer');

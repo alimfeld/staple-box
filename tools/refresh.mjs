@@ -122,8 +122,8 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
   }
   if (!activeCubes) throw new Error('no active cubes matched the config filters');
 
-  // Cache cutoff scales with the pool we build: keep the top 5x cards, plus current/override names.
-  const candidateLimit = config.total * 6;
+  // Cache cutoff scales with the largest cube we build: keep the top 6x its size, plus current/override names.
+  const candidateLimit = Math.max(...config.sizes) * 6;
   const qualified = new Set(Object.entries(counts)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, candidateLimit)

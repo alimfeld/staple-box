@@ -1,37 +1,39 @@
 {
-  "total": 180,
+  "sizes": [180, 360, 450],
   "structure": {
-    "creaturesMin": 90,
-    "creaturesMax": 90,
+    "creatures": {
+      "min": 0.5,
+      "max": 0.5
+    },
     "colors": {
       "W": {
-        "min": 25,
-        "max": 30
+        "min": 0.1389,
+        "max": 0.1667
       },
       "U": {
-        "min": 25,
-        "max": 30
+        "min": 0.1389,
+        "max": 0.1667
       },
       "B": {
-        "min": 25,
-        "max": 30
+        "min": 0.1389,
+        "max": 0.1667
       },
       "R": {
-        "min": 25,
-        "max": 30
+        "min": 0.1389,
+        "max": 0.1667
       },
       "G": {
-        "min": 25,
-        "max": 30
+        "min": 0.1389,
+        "max": 0.1667
       }
     },
     "colorless": {
-      "min": 10,
-      "max": 20
+      "min": 0.0556,
+      "max": 0.1111
     },
     "multicolor": {
-      "min": 20,
-      "max": 30
+      "min": 0.1111,
+      "max": 0.1667
     }
   },
   "cube": {

@@ -14,7 +14,7 @@ const row = csv.rows.find((r) => norm(r.name) === norm(query));
 const cardOverrides = overridesFor(overrides, query);
 
 console.log(`Card: ${card?.n || query}`);
-if (row) console.log(`CSV: ${row.board}${row.maybeboard === 'true' ? ' (maybeboard)' : ''} | Color=${row.Color || '—'} | Set=${row.Set} ${row['Collector Number']}`);
+if (row) console.log(`CSV: ${row.board}${row.tags ? ` (${row.tags})` : ''} | Color=${row.Color || '—'} | Set=${row.Set} ${row['Collector Number']}`);
 else console.log('CSV: not in the card list');
 if (!row || row.board === 'mainboard') {
   if (!card) {

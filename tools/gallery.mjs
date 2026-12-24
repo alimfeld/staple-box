@@ -3,10 +3,10 @@ import { writeFileSync } from 'node:fs';
 import {
   ROOT, readCsv, loadConfig, loadCache, loadOverrides, overridesFor, resolveFlags,
   stapleInfo, mainboardRows, fixedStationRows, norm, BALANCE,
-  isCreature, classifyCard, comparePopularity,
+  isCreature, classifyCard, comparePopularity, sliceBands, sliceTagOf,
 } from './lib.mjs';
 import { cardType } from './rules.mjs';
-import { runAudit } from './audit.mjs';
+import { runAudit, summarizeCards } from './audit.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
@@ -23,9 +23,12 @@ const GUILD_MAP = { WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: '
 const SHARD_MAP = { WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur' };
 const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless'];
 const CARD_CATEGORIES = CATEGORIES;
-const TABS = ['Mainboard', 'Maybeboard', 'Missed', 'Overrides', 'Lands'];
+const TABS = ['Mainboard', 'Missed', 'Overrides', 'Lands'];
 const STATS_SUB = 'Stats';
-const TOP_N = 180;
+const bands = sliceBands(config.sizes);
+const bandByTag = new Map(bands.map((b, i) => [b.tag, { ...b, index: i, label: `${b.start}–${b.end}` }]));
+const slices = bands.map((b) => ({ tag: b.tag, label: `${b.start}–${b.end}`, count: b.count }));
+const maxSize = config.sizes[config.sizes.length - 1];
 
 function subtypeOf(type, colors) {
   if (colors.length > 1) {
@@ -79,6 +82,8 @@ const mainRows = mainboardRows(rows);
 const stationRows = fixedStationRows(rows);
 const mainNames = new Set(mainRows.map((r) => norm(r.name)));
 const stationNames = new Set(stationRows.map((r) => norm(r.name)));
+const selectedCards = mainRows.map((r) => cache.byName.get(norm(r.name))).filter(Boolean);
+const weakestSelected = selectedCards.reduce((w, c) => (!w || comparePopularity(c, w, cache.stats) > 0 ? c : w), null);
 
 function rowDisplay(r, info) {
   const cached = cache.byName.get(norm(r.name));
@@ -88,8 +93,12 @@ function rowDisplay(r, info) {
   const category = categoryOf(type, colors);
   const set = (r.Set || '').trim();
   const num = (r['Collector Number'] || '').trim();
+  const tag = sliceTagOf(r, bands);
+  const band = tag ? bandByTag.get(tag) : null;
   return {
     name: r.name,
+    slice: tag,
+    sliceLabel: band ? band.label : '',
     category,
     subgroup: subtypeOf(type, colors),
     color: colors.join('') || (category === 'Lands' ? 'L' : 'C'),
@@ -161,11 +170,12 @@ const popularity = (a, b) => comparePopularity(a.card, b.card, cache.stats);
 const legalAll = candidatePool.filter((r) => !r.land && r.activeCount === 0).sort(popularity);
 const blockedAll = candidatePool.filter((r) => !r.land && r.activeCount > 0).sort(popularity);
 // Excluded cards keep their ranked slot and are marked, so their would-be placement is visible.
-const maybeCards = legalAll.filter((r) => !r.included && !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => cacheDisplay(r.card));
-const missedCards = blockedAll.filter((r) => !mainNames.has(norm(r.card.n))).slice(0, TOP_N).map((r) => {
+// Missed: every hard-rule-blocked nonland staple that outranks the weakest selected card in the largest cube.
+const missedCards = (weakestSelected ? blockedAll.filter((r) => !mainNames.has(norm(r.card.n)) && comparePopularity(r.card, weakestSelected, cache.stats) < 0) : []).map((r) => {
   const d = cacheDisplay(r.card);
   d.flags = [];
   d.ruleRow = true;
+  d.rules = [...new Set(d.active.map((f) => f.rule))];
   return d;
 });
 
@@ -178,20 +188,19 @@ function overrideStatus(o) {
   const acts = new Set(overridesFor(overrides, o.card).map((x) => x.action));
   if (o.action === 'include') {
     if (acts.has('exclude')) return 'conflict: include + exclude';
-    return mainNames.has(key) ? 'in Mainboard (pinned by include override)' : 'not in Mainboard — run plan.mjs --write';
+    return mainNames.has(key) ? 'in Mainboard (rules waived by include override)' : 'not in Mainboard — rules waived, outranked in the pool';
   }
   if (mainNames.has(key)) return 'conflict: excluded card is still in Mainboard';
   const rec = recByName.get(key);
   if (!rec) return 'excluded — not an eligible staple candidate';
   if (rec.land) return 'excluded — lands are never in the Battle Box';
   if (rec.activeCount > 0) {
-    const i = blockedAll.findIndex((x) => norm(x.card.n) === key);
-    return i >= 0 && i < TOP_N ? `excluded — would be Missed #${i + 1}` : `excluded — rule-blocked (outside Missed top ${TOP_N})`;
+    const outranks = weakestSelected && comparePopularity(card, weakestSelected, cache.stats) < 0;
+    return outranks ? 'excluded — would be Missed' : 'excluded — rule-blocked (does not outrank the largest cube)';
   }
   const i = legalAll.findIndex((x) => norm(x.card.n) === key);
-  if (i >= 0 && i < config.total) return `excluded — would be Mainboard #${i + 1}`;
-  if (i >= 0 && i < config.total + TOP_N) return `excluded — would be Maybeboard #${i - config.total + 1}`;
-  return `excluded — outside Mainboard/Maybeboard top ${TOP_N}`;
+  if (i >= 0 && i < maxSize) return `excluded — would rank in the ${maxSize}-card pool`;
+  return `excluded — outside the top ${maxSize} by staple share`;
 }
 const overrideCards = [];
 const seenOverrides = new Set();
@@ -212,7 +221,17 @@ for (const o of overrides) {
 const audit = runAudit();
 const WARNING_GROUPS = ['Plan', 'Overrides', 'Rules', 'Color', 'Balance'];
 const warningItems = audit.warnings;
-const stats = { summary: audit.summary, errors: audit.errors, warnings: warningItems, plan: audit.plan };
+// Stats for every non-empty slice subset, so the Stats sub-tab follows the slice checkboxes.
+const sliceSummaries = {};
+for (let mask = 1; mask < (1 << bands.length); mask++) {
+  const tags = bands.filter((_, i) => (mask >> i) & 1).map((b) => b.tag);
+  const subsetCards = mainRows
+    .filter((r) => tags.includes(sliceTagOf(r, bands)))
+    .map((r) => cache.byName.get(norm(r.name)))
+    .filter(Boolean);
+  sliceSummaries[tags.join('|')] = summarizeCards(subsetCards, cache, config, overrides);
+}
+const stats = { summaries: sliceSummaries, errors: audit.errors, warnings: warningItems, plan: audit.plan };
 
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const html = `<!doctype html>
@@ -230,7 +249,11 @@ const html = `<!doctype html>
   h1 { margin: 0; font-size: 16px; margin-right: auto; }
   input[type=search] { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); min-width: 200px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
-  .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .subfilters { position: sticky; top: var(--header-h, 0px); z-index: 1; background: var(--bg); padding: 8px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; align-items: center; }
+  .checks label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .checks-title { color: var(--muted); font-size: 13px; }
   .tab { border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
   .tab.active { border-color: currentColor; font-weight: 600; }
   main { padding: 0 16px 40px; }
@@ -312,7 +335,6 @@ const html = `<!doctype html>
 <script>
 const CARDS = ${json(cards)};
 const STATION = ${json(stationCards)};
-const MAYBE = ${json(maybeCards)};
 const MISSED = ${json(missedCards)};
 const OVERRIDE_CARDS = ${json(overrideCards)};
 const STATS = ${json(stats)};
@@ -325,6 +347,8 @@ const WUBRG = ${json(WUBRG)};
 const COLOR_NAMES = ${json(COLOR_NAMES)};
 const MANA_COLORS = ${json(MANA_COLORS)};
 const TABS = ${json(TABS)};
+const SLICES = ${json(slices)};
+const MISSED_RULES = ${json([...new Set(missedCards.flatMap((c) => c.rules))].sort((a, b) => ['Setup', '§1', '§2', '§3'].indexOf(a) - ['Setup', '§1', '§2', '§3'].indexOf(b)))};
 const STATS_SUB = ${json(STATS_SUB)};
 const WARNING_GROUPS = ${json(WARNING_GROUPS)};
 const BAR_METRICS = [
@@ -337,7 +361,14 @@ for (const m of BAR_METRICS) {
   const vals = CARDS.map((c) => c.ratings && c.ratings[m.key]).filter((v) => typeof v === 'number');
   BAR_RANGE[m.key] = [Math.min(...vals), Math.max(...vals)];
 }
-const state = { tab: 'Mainboard', mainSub: 'All', maybeSub: 'All', missedSub: 'All', q: '' };
+const state = {
+  tab: 'Mainboard',
+  mainSub: 'All',
+  missedSub: 'All',
+  slices: new Set(SLICES.map((s) => s.tag)),
+  missedRules: new Set(MISSED_RULES),
+  q: '',
+};
 const root = document.getElementById('root');
 const tabsEl = document.getElementById('tabs');
 const qInput = document.getElementById('q');
@@ -383,9 +414,8 @@ function subgroupRank(c) {
 }
 
 function tabCount(id) {
-  if (id === 'Mainboard') return CARDS.filter(textMatch).length;
-  if (id === 'Maybeboard') return MAYBE.filter(textMatch).length;
-  if (id === 'Missed') return MISSED.filter(textMatch).length;
+  if (id === 'Mainboard') return CARDS.filter((c) => state.slices.has(c.slice) && textMatch(c)).length;
+  if (id === 'Missed') return MISSED.filter((c) => (c.rules || []).some((r) => state.missedRules.has(r)) && textMatch(c)).length;
   if (id === 'Lands') return STATION.filter(textMatch).length;
   return OVERRIDE_CARDS.filter(textMatch).length;
 }
@@ -400,7 +430,7 @@ function renderTabs() {
   }
 }
 
-function makeSubnav(items, current, counts, onPick) {
+function makeSubnav(parent, items, current, counts, onPick) {
   const nav = el('nav', 'subtabs');
   for (const item of items) {
     const label = item === STATS_SUB ? item : item + ' (' + counts(item) + ')';
@@ -409,18 +439,53 @@ function makeSubnav(items, current, counts, onPick) {
     b.onclick = () => onPick(item);
     nav.appendChild(b);
   }
-  root.appendChild(nav);
+  parent.appendChild(nav);
 }
 
-function renderSubList(list) {
-  const sub = state[state.tab === 'Maybeboard' ? 'maybeSub' : 'missedSub'];
-  const key = state.tab === 'Maybeboard' ? 'maybeSub' : 'missedSub';
-  makeSubnav(['All', ...CARD_CATEGORIES], sub, (item) => item === 'All' ? list.filter(textMatch).length : list.filter((c) => c.category === item && textMatch(c)).length, (item) => { state[key] = item; render(); });
-  const filtered = list.filter((c) => (sub === 'All' || c.category === sub) && textMatch(c));
+function renderChecks(list) {
+  const wrap = el('div', 'checks');
+  if (!list.length) return wrap;
+  for (const item of list) {
+    const label = el('label');
+    const cb = el('input');
+    cb.type = 'checkbox';
+    cb.checked = item.checked;
+    cb.onchange = () => { item.onToggle(cb.checked); render(); };
+    label.appendChild(cb);
+    label.appendChild(el('span', null, item.label));
+    if (item.title) label.title = item.title;
+    wrap.appendChild(label);
+  }
+  return wrap;
+}
+
+function renderSliceChecks() {
+  return renderChecks(SLICES.map((s) => ({
+    label: s.label + ' (' + (s.count || 0) + ')',
+    checked: state.slices.has(s.tag),
+    title: s.tag,
+    onToggle: (on) => { if (on) state.slices.add(s.tag); else state.slices.delete(s.tag); },
+  })));
+}
+
+function renderMissed() {
+  const sub = state.missedSub;
+  const bar = el('div', 'subfilters');
+  makeSubnav(bar, ['All', ...CARD_CATEGORIES], sub, (item) => MISSED.filter((c) => (item === 'All' || c.category === item) &&
+    (c.rules || []).some((r) => state.missedRules.has(r)) && textMatch(c)).length, (item) => { state.missedSub = item; render(); });
+  const ruleTitle = Object.fromEntries(RULE_COLUMNS.map((c) => [c.rule, c.title]));
+  bar.appendChild(renderChecks(MISSED_RULES.map((r) => ({
+    label: (ruleTitle[r] || r) + ' (' + MISSED.filter((c) => (c.rules || []).includes(r)).length + ')',
+    checked: state.missedRules.has(r),
+    onToggle: (on) => { if (on) state.missedRules.add(r); else state.missedRules.delete(r); },
+  }))));
+  root.appendChild(bar);
+  const filtered = MISSED.filter((c) => (sub === 'All' || c.category === sub) &&
+    (c.rules || []).some((r) => state.missedRules.has(r)) && textMatch(c));
   if (!filtered.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
   const sec = el('section');
-  sec.appendChild(el('h2', null, state.tab + ' — ' + filtered.length));
-  sec.appendChild(el('h3', null, 'Top ' + ${TOP_N} + ' by staple share' + (sub === 'All' ? '' : ' · ' + sub)));
+  sec.appendChild(el('h2', null, 'Missed — ' + filtered.length));
+  sec.appendChild(el('h3', null, 'All hard-rule-blocked staples above the weakest selected card' + (sub === 'All' ? '' : ' · ' + sub)));
   const grid = el('div', 'grid');
   for (const c of filtered) renderCard(c, grid);
   sec.appendChild(grid);
@@ -432,7 +497,7 @@ function renderLands() {
   if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
   const sec = el('section');
   sec.appendChild(el('h2', null, 'Lands (station, fixed) — ' + list.length));
-  sec.appendChild(el('h3', null, '${stationCards.length} fixed station entries, outside the ${config.total}-card Mainboard'));
+  sec.appendChild(el('h3', null, '${stationCards.length} fixed station entries, outside the configured sizes (${config.sizes.join(', ')})'));
   const grid = el('div', 'grid');
   for (const c of list) renderCard(c, grid);
   sec.appendChild(grid);
@@ -441,12 +506,15 @@ function renderLands() {
 
 function renderMainboard() {
   const sub = state.mainSub;
-  makeSubnav(['All', ...CATEGORIES, STATS_SUB], sub, (item) => {
+  const bar = el('div', 'subfilters');
+  makeSubnav(bar, ['All', ...CATEGORIES, STATS_SUB], sub, (item) => {
     if (item === STATS_SUB) return 0;
-    return CARDS.filter((c) => (item === 'All' || c.category === item) && textMatch(c)).length;
+    return CARDS.filter((c) => state.slices.has(c.slice) && (item === 'All' || c.category === item) && textMatch(c)).length;
   }, (item) => { state.mainSub = item; render(); });
+  bar.appendChild(renderSliceChecks());
+  root.appendChild(bar);
   if (sub === STATS_SUB) { renderStats(); return; }
-  const list = CARDS.filter((c) => (sub === 'All' || c.category === sub) && textMatch(c)).slice().sort((a, b) =>
+  const list = CARDS.filter((c) => state.slices.has(c.slice) && (sub === 'All' || c.category === sub) && textMatch(c)).slice().sort((a, b) =>
     CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
     subgroupRank(a) - subgroupRank(b) ||
     a.subgroup.localeCompare(b.subgroup) ||
@@ -479,11 +547,19 @@ function applyWarningAction(action) {
 }
 
 function renderStats() {
-  const s = STATS.summary;
+  const selected = SLICES.filter((s) => state.slices.has(s.tag));
+  const key = selected.map((s) => s.tag).join('|');
+  const sec = el('section', 'stats');
+  sec.appendChild(el('h2', null, 'Mainboard stats' + (selected.length ? ' — slices ' + selected.map((s) => s.label).join(', ') : '')));
+  if (!key) {
+    sec.appendChild(el('div', 'empty', 'Select at least one slice.'));
+    root.appendChild(sec);
+    return;
+  }
+  const s = STATS.summaries[key];
+  const selectedTotal = CARDS.filter((c) => state.slices.has(c.slice)).length;
   const total = s.mainCount || 1;
   const share = (n) => (n / total) * 100;
-  const sec = el('section', 'stats');
-  sec.appendChild(el('h2', null, 'Mainboard stats'));
 
   const kpis = el('div', 'kpi-grid');
   const kpi = (label, value, cls, onClick) => {
@@ -493,7 +569,7 @@ function renderStats() {
     n.appendChild(el('div', 'kpi-label', label));
     kpis.appendChild(n);
   };
-  kpi('Cards', s.mainCount + ' / ' + s.target);
+  kpi('Cards', s.mainCount + ' / ' + selectedTotal);
   kpi('Avg MV', s.avgMv);
   kpi('Creatures / Spells', s.structure.creatures + ' / ' + s.structure.spells);
   kpi('Median Elo', String(Math.round(s.power.median)));
@@ -642,6 +718,7 @@ function renderStats() {
   table.appendChild(tbody);
   sec.appendChild(table);
 
+  sec.appendChild(el('div', 'caption', 'Errors, warnings and plan status cover the full exported CSV.'));
   const warnTitle = el('h3', null, 'Warnings (' + STATS.warnings.length + ')');
   warnTitle.id = 'warnings';
   sec.appendChild(warnTitle);
@@ -676,7 +753,7 @@ function renderStats() {
     'Bars on cards: position within current Mainboard min–max, blue = low → red = high.',
     'Roles and theme tags are heuristic summaries.',
     'Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}.',
-    '${cards.length} library cards · ${stationCards.length} fixed station entries · Maybeboard/Missed = top ${TOP_N} by staple share (excluded cards keep their slot and are marked).',
+    '${cards.length} library cards across slices (${slices.map((s) => s.label).join(', ')}) · ${stationCards.length} fixed station entries · Missed = all hard-rule-blocked staples above the weakest selected card (excluded cards keep their slot and are marked).',
     'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (' + s.staple.filterNote + 'updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : ''),
   ]) aboutList.appendChild(el('li', null, line));
   about.appendChild(aboutList);
@@ -729,7 +806,7 @@ function renderCard(c, grid) {
   }
   const meta = el('div', 'meta');
   meta.appendChild(el('div', 'name', c.name));
-  meta.appendChild(el('div', 'sub', 'MV ' + c.cmc + ' · ' + (c.color || '—') + (c.print ? ' · ' + c.print : '') + (c.rarity ? ' · ' + c.rarity : '')));
+  meta.appendChild(el('div', 'sub', 'MV ' + c.cmc + ' · ' + (c.color || '—') + (c.print ? ' · ' + c.print : '') + (c.rarity ? ' · ' + c.rarity : '') + (c.sliceLabel ? ' · slice ' + c.sliceLabel : '')));
   meta.appendChild(el('div', 'sub', c.type));
   if (c.ratings) {
     const bars = el('div', 'bars');
@@ -804,12 +881,16 @@ function render() {
   renderTabs();
   root.textContent = '';
   if (state.tab === 'Mainboard') { renderMainboard(); return; }
-  if (state.tab === 'Maybeboard' || state.tab === 'Missed') { renderSubList(state.tab === 'Maybeboard' ? MAYBE : MISSED); return; }
+  if (state.tab === 'Missed') { renderMissed(); return; }
   if (state.tab === 'Lands') { renderLands(); return; }
   renderOverrides();
 }
 
 qInput.addEventListener('input', (e) => { state.q = e.target.value.trim(); render(); });
+const headerEl = document.querySelector('header');
+const syncHeaderH = () => document.documentElement.style.setProperty('--header-h', headerEl.offsetHeight + 'px');
+new ResizeObserver(syncHeaderH).observe(headerEl);
+syncHeaderH();
 render();
 </script>
 </body>
@@ -817,4 +898,4 @@ render();
 `;
 
 writeFileSync(out, html);
-console.log(`wrote ${out} (${cards.length} mainboard, ${maybeCards.length} maybeboard, ${missedCards.length} missed, ${overrideCards.length} overrides, ${audit.warnings.length} warnings)`);
+console.log(`wrote ${out} (${cards.length} mainboard in ${slices.length} slices, ${missedCards.length} missed, ${overrideCards.length} overrides, ${audit.warnings.length} warnings)`);
