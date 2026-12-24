@@ -1,5 +1,6 @@
 // Audit cube/cubecobra-import.csv against the rules (documented in cube/primer.md, implemented in rules.mjs).
 import { COLORS, PAIRS } from './rules.mjs';
+import { cubeFilterNote } from './lib.mjs';
 
 const TRIPLES = ['WUB','WUR','WUG','WBR','WBG','WRG','UBR','UBG','URG','BRG'];
 import { runAudit } from './audit.mjs';
@@ -10,7 +11,7 @@ const { errors, warnings, waivedLog, summary: s } = audit;
 
 console.log('=== Staple Box audit ===');
 console.log(`mainboard: ${s.mainCount} / ${s.target} | ${s.breakdown} | avg MV ${s.avgMv}`);
-const pop = s.staple.filters.landlessOnly ? `landless ≥${s.staple.filters.landlessMinCards ?? 90} cards, ` : '';
+const pop = cubeFilterNote(s.staple.filters);
 console.log(`staple snapshot: ${s.staple.activeCubes} active public cubes (${pop}updated within ${s.staple.filters.maxAgeYears}y), export ${s.staple.exportAt || '?'}`);
 console.log(`stats: removal ${s.roles.removal} | sweepers ${s.roles.sweepers} | counterspells ${s.roles.counterspells} | modal ${s.roles.modal} | multirole ${s.roles.multirole} | flex ${s.roles.flex} | draw2+ ${s.roles.draw2} | engines ${s.roles.engines} | 3-pip ${s.roles.pips3} | 4+ pips ${s.roles.pips4}`);
 console.log(`curve: ${s.curve.map((x) => `${x.mv}:${x.count}`).join(' ')}`);

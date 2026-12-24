@@ -1,6 +1,6 @@
 # The Staple Box
 
-The Staple Box is a 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple: it is played in active landless public Cube Cobra cubes (0 mainboard lands, at least 90 cards, updated within the last year).
+The Staple Box is a 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple: it is played in active landless public Cube Cobra cubes (0 mainboard lands, 100–540 cards, at least 1 follower, updated within the last two years).
 
 ## Setup
 
@@ -53,4 +53,4 @@ The 180-card library is filled purely by popularity across all colors and card t
 
 ## How the pool was chosen
 
-Every card had to pass the setup rules and hard rules §1–§3 above (guiding principles are advisory and never reject a card), have an ordinary paper printing, and be a staple of active landless public cubes (0 mainboard lands, at least 90 cards, updated within the last year). The remaining cards were ranked globally by how many active landless cubes play them, with alphabetical name only as the exact-tie breaker. Elo is an advisory display rating, never a selection criterion. The top 180 cards were taken, then the tool swapped cards by lowest popularity cost until the creature, per-color, colorless and multicolor bounds were met.
+Every card had to pass the setup rules and hard rules §1–§3 above (guiding principles are advisory and never reject a card), have an ordinary paper printing, and be a staple of active landless public cubes (0 mainboard lands, 100–540 cards, at least 1 follower, updated within the last two years; bounds in `config/config.json` `cube`). The remaining cards were ranked globally by how many active landless cubes play them, with alphabetical name only as the exact-tie breaker. Elo is an advisory display rating, never a selection criterion. The top 180 cards were taken, then the tool swapped cards by lowest popularity cost until the creature, per-color, colorless and multicolor bounds were met.

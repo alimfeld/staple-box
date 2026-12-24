@@ -35,9 +35,11 @@
     }
   },
   "cube": {
-    "maxAgeYears": 1,
+    "maxAgeYears": 2,
     "landlessOnly": true,
-    "landlessMinCards": 90
+    "minCards": 100,
+    "maxCards": 540,
+    "minFollowing": 1
   },
   "station": {
     "basics": [

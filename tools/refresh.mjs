@@ -7,7 +7,7 @@ import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import {
   ROOT, PATHS, loadConfig, loadOverrides, readCsv, writeJson, norm, tagGroupMap, tagConfigErrors, earlierPrinting,
-  cubeIncludedInPopularity,
+  cubeIncludedInPopularity, cubeFilterNote,
 } from './lib.mjs';
 import { TAG_SIGNAL_GROUPS } from './rules.mjs';
 
@@ -116,7 +116,7 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
       const oid = idxMap[idx];
       if (oid) seen.add(oid);
     }
-    if (!cubeIncludedInPopularity(config.cube, seen, landIds)) continue;
+    if (!cubeIncludedInPopularity(config.cube, seen, landIds, Array.isArray(cube.following) ? cube.following.length : 0)) continue;
     activeCubes++;
     for (const oid of seen) counts[oid] = (counts[oid] || 0) + 1;
   }
@@ -128,7 +128,7 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, candidateLimit)
     .map(([id]) => id));
-  const popNote = config.cube.landlessOnly ? ` (landless, min ${config.cube.landlessMinCards ?? 90} cards)` : '';
+  const popNote = ` (${cubeFilterNote(config.cube).replace(/, $/, '')})`;
   console.log(`active public cubes${popNote}: ${activeCubes}; cached top ${qualified.size} candidates (limit ${candidateLimit})`);
 
   const kept = [];

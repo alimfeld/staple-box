@@ -1,6 +1,6 @@
 # The Staple Box
 
-A 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple (played in active landless public Cube Cobra cubes: no mainboard lands, at least 90 cards, updated within the last year).
+A 180-card singleton Battle Box for two players: one shared spell-only library, no deck-building, no accessories. Every card is a cube staple (played in active landless public Cube Cobra cubes: no mainboard lands, 100–540 cards, at least 1 follower, updated within the last two years).
 
 The design rules, guidelines, setup, and default pool structure live in [`cube/primer.md`](cube/primer.md). The current list is `cube/cubecobra-import.csv`, ready to import into Cube Cobra.
 
@@ -8,7 +8,7 @@ The design rules, guidelines, setup, and default pool structure live in [`cube/p
 
 In short: rank every card purely by cube popularity, throw out anything that breaks the rules, has no paper printing, or is excluded, then fill all 180 slots globally with the best remaining cards, adjusting by lowest-cost swaps to satisfy the configured creature, color and guild bounds. Elo is an advisory display rating, never a selection criterion.
 
-1. **Popularity.** A card's staple share is the percentage of active landless public Cube Cobra cubes (0 mainboard lands, at least 90 cards, updated within the last year) that play it; `refresh.mjs` computes this from Cube Cobra's public export and caches the top `total * 6` cards plus the current list and overrides, so the cache cutoff scales with the pool size. The share is a display rating only; selection is pure ranking.
+1. **Popularity.** A card's staple share is the percentage of active landless public Cube Cobra cubes (0 mainboard lands, 100–540 cards, at least 1 follower, updated within the last two years — bounds live in `config/config.json` `cube`: `maxAgeYears`, `landlessOnly`, `minCards`, optional `maxCards`, `minFollowing`) that play it; `refresh.mjs` computes this from Cube Cobra's public export and caches the top `total * 6` cards plus the current list and overrides, so the cache cutoff scales with the pool size. The share is a display rating only; selection is pure ranking.
 2. **Hard filters.** A card must pass the setup rules and hard rules §1–§3 in `cube/primer.md`, have a paper English non-foil printing (Scryfall), and not be excluded in `config/overrides.json`. Hard-rule detection uses Scryfall keywords, layout/type/pips, existing Scryfall Tagger tag signals, and minimal oracle-text checks for tokens and bottom-of-library; cards with no match pass and are curated with `exclude` overrides. The guiding principles there are advisory for the maintainer, never filters: the audit's categories, roles and stats surface them, and you act on them with an `exclude` override. The CSV uses each card's earliest regular such printing (non-promo, non-variation, non-borderless, non-full/extended-art), falling back to alternate art only when no regular printing exists, so the imported cube and gallery share the canonical first-printing art. Overrides are `include` (pin a card in Mainboard and waive hard-rule rejection for that card, with the reason shown) or `exclude` (ban it), always with a reason.
 3. **Structure.** The pool fills all 180 slots in one global popularity ranking, then `plan.mjs` swaps cards by lowest popularity cost to satisfy the hard bounds in `config/config.json` (`structure`): creature density (90 creatures), per-color min/max for W/U/B/R/G (currently 25–30 each), overall `colorless` (currently 10–20), and overall `multicolor` (currently 20–30). Optional per-guild min/max (`guilds`, canonical pairs like `WU`, `GW`, `RW`) and per-triple min/max (`triples`, like `WUB`, `WRG`, `UBG`) are supported but currently unconfigured; unconfigured groups are left unconstrained. `plan.mjs` refuses to write on conflicts, and `check.mjs` errors if the list drifts. Every run re-ranks the full legal staple pool by raw staple share descending, with alphabetical name only as the exact-tie breaker. `node tools/plan.mjs` proposes the cuts and additions; `--write` applies them.
 4. **Balance (advisory).** `check.mjs` warns when the per-color average Elo spread exceeds 150 or when a card sits more than 200 Elo above the pool median. Colors without a configured min/max fall back to a 12–40 advisory warning. These warnings never cut or add cards; use `config/overrides.json` if you decide to act.
@@ -70,7 +70,7 @@ make selftest                   # same as node tools/selftest.mjs
 
 Every library card in `cube/gallery.html` shows the three ratings and any per-card flags (including a Power outlier badge):
 
-- **Staple** — share of active landless public cubes, shown as a raw percentage.
+- **Staple** — share of active landless public cubes (100–540 cards, ≥1 follower, ≤2y), shown as a raw percentage.
 - **Power** — Cube Cobra Elo from `export/simpleCardDict.json`, shown raw (1200 baseline, 1300 typical staple, 1500+ strong).
 - **Sets** — number of distinct paper English sets the card was printed in (Scryfall `default_cards`), promo sets not counted separately from their set, shown raw.
 

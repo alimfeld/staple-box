@@ -175,12 +175,25 @@ export function loadConfig() {
   return config;
 }
 
-// Popularity population filter: optionally only landless cubes of a minimum size.
-export function cubeIncludedInPopularity(filter, oids, landIds) {
-  if (!filter?.landlessOnly) return true;
-  if (oids.size < (filter.landlessMinCards ?? 90)) return false;
-  for (const oid of oids) if (landIds.has(oid)) return false;
+// Popularity population filter: card-count, follower, and optional landless bounds.
+export function cubeIncludedInPopularity(filter, oids, landIds, following = 0) {
+  if (!filter) return true;
+  if (filter.minCards !== undefined && oids.size < filter.minCards) return false;
+  if (filter.maxCards !== undefined && oids.size > filter.maxCards) return false;
+  if (filter.minFollowing !== undefined && following < filter.minFollowing) return false;
+  if (filter.landlessOnly) for (const oid of oids) if (landIds.has(oid)) return false;
   return true;
+}
+
+export function cubeFilterNote(f) {
+  const parts = [];
+  if (f.landlessOnly) parts.push('landless');
+  if (f.minCards !== undefined || f.maxCards !== undefined) {
+    const lo = f.minCards ?? 0;
+    parts.push(f.maxCards !== undefined ? `${lo}–${f.maxCards} cards` : `≥${lo} cards`);
+  }
+  if (f.minFollowing > 0) parts.push(`≥${f.minFollowing} followers`);
+  return parts.length ? parts.join(', ') + ', ' : '';
 }
 
 export function validateConfig(c) {
@@ -212,7 +225,10 @@ export function validateConfig(c) {
     }
   }
   if (c.cube && c.cube.landlessOnly !== undefined && typeof c.cube.landlessOnly !== 'boolean') errs.push('cube landlessOnly must be boolean');
-  if (c.cube && c.cube.landlessMinCards !== undefined && (!Number.isInteger(c.cube.landlessMinCards) || c.cube.landlessMinCards < 1)) errs.push('cube landlessMinCards must be a positive integer');
+  if (c.cube && c.cube.minCards !== undefined && (!Number.isInteger(c.cube.minCards) || c.cube.minCards < 1)) errs.push('cube minCards must be a positive integer');
+  if (c.cube && c.cube.maxCards !== undefined && (!Number.isInteger(c.cube.maxCards) || c.cube.maxCards < 1)) errs.push('cube maxCards must be a positive integer');
+  if (c.cube && Number.isInteger(c.cube.minCards) && Number.isInteger(c.cube.maxCards) && c.cube.maxCards < c.cube.minCards) errs.push('cube maxCards must be >= minCards');
+  if (c.cube && c.cube.minFollowing !== undefined && (!Number.isInteger(c.cube.minFollowing) || c.cube.minFollowing < 0)) errs.push('cube minFollowing must be a non-negative integer');
   if (!c.station || !Array.isArray(c.station.basics) || !Array.isArray(c.station.duals)) errs.push('station basics/duals arrays required');
   return errs;
 }
