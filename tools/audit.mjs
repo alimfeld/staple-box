@@ -5,7 +5,7 @@ import {
   ROOT, loadConfig, loadOverrides, loadCache, readCsv, overridesFor,
   resolveFlags, mainboardRows, fixedStationRows, groupOfRow,
   norm, structureCounts, eloSummary, BALANCE, normalizeGuildKey, normalizeTripleKey,
-  classifyCard, cardSignals,
+  classifyCard, cardSignals, cubeFilterNote,
 } from './lib.mjs';
 import { themeTags, THEMES, COLORS, PAIRS } from './rules.mjs';
 
@@ -223,6 +223,7 @@ export function runAudit({ checkPlan = true } = {}) {
         activeCubes: cache.stats.activeCubes,
         candidateLimit: cache.stats.candidateLimit,
         filters: cache.stats.filters,
+        filterNote: cubeFilterNote(cache.stats.filters),
         exportAt: cache.stats.exportAt || cache.stats.cubeDataLastModified || null,
         generatedAt: cache.generatedAt || null,
       },
