@@ -192,10 +192,12 @@ export function validateConfig(c) {
   if (c.structure?.colors !== undefined) {
     if (!c.structure.colors || typeof c.structure.colors !== 'object' || Array.isArray(c.structure.colors)) errs.push('structure.colors must be an object');
     else for (const [k, v] of Object.entries(c.structure.colors)) {
-      if (![...COLORS, 'C'].includes(k)) errs.push(`structure.colors invalid color: ${k}`);
+      if (!COLORS.includes(k)) errs.push(`structure.colors invalid color: ${k}`);
       else if (!rangeOk(v)) errs.push(`structure.colors.${k} requires non-negative integer min <= max`);
     }
   }
+  if (c.structure?.colorless !== undefined && !rangeOk(c.structure.colorless)) errs.push('structure.colorless requires non-negative integer min <= max');
+  if (c.structure?.multicolor !== undefined && !rangeOk(c.structure.multicolor)) errs.push('structure.multicolor requires non-negative integer min <= max');
   for (const [field, normalize, noun] of [['guilds', normalizeGuildKey, 'guild'], ['triples', normalizeTripleKey, 'triple']]) {
     if (c.structure?.[field] === undefined) continue;
     const map = c.structure[field];

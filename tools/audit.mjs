@@ -105,9 +105,9 @@ export function runAudit({ checkPlan = true } = {}) {
   const sc = structureCounts(mainCards);
   if (sc.creatures < config.structure.creaturesMin || sc.creatures > config.structure.creaturesMax) errors.push(`structure: ${sc.creatures} creatures outside ${config.structure.creaturesMin}-${config.structure.creaturesMax}`);
   const colorLimits = config.structure.colors || {};
-  const colorlessLim = colorLimits.C;
+  const colorlessLim = config.structure.colorless;
   if (colorlessLim && (colorlessCount < colorlessLim.min || colorlessCount > colorlessLim.max)) {
-    errors.push(`structure: color C has ${colorlessCount} cards outside ${colorlessLim.min}-${colorlessLim.max}`);
+    errors.push(`structure: colorless has ${colorlessCount} cards outside ${colorlessLim.min}-${colorlessLim.max}`);
   }
   for (const c of COLORS) {
     const n = colorCounts[c];
@@ -118,6 +118,10 @@ export function runAudit({ checkPlan = true } = {}) {
       if (n < CHECKS.colorMin) warn(`color guardrail: ${c} has ${n} cards (< ${CHECKS.colorMin})`, 'Color', { type: 'category', value: COLOR_NAMES[c], label: `Show ${COLOR_NAMES[c]}` });
       if (n > CHECKS.colorMax) warn(`color guardrail: ${c} has ${n} cards (> ${CHECKS.colorMax})`, 'Color', { type: 'category', value: COLOR_NAMES[c], label: `Show ${COLOR_NAMES[c]}` });
     }
+  }
+  const multiLim = config.structure.multicolor;
+  if (multiLim && (multiCount < multiLim.min || multiCount > multiLim.max)) {
+    errors.push(`structure: multicolor has ${multiCount} cards outside ${multiLim.min}-${multiLim.max}`);
   }
   for (const [key, lim] of Object.entries(config.structure.guilds || {})) {
     const pair = normalizeGuildKey(key) || key;

@@ -119,6 +119,12 @@ const constraints = [
 for (const [c, lim] of Object.entries(structure.colors || {})) {
   constraints.push({ label: `color ${c}`, match: (e) => e.group === c, min: lim.min, max: lim.max });
 }
+if (structure.colorless) {
+  constraints.push({ label: 'colorless', match: (e) => e.group === 'C', min: structure.colorless.min, max: structure.colorless.max });
+}
+if (structure.multicolor) {
+  constraints.push({ label: 'multicolor', match: (e) => e.group.startsWith('M:') || e.group.startsWith('X:'), min: structure.multicolor.min, max: structure.multicolor.max });
+}
 for (const [key, lim] of Object.entries(structure.guilds || {})) {
   const pair = normalizeGuildKey(key) || key;
   constraints.push({ label: `guild ${pair}`, match: (e) => e.group === `M:${pair}`, min: lim.min, max: lim.max });

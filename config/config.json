@@ -5,113 +5,33 @@
     "creaturesMax": 90,
     "colors": {
       "W": {
-        "min": 27,
-        "max": 27
+        "min": 25,
+        "max": 29
       },
       "U": {
-        "min": 27,
-        "max": 27
+        "min": 25,
+        "max": 29
       },
       "B": {
-        "min": 27,
-        "max": 27
+        "min": 25,
+        "max": 29
       },
       "R": {
-        "min": 27,
-        "max": 27
+        "min": 25,
+        "max": 29
       },
       "G": {
-        "min": 27,
-        "max": 27
-      },
-      "C": {
-        "min": 15,
-        "max": 15
+        "min": 25,
+        "max": 29
       }
     },
-    "guilds": {
-      "WU": {
-        "min": 2,
-        "max": 2
-      },
-      "UB": {
-        "min": 2,
-        "max": 2
-      },
-      "BR": {
-        "min": 2,
-        "max": 2
-      },
-      "RG": {
-        "min": 2,
-        "max": 2
-      },
-      "GW": {
-        "min": 2,
-        "max": 2
-      },
-      "WB": {
-        "min": 2,
-        "max": 2
-      },
-      "UR": {
-        "min": 2,
-        "max": 2
-      },
-      "BG": {
-        "min": 2,
-        "max": 2
-      },
-      "RW": {
-        "min": 2,
-        "max": 2
-      },
-      "GU": {
-        "min": 2,
-        "max": 2
-      }
+    "colorless": {
+      "min": 12,
+      "max": 16
     },
-    "triples": {
-      "WUB": {
-        "min": 1,
-        "max": 1
-      },
-      "WUR": {
-        "min": 1,
-        "max": 1
-      },
-      "WUG": {
-        "min": 1,
-        "max": 1
-      },
-      "WBR": {
-        "min": 1,
-        "max": 1
-      },
-      "WBG": {
-        "min": 1,
-        "max": 1
-      },
-      "WRG": {
-        "min": 1,
-        "max": 1
-      },
-      "UBR": {
-        "min": 1,
-        "max": 1
-      },
-      "UBG": {
-        "min": 1,
-        "max": 1
-      },
-      "URG": {
-        "min": 1,
-        "max": 1
-      },
-      "BRG": {
-        "min": 1,
-        "max": 1
-      }
+    "multicolor": {
+      "min": 26,
+      "max": 34
     }
   },
   "cube": {
