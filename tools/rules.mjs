@@ -394,6 +394,8 @@ export function classify(card, signals = null) {
 
   // Format setup: no land cards in any zone, no drafting or booster packs, station mana caps colored pips.
   if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
+  const landAssumption = /\b(?:basic )?land cards?\b/i.test(text) || /\bplay an additional land\b/i.test(text);
+  if (landAssumption || cyclingVariant) add('setup-land-assume', 'Setup', 'assumes land cards outside the station');
   if (hasSig('draft')) add('setup-draft', 'Setup', 'draft-matters text does nothing in a Battle Box');
   if (hasKw('companion')) add('setup-companion', 'Setup', 'needs a starting deck and a card from outside the game');
   const pips = maxPips(card);

@@ -5,7 +5,7 @@ The Staple Box is a 180-card singleton Battle Box for two players: one shared sp
 ## Setup
 
 - **Station:** each player brings the same 10-land station outside the game: 5 basics plus the five ally ETB-tapped duals (Coastal Tower, Salt Marsh, Urborg Volcano, Shivan Oasis, Elfhame Palace). Play one station land per turn; it enters directly.
-- **Lands:** station lands are the only lands. No land cards start in libraries, hands, graveyards or exile, and effects that expect land cards outside the station do nothing.
+- **Lands:** station lands are the only lands. No land cards start in libraries, hands, graveyards or exile, and cards that expect land cards outside the station are out.
 - **Color pips:** the station has at most 3 lands of any one color, so no card may require 4+ pips of one color. Hybrid, Phyrexian and `{2/B}` pips count as no color.
 - **Game start:** shuffle the shared library once. Opening hand 4, no mulligans, 20 life, max hand size 7. A card belongs to whoever most recently took it from the shared library; graveyards are separate.
 - **Extras:** nothing exists outside the shared library and the station: no sideboards, no cards from outside the game, no pregame setup.

@@ -71,7 +71,15 @@ has(card('X', { k: ['Companion'] }), 'setup-companion');
 // Keyword priority fixes.
 has(card('', { t: 'Artifact — Equipment', k: ['For Mirrodin!', 'Equip'] }), 'r1-token');
 has(card('X', { k: ['Plainscycling'] }), 'r2-shuffle');
+has(card('X', { k: ['Plainscycling'] }), 'setup-land-assume');
 has(card('X', { k: ['Basic landcycling'] }), 'r2-shuffle');
+has(card('X', { k: ['Basic landcycling'] }), 'setup-land-assume');
+has(card('Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.'), 'setup-land-assume');
+has(card('Draw a card. You may put a land card from your hand onto the battlefield.'), 'setup-land-assume');
+has(card('You may play an additional land this turn. Draw a card.'), 'setup-land-assume');
+not(card('Target player reveals their hand. You choose a nonland card from it.'), 'setup-land-assume');
+not(card('Destroy target land.'), 'setup-land-assume');
+not(card('Whenever a land you control enters, draw a card.'), 'setup-land-assume');
 not(card('X', { k: ['Cycling'] }), 'r2-shuffle');
 not(card('', { t: 'Creature — Eldrazi', k: ['Battle Cannon'] }), 'r1-type');
 not(card('Boros Charm deals 4 damage to target player or planeswalker.'), 'r1-type');
