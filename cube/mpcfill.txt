@@ -1,550 +1,550 @@
-1 Swords to Plowshares (lea) 40
-1 Cathar Commando (mid) 10
-1 Wrath of God (lea) 45
-1 Restoration Angel (avr) 32
-1 Reprieve (ltr) 26
-1 Oblivion Ring (lrw) 34
-1 Disenchant (lea) 18
-1 Inspiring Overseer (snc) 18
-1 Spirited Companion (neo) 38
-1 Banishing Light (jou) 5
-1 Pacifism (mir) 32
-1 Serra Angel (lea) 39
-1 Healer's Hawk (grn) 14
-1 Valorous Stance (frf) 28
-1 Savannah Lions (lea) 38
-1 Fiend Hunter (isd) 15
-1 Whitemane Lion (plc) 22
-1 Flickerwisp (eve) 6
-1 Prismatic Ending (mh2) 25
-1 Touch the Spirit Realm (neo) 40
-1 Seeker of the Way (ktk) 22
-1 Shelter (ody) 46
-1 Condemn (dis) 8
-1 Faerie Guidemother // Gift of the Fae (eld) 11
-1 Kor Skyfisher (zen) 23
-1 Dauntless Bodyguard (dom) 14
-1 Dawnbringer Cleric (afr) 9
-1 Ephemerate (mh1) 7
-1 Gods Willing (ths) 16
-1 Mother of Runes (ulg) 14
-1 Portable Hole (afr) 33
-1 Porcelain Legionnaire (nph) 19
-1 Ardenvale Tactician // Dizzying Swoop (eld) 5
-1 Blessed Alliance (emn) 13
-1 Brightblade Stoat (blb) 4
-1 Charming Prince (eld) 8
-1 Gideon's Lawkeeper (m12) 18
-1 Oust (roe) 40
-1 Selfless Savior (m21) 36
-1 Shrike Force (blb) 31
-1 Wall of Omens (roe) 53
-1 You Hear Something on Watch (afr) 42
-1 Cheeky House-Mouse // Squeak By (woe) 7
-1 Dawn Charm (plc) 4
-1 Day of Judgment (zen) 9
-1 Glorious Anthem (usg) 15
-1 Gryff's Boon (soi) 20
-1 Mentor of the Meek (isd) 21
-1 Rout (inv) 34
-1 Stonecloaker (plc) 19
-1 Sun-Blessed Healer (fdn) 25
-1 Cloudshift (avr) 12
-1 Journey to Nowhere (zen) 14
-1 Soul Warden (exo) 21
-1 Thalia, Guardian of Thraben (dka) 24
-1 Warren Elder (blb) 37
-1 Glass Casket (eld) 15
-1 Loran of the Third Path (bro) 12
-1 Recruitment Officer (bro) 23
-1 Scout's Warning (fut) 16
-1 Selfless Spirit (emn) 40
-1 Suture Priest (nph) 25
-1 Banisher Priest (m14) 7
-1 Giant Killer // Chop Down (eld) 14
-1 Imposing Sovereign (m14) 22
-1 Cast Out (akh) 8
-1 Karmic Guide (ulg) 11
-1 Cooped Up (woe) 8
-1 Dog Umbra (mh3) 22
-1 Salt Road Packbeast (tdm) 23
-1 Seraph of Dawn (avr) 35
-1 Slaughter the Strong (rix) 22
-1 Splitskin Doll (dsk) 33
-1 Sunlance (plc) 31
-1 All-Fates Stalker (eoe) 3
-1 Angelic Page (usg) 4
-1 Helpful Hunter (fdn) 16
-1 Regal Bunnicorn (woe) 25
-1 Sun Titan (m11) 35
-1 Faith's Fetters (rav) 16
-1 Joust Through (fdn) 19
-1 Mana Tithe (plc) 25
-1 Repel Calamity (blb) 27
-1 Youthful Knight (sth) 25
-1 Territorial Hammerskull (xln) 41
-1 Unexpectedly Absent (c13) 25
-1 Counterspell (lea) 54
-1 Mana Leak (sth) 36
-1 Snapcaster Mage (isd) 78
-1 Remand (rav) 63
-1 Spell Pierce (zen) 67
-1 Negate (mor) 43
-1 Man-o'-War (vis) 37
-1 Archaeomancer (m13) 41
-1 Merfolk Looter (exo) 39
-1 Mulldrifter (lrw) 76
-1 Chart a Course (xln) 48
-1 Spectral Sailor (m20) 76
-1 Think Twice (tsp) 86
-1 Unsummon (lea) 86
-1 Essence Scatter (m10) 51
-1 Into the Roil (zen) 48
-1 Shoreline Looter (blb) 70
-1 Ninja of the Deep Hours (bok) 44
-1 Siren Stormtamer (xln) 79
-1 Repulse (inv) 70
-1 Plumecreed Escort (blb) 65
-1 Control Magic (lea) 52
-1 Exclude (inv) 56
-1 Moon-Circuit Hacker (neo) 67
-1 Memory Lapse (hml) 32a
-1 Brainstorm (ice) 61
-1 Consider (mid) 44
-1 Opt (inv) 64
-1 Preordain (m11) 70
-1 Hypnotic Sprite // Mesmeric Glare (eld) 49
-1 Divination (m10) 49
-1 Deep Analysis (tor) 36
-1 Fact or Fiction (inv) 57
-1 Miscalculation (ulg) 36
-1 Run Away Together (eld) 62
-1 Clone (lea) 51
-1 Thought Scour (dka) 52
-1 Tolarian Terror (dmu) 72
-1 Looter il-Kor (tsp) 66
-1 Mist Raven (avr) 67
-1 Remove Soul (leg) 72
-1 Shipwreck Dowser (m21) 71
-1 Sleight of Hand (p02) 46
-1 Treasure Cruise (ktk) 59
-1 Frost Trickster (stx) 43
-1 Mirrorshell Crab (neo) 63
-1 Pestermite (lrw) 78
-1 Venser, Shaper Savant (fut) 46
-1 Witness Protection (snc) 66
-1 Aetherize (gtc) 29
-1 Censor (akh) 46
-1 Curiosity (exo) 29
-1 Evasive Action (apc) 23
-1 Refute (fdn) 48
-1 Shore Up (dmu) 64
-1 Diversion Unit (dft) 41
-1 Dungeon Geists (dka) 36
-1 Faerie Seer (mh1) 51
-1 Air Elemental (lea) 46
-1 Cloudkin Seer (m20) 54
-1 Frantic Search (ulg) 32
-1 Syncopate (ody) 103
-1 Combat Courier (bro) 77
-1 Dismiss (tmp) 58
-1 Phyrexian Metamorph (nph) 42
-1 Serum Visions (5dn) 36
-1 Supreme Will (hou) 49
-1 Thirst for Knowledge (mrd) 53
-1 Arcane Denial (all) 22a
-1 Brazen Borrower // Petty Theft (eld) 39
-1 Cancel (tsp) 51
-1 Frost Lynx (m15) 55
-1 Jeskai Elder (ddn) 46
-1 Mahamoti Djinn (lea) 64
-1 Mind Control (m10) 63
-1 Repeal (gpt) 32
-1 Serendib Efreet (arn) 20
-1 Snap (ulg) 43
-1 Aether Spellbomb (mrd) 141
-1 Condescend (5dn) 27
-1 Disdainful Stroke (ktk) 37
-1 Gitaxian Probe (nph) 35
-1 Impulse (vis) 34
-1 Merfolk Trickster (dom) 56
-1 Organ Hoarder (mid) 66
-1 Cryptic Command (lrw) 56
-1 Daze (nem) 30
-1 Thought Monitor (mh2) 71
-1 Wingcrafter (avr) 83
-1 Mystic Confluence (c15) 14
-1 Duress (usg) 132
-1 Fatal Push (aer) 57
-1 Unearth (ulg) 72
-1 Dismember (nph) 57
-1 Blood Artist (avr) 86
-1 Infernal Grasp (mid) 107
-1 Go for the Throat (mbs) 43
-1 Ravenous Chupacabra (rix) 82
-1 Shriekmaw (lrw) 139
-1 Feed the Swarm (znr) 102
-1 Village Rites (m21) 126
-1 Reassembling Skeleton (arc) 22
-1 Vampire Nighthawk (zen) 116
-1 Murder (m13) 101
-1 Doom Blade (m10) 93
-1 Gravedigger (por) 95
-1 Tragic Slip (dka) 76
-1 Phyrexian Rager (apc) 49
-1 Dead Weight (isd) 96
-1 Fleshbag Marauder (ala) 76
-1 Accursed Marauder (mh3) 80
-1 Thoughtseize (lrw) 145
-1 Inquisition of Kozilek (roe) 115
-1 Zombify (ody) 171
-1 Disfigure (zen) 87
-1 Fell (blb) 95
-1 Cut Down (dmu) 89
-1 Order of Midnight // Alter Fate (eld) 99
-1 Reanimate (tmp) 151
-1 Terror (lea) 130
-1 Thought-Stalker Warlock (blb) 118
-1 Bone Shredder (ulg) 49
-1 Damnation (plc) 85
-1 Deep-Cavern Bat (lci) 102
-1 Dread Return (tsp) 104
-1 Foulmire Knight // Profane Insight (eld) 90
-1 Sign in Blood (m10) 112
-1 Burglar Rat (grn) 64
-1 Chainer's Edict (tor) 57
-1 Morbid Opportunist (mid) 113
-1 Supernatural Stamina (akh) 111
-1 Animate Dead (lea) 92
-1 Bone Picker (akh) 81
-1 Gravelighter (neo) 98
-1 Murderous Cut (ktk) 81
-1 Nekrataal (vis) 66
-1 Night's Whisper (5dn) 55
-1 Ravenous Rats (p02) 87
-1 Dark Confidant (rav) 81
-1 Dockside Chef (neo) 93
-1 Keening Banshee (rav) 92
-1 Languish (ori) 105
-1 Nullpriest of Oblivion (znr) 118
-1 Toxic Deluge (c13) 96
-1 Mire Triton (thb) 105
-1 Cast Down (dom) 81
-1 Desperate Measures (tdm) 78
-1 Gray Merchant of Asphodel (ths) 89
-1 Nantuko Husk (ons) 159
-1 Virus Beetle (neo) 128
-1 You Are Already Dead (neo) 129
-1 Bloodsoaked Champion (ktk) 66
-1 Bone Splinters (ala) 67
-1 Bonebind Orator (blb) 84
-1 Crypt Rats (vis) 55
-1 Diregraf Ghoul (isd) 97
-1 Downwind Ambusher (blb) 92
-1 Dusk Legion Zealot (rix) 70
-1 Entomber Exarch (nph) 59
-1 Faerie Dreamthief (woe) 89
-1 Fallen Angel (leg) 97
-1 Gurmag Angler (frf) 72
-1 Liliana's Specter (m11) 104
-1 Recover (inv) 122
-1 Snuff Out (mmq) 162
-1 Stitcher's Supplier (m19) 121
-1 Syr Konrad, the Grim (eld) 107
-1 Vampire Sovereign (m19) 125
-1 Victimize (usg) 166
-1 Collective Brutality (emn) 85
-1 Gonti, Lord of Luxury (kld) 84
-1 Executioner's Capsule (ala) 75
-1 Grim Bauble (dft) 88
-1 Massacre Girl (war) 99
-1 Power Word Kill (afr) 114
-1 Royal Assassin (lea) 123
-1 Smother (ons) 170
-1 Vengeful Bloodwitch (fdn) 76
-1 Undead Butler (vow) 133
-1 Umbral Collar Zealot (eoe) 123
-1 Lightning Bolt (lea) 161
-1 Abrade (hou) 83
-1 Faithless Looting (dka) 87
-1 Burst Lightning (zen) 119
-1 Monastery Swiftspear (ktk) 118
-1 Chain Lightning (leg) 137
-1 Firebolt (ody) 193
-1 Grim Lavamancer (tor) 100
-1 Flame Slash (roe) 145
-1 Flametongue Kavu (pls) 60
-1 Guttersnipe (rtr) 98
-1 Scrapwork Mutt (bro) 164
-1 Thrill of Possibility (eld) 146
-1 Rabbit Battery (neo) 157
-1 Lightning Strike (ths) 127
-1 Shock (sth) 98
-1 Fiery Temper (tor) 97
-1 Shivan Dragon (lea) 174
-1 Lightning Axe (tsp) 168
-1 Fling (sth) 82
-1 Firebrand Archer (hou) 92
-1 Kird Ape (arn) 40
-1 Pyroclasm (ice) 214
-1 Arc Lightning (usg) 174
-1 Twinshot Sniper (neo) 168
-1 Blazing Rootwalla (mh2) 115
-1 Dragon's Rage Channeler (mh2) 121
-1 Magma Jet (5dn) 73
-1 Bonecrusher Giant // Stomp (eld) 115
-1 Arc Trail (som) 81
-1 Fanatical Firebrand (rix) 101
-1 Tribal Flames (inv) 176
-1 Act of Treason (m10) 124
-1 Charging Monstrosaur (xln) 138
-1 Goblin Cratermaker (grn) 103
-1 Incinerate (ice) 194
-1 Pyrite Spellbomb (mrd) 232
-1 Thermo-Alchemist (emn) 147
-1 Untimely Malfunction (dsk) 161
-1 Lizard Blades (neo) 153
-1 Slice and Dice (ons) 232
-1 Staggershock (roe) 166
-1 Temur Battle Rage (frf) 116
-1 Zealous Conscripts (avr) 166
-1 Reckless Charge (ody) 215
-1 Stoke the Flames (m15) 164
-1 Volcanic Dragon (mir) 201
-1 Fireball (lea) 149
-1 Fireslinger (tmp) 173
-1 Rimrock Knight // Boulder Rush (eld) 137
-1 Clockwork Percussionist (dsk) 130
-1 Dreadhorde Arcanist (war) 125
-1 Fire Prophecy (iko) 116
-1 Light Up the Stage (rna) 107
-1 Merchant of the Vale // Haggle (eld) 131
-1 Ball Lightning (drk) 57
-1 Boggart Brute (ori) 133
-1 Claim the Firstborn (eld) 118
-1 Fists of Flame (mh1) 123
-1 Forked Bolt (roe) 146
-1 Dismissive Pyromancer (m19) 136
-1 Dualcaster Mage (c14) 34
-1 Eidolon of the Great Revel (jou) 94
-1 Etali, Primal Storm (rix) 100
-1 Kiln Fiend (roe) 153
-1 Mogg Fanatic (tmp) 190
-1 Quaketusk Boar (blb) 146
-1 Kaleidoscorch (mh2) 133
-1 Seal of Fire (nem) 98
-1 Searing Spear (m13) 147
-1 Blaze (por) 118
-1 Fire Imp (por) 126
-1 Frenzied Goblin (rav) 125
-1 Impact Tremors (dtk) 140
-1 Reinforced Ronin (neo) 158
-1 Fire Magic (fin) 136
-1 Goblin Bombardment (tmp) 179
-1 Pyroblast (ice) 213
-1 Teapot Slinger (blb) 157
-1 Eternal Witness (5dn) 86
-1 Reclamation Sage (m15) 194
-1 Rancor (ulg) 110
-1 Regrowth (lea) 214
-1 Giant Growth (lea) 197
-1 Elvish Visionary (ala) 130
-1 Ambush Viper (isd) 169
-1 Thrashing Brontodon (rix) 148
-1 Colossal Dreadmaw (xln) 180
-1 Wall of Blossoms (sth) 125
-1 Blossoming Defense (kld) 146
-1 Basking Rootwalla (tor) 121
-1 Wild Nacatl (ala) 152
-1 Briarhorn (lrw) 199
-1 Pelakka Wurm (roe) 204
-1 Dragon Sniper (tdm) 139
-1 Wild Mongrel (ody) 283
-1 Owlbear (afr) 198
-1 Nishoba Brawler (dmu) 174
-1 Briarpack Alpha (dka) 108
-1 Almighty Brushwagg (iko) 143
-1 Galewind Moose (blb) 173
-1 Wasteland Viper (gtc) 139
-1 Birds of Paradise (lea) 186
-1 Hooting Mandrills (ktk) 137
-1 Prey Upon (isd) 200
-1 Gaea's Might (pls) 81
-1 Fog (lea) 193
-1 Harmonize (plc) 149
-1 Pick Your Poison (mkm) 170
-1 Masked Vandal (khm) 184
-1 Simian Grunts (ulg) 113
-1 Spore Frog (pcy) 126
-1 Thornweald Archer (fut) 154
-1 Boon Satyr (ths) 152
-1 Giant Spider (lea) 198
-1 Leafcrown Dryad (ths) 161
-1 Stickytongue Sentinel (blb) 193
-1 Ulvenwald Tracker (avr) 200
-1 Aloe Alchemist (otj) 152
-1 Deadly Recluse (m10) 175
-1 Audacity (bro) 169
-1 Naturalize (ons) 275
-1 Rabid Bite (soi) 223
-1 Gnarlwood Dryad (emn) 159
-1 Haywire Mite (bro) 199
-1 Dryad's Revival (mid) 183
-1 Kraul Harpooner (grn) 136
-1 Ram Through (iko) 170
-1 Sylvan Might (ody) 277
-1 Berserk (lea) 185
-1 Broken Wings (znr) 181
-1 Epic Confrontation (dtk) 185
-1 Overprotect (blb) 185
-1 Patchwork Beastie (dsk) 195
-1 Return to Nature (war) 175
-1 River Boa (vis) 118
-1 Syr Faren, the Hengehammer (eld) 177
-1 Wildheart Invoker (roe) 213
-1 Up the Beanstalk (woe) 195
-1 Collective Resistance (mh3) 147
-1 Affectionate Indrik (grn) 121
-1 Arborback Stomper (kld) 142
-1 Arrogant Wurm (tor) 120
-1 Kenrith's Transformation (eld) 164
-1 Overrun (tmp) 243
-1 Vines of Vastwood (zen) 193
-1 Wolfir Avenger (avr) 205
-1 Explore (wwk) 99
-1 Llanowar Elves (lea) 210
-1 Under the Skin (dsk) 203
-1 Elvish Regrower (fdn) 104
-1 Noxious Revival (nph) 118
-1 Ghalta, Primal Hunger (rix) 130
-1 Clear Shot (emn) 152
-1 Baleful Strix (pc2) 82
-1 Soul Manipulation (arb) 29
-1 Agony Warp (ala) 153
-1 Far // Away (dgm) 127
-1 Drown in the Loch (eld) 188
-1 Forbidden Alchemy (isd) 55
-1 Hostage Taker (xln) 223
-1 Terminate (pls) 128
-1 Kolaghan's Command (dtk) 224
-1 Judith, the Scourge Diva (rna) 185
-1 Flamecache Gecko (blb) 135
-1 Fire Covenant (ice) 289
-1 Blightning (ala) 156
-1 Qasali Pridemage (arb) 75
-1 Armadillo Cloak (inv) 229
-1 Sunblade Elf (m15) 202
-1 Woodland Acolyte // Mend the Wilds (woe) 241
-1 Mortify (gpt) 122
-1 Unburial Rites (isd) 122
-1 Damn (mh2) 80
-1 Phyrexian Missionary (dmu) 27
-1 Pillory of the Sleepless (gpt) 125
-1 Elas il-Kor, Sadistic Pilgrim (dmu) 198
-1 Zealous Persecution (arb) 85
-1 Anguished Unmaking (soi) 242
-1 Izzet Charm (ddj) 21
-1 Fire // Ice (apc) 128
-1 Electrolyze (gpt) 111
-1 Balmor, Battlemage Captain (dmu) 196
-1 Jilt (apc) 27
-1 Frolicking Familiar // Blow Off Steam (woe) 226
-1 Turn // Burn (dgm) 134
-1 Expressive Iteration (stx) 186
-1 Stormcatch Mentor (blb) 234
-1 Lightning Helix (rav) 213
-1 Goblin Legionnaire (apc) 103
-1 Boros Reckoner (gtc) 215
-1 Boros Charm (gtc) 148
-1 Figure of Destiny (eve) 139
-1 Bonesplitter (mrd) 146
-1 Gingerbrute (eld) 219
-1 Meteor Golem (m19) 241
-1 Perilous Myr (som) 192
-1 Juggernaut (lea) 255
-1 Filigree Familiar (kld) 212
-1 Circuit Mender (neo) 242
-1 Pierce Strider (mbs) 123
-1 Treasure Keeper (aer) 177
-1 Grafted Wargear (5dn) 126
-1 Containment Construct (neo) 243
-1 Smuggler's Copter (kld) 235
-1 Peace Strider (mbs) 119
-1 Signal Pest (mbs) 131
-1 Nevinyrral's Disk (lea) 266
-1 Skyscanner (m19) 245
-1 Brainstone (mh2) 223
-1 Mind Stone (wth) 153
-1 Short Bow (blb) 248
-1 Vulshok Morningstar (dst) 157
-1 Candy Trail (woe) 243
-1 Mishra's Bauble (csp) 138
-1 Prophetic Prism (roe) 222
-1 Zephyr Boots (stx) 261
-1 Alchemist's Vial (ori) 220
-1 Pacification Array (aer) 168
-1 Sai of the Shinobi (pc2) 113
-1 Icy Manipulator (lea) 248
-1 Skullclamp (dst) 140
-1 Myr Retriever (mrd) 215
-1 Reflector Mage (ogw) 157
-1 Momentary Blink (tsp) 29
-1 Azorius Charm (rtr) 145
-1 Absorb (inv) 226
-1 Supreme Verdict (rtr) 201
-1 Cloudblazer (kld) 176
-1 Judge's Familiar (rtr) 218
-1 Ojutai's Command (dtk) 227
-1 Spell Queller (emn) 189
-1 Putrefy (rav) 221
-1 Consume Strength (apc) 93
-1 Putrid Leech (arb) 95
-1 Tear Asunder (dmu) 183
-1 Abrupt Decay (rtr) 141
-1 Maelstrom Pulse (arb) 92
-1 Ghor-Clan Rampager (gtc) 167
-1 Bloodbraid Elf (arb) 50
-1 Fires of Yavimaya (inv) 246
-1 Flinthoof Boar (m13) 171
-1 Ground Assault (gtc) 168
-1 Savage Twister (mir) 280
-1 Firespout (shm) 205
-1 Mystic Snake (apc) 112
-1 Simic Charm (gtc) 195
-1 Shardless Agent (pc2) 104
-1 Colossal Skyturtle (neo) 216
-1 Trygon Predator (dis) 133
-1 Frilled Mystic (rna) 174
-1 Tatyova, Benthic Druid (dom) 206
-1 Thornscape Apprentice (inv) 215
-1 Naya Charm (ala) 180
-1 Thornscape Battlemage (pls) 94
-1 Woolly Thoctar (ala) 209
-1 Fiery Justice (ice) 288
-1 Sultai Charm (ktk) 204
-1 Temur Charm (ktk) 208
-1 Savage Knuckleblade (ktk) 197
-1 Lightning Angel (apc) 108
-1 Mantis Rider (ktk) 184
-1 Jeskai Charm (ktk) 181
-1 Siege Rhino (ktk) 200
-1 Darigaaz's Charm (pls) 100
-1 Thunderscape Battlemage (pls) 75
-1 Dromar's Charm (pls) 105
-1 Stormscape Apprentice (inv) 75
-1 Bant Charm (ala) 155
-1 Rhox War Monk (ala) 188
-1 Grixis Charm (ala) 171
-1 Crosis's Charm (pls) 99
-1 Slave of Bolas (arb) 136
-1 Crackling Doom (ktk) 171
-2 Plains (lea) 286
-2 Island (lea) 288
-2 Swamp (lea) 290
-2 Mountain (lea) 292
-2 Forest (lea) 294
-2 Coastal Tower (inv) 321
-2 Salt Marsh (inv) 326
-2 Urborg Volcano (inv) 330
-2 Shivan Oasis (inv) 327
-2 Elfhame Palace (inv) 322
+1x Faerie Guidemother // Gift of the Fae
+1x Healer's Hawk
+1x Mother of Runes
+1x Savannah Lions
+1x Cathar Commando
+1x Kor Skyfisher
+1x Seeker of the Way
+1x Spirited Companion
+1x Whitemane Lion
+1x Fiend Hunter
+1x Flickerwisp
+1x Inspiring Overseer
+1x Restoration Angel
+1x Serra Angel
+1x Condemn
+1x Swords to Plowshares
+1x Disenchant
+1x Reprieve
+1x Shelter
+1x Valorous Stance
+1x Prismatic Ending
+1x Wrath of God
+1x Portable Hole
+1x Pacifism
+1x Banishing Light
+1x Oblivion Ring
+1x Touch the Spirit Realm
+1x Siren Stormtamer
+1x Spectral Sailor
+1x Hypnotic Sprite // Mesmeric Glare
+1x Looter il-Kor
+1x Merfolk Looter
+1x Moon-Circuit Hacker
+1x Plumecreed Escort
+1x Shoreline Looter
+1x Snapcaster Mage
+1x Man-o'-War
+1x Archaeomancer
+1x Clone
+1x Ninja of the Deep Hours
+1x Mulldrifter
+1x Tolarian Terror
+1x Brainstorm
+1x Consider
+1x Opt
+1x Spell Pierce
+1x Unsummon
+1x Counterspell
+1x Essence Scatter
+1x Into the Roil
+1x Mana Leak
+1x Memory Lapse
+1x Negate
+1x Remand
+1x Think Twice
+1x Preordain
+1x Chart a Course
+1x Accursed Marauder
+1x Blood Artist
+1x Order of Midnight // Alter Fate
+1x Reassembling Skeleton
+1x Fleshbag Marauder
+1x Phyrexian Rager
+1x Vampire Nighthawk
+1x Gravedigger
+1x Ravenous Chupacabra
+1x Shriekmaw
+1x Cut Down
+1x Disfigure
+1x Fatal Push
+1x Tragic Slip
+1x Village Rites
+1x Doom Blade
+1x Go for the Throat
+1x Infernal Grasp
+1x Terror
+1x Dismember
+1x Murder
+1x Duress
+1x Inquisition of Kozilek
+1x Reanimate
+1x Thoughtseize
+1x Unearth
+1x Feed the Swarm
+1x Fell
+1x Zombify
+1x Dead Weight
+1x Dragon's Rage Channeler
+1x Grim Lavamancer
+1x Kird Ape
+1x Monastery Swiftspear
+1x Rabbit Battery
+1x Firebrand Archer
+1x Scrapwork Mutt
+1x Guttersnipe
+1x Flametongue Kavu
+1x Twinshot Sniper
+1x Shivan Dragon
+1x Burst Lightning
+1x Lightning Axe
+1x Lightning Bolt
+1x Shock
+1x Abrade
+1x Fling
+1x Lightning Strike
+1x Magma Jet
+1x Thrill of Possibility
+1x Fiery Temper
+1x Chain Lightning
+1x Faithless Looting
+1x Firebolt
+1x Flame Slash
+1x Arc Trail
+1x Pyroclasm
+1x Arc Lightning
+1x Almighty Brushwagg
+1x Basking Rootwalla
+1x Birds of Paradise
+1x Dragon Sniper
+1x Llanowar Elves
+1x Wasteland Viper
+1x Wild Nacatl
+1x Ambush Viper
+1x Elvish Visionary
+1x Nishoba Brawler
+1x Wall of Blossoms
+1x Wild Mongrel
+1x Eternal Witness
+1x Reclamation Sage
+1x Thrashing Brontodon
+1x Briarhorn
+1x Briarpack Alpha
+1x Owlbear
+1x Colossal Dreadmaw
+1x Galewind Moose
+1x Pelakka Wurm
+1x Blossoming Defense
+1x Giant Growth
+1x Regrowth
+1x Rancor
+1x Azorius Charm
+1x Momentary Blink
+1x Reflector Mage
+1x Agony Warp
+1x Baleful Strix
+1x Soul Manipulation
+1x Terminate
+1x Kolaghan's Command
+1x Bloodbraid Elf
+1x Ghor-Clan Rampager
+1x Qasali Pridemage
+1x Mortify
+1x Balmor, Battlemage Captain
+1x Fire // Ice
+1x Izzet Charm
+1x Jilt
+1x Electrolyze
+1x Putrid Leech
+1x Consume Strength
+1x Putrefy
+1x Boros Charm
+1x Lightning Helix
+1x Simic Charm
+1x Shardless Agent
+1x Mystic Snake
+1x Thornscape Apprentice
+1x Naya Charm
+1x Thornscape Battlemage
+1x Sultai Charm
+1x Temur Charm
+1x Gingerbrute
+1x Containment Construct
+1x Perilous Myr
+1x Circuit Mender
+1x Filigree Familiar
+1x Juggernaut
+1x Treasure Keeper
+1x Meteor Golem
+1x Bonesplitter
+1x Icy Manipulator
+1x Cheeky House-Mouse // Squeak By
+1x Dauntless Bodyguard
+1x Gideon's Lawkeeper
+1x Selfless Savior
+1x Soul Warden
+1x Ardenvale Tactician // Dizzying Swoop
+1x Brightblade Stoat
+1x Charming Prince
+1x Dawnbringer Cleric
+1x Sun-Blessed Healer
+1x Suture Priest
+1x Thalia, Guardian of Thraben
+1x Wall of Omens
+1x Warren Elder
+1x Mentor of the Meek
+1x Porcelain Legionnaire
+1x Shrike Force
+1x Stonecloaker
+1x Cloudshift
+1x Ephemerate
+1x Gods Willing
+1x Blessed Alliance
+1x Dawn Charm
+1x You Hear Something on Watch
+1x Oust
+1x Day of Judgment
+1x Rout
+1x Gryff's Boon
+1x Journey to Nowhere
+1x Glorious Anthem
+1x Faith's Fetters
+1x Faerie Seer
+1x Diversion Unit
+1x Frost Trickster
+1x Pestermite
+1x Dungeon Geists
+1x Mist Raven
+1x Phyrexian Metamorph
+1x Venser, Shaper Savant
+1x Shipwreck Dowser
+1x Mirrorshell Crab
+1x Syncopate
+1x Thought Scour
+1x Censor
+1x Evasive Action
+1x Miscalculation
+1x Remove Soul
+1x Run Away Together
+1x Exclude
+1x Frantic Search
+1x Refute
+1x Repulse
+1x Aetherize
+1x Fact or Fiction
+1x Sleight of Hand
+1x Divination
+1x Deep Analysis
+1x Treasure Cruise
+1x Curiosity
+1x Witness Protection
+1x Control Magic
+1x Dockside Chef
+1x Foulmire Knight // Profane Insight
+1x Burglar Rat
+1x Dark Confidant
+1x Deep-Cavern Bat
+1x Mire Triton
+1x Nullpriest of Oblivion
+1x Ravenous Rats
+1x Virus Beetle
+1x Bone Shredder
+1x Gravelighter
+1x Morbid Opportunist
+1x Thought-Stalker Warlock
+1x Bone Picker
+1x Keening Banshee
+1x Nekrataal
+1x Gray Merchant of Asphodel
+1x Desperate Measures
+1x Supernatural Stamina
+1x Cast Down
+1x Murderous Cut
+1x Chainer's Edict
+1x Night's Whisper
+1x Sign in Blood
+1x Toxic Deluge
+1x Damnation
+1x Dread Return
+1x Languish
+1x Animate Dead
+1x Blazing Rootwalla
+1x Fanatical Firebrand
+1x Rimrock Knight // Boulder Rush
+1x Bonecrusher Giant // Stomp
+1x Dreadhorde Arcanist
+1x Fireslinger
+1x Goblin Cratermaker
+1x Lizard Blades
+1x Thermo-Alchemist
+1x Charging Monstrosaur
+1x Zealous Conscripts
+1x Volcanic Dragon
+1x Fire Prophecy
+1x Incinerate
+1x Temur Battle Rage
+1x Untimely Malfunction
+1x Staggershock
+1x Stoke the Flames
+1x Fireball
+1x Reckless Charge
+1x Tribal Flames
+1x Act of Treason
+1x Light Up the Stage
+1x Slice and Dice
+1x Pyrite Spellbomb
+1x Gnarlwood Dryad
+1x Haywire Mite
+1x Spore Frog
+1x Ulvenwald Tracker
+1x Aloe Alchemist
+1x Deadly Recluse
+1x Kraul Harpooner
+1x Leafcrown Dryad
+1x Masked Vandal
+1x River Boa
+1x Thornweald Archer
+1x Boon Satyr
+1x Simian Grunts
+1x Stickytongue Sentinel
+1x Giant Spider
+1x Hooting Mandrills
+1x Fog
+1x Gaea's Might
+1x Naturalize
+1x Ram Through
+1x Pick Your Poison
+1x Prey Upon
+1x Rabid Bite
+1x Harmonize
+1x Audacity
+1x Absorb
+1x Spell Queller
+1x Drown in the Loch
+1x Far // Away
+1x Judith, the Scourge Diva
+1x Flinthoof Boar
+1x Fires of Yavimaya
+1x Woodland Acolyte // Mend the Wilds
+1x Armadillo Cloak
+1x Damn
+1x Elas il-Kor, Sadistic Pilgrim
+1x Phyrexian Missionary
+1x Pillory of the Sleepless
+1x Unburial Rites
+1x Frolicking Familiar // Blow Off Steam
+1x Expressive Iteration
+1x Turn // Burn
+1x Tear Asunder
+1x Trygon Predator
+1x Colossal Skyturtle
+1x Bant Charm
+1x Stormscape Apprentice
+1x Dromar's Charm
+1x Grixis Charm
+1x Darigaaz's Charm
+1x Woolly Thoctar
+1x Siege Rhino
+1x Jeskai Charm
+1x Mantis Rider
+1x Lightning Angel
+1x Signal Pest
+1x Peace Strider
+1x Pierce Strider
+1x Brainstone
+1x Skullclamp
+1x Mind Stone
+1x Smuggler's Copter
+1x Vulshok Morningstar
+1x Grafted Wargear
+1x Nevinyrral's Disk
+1x Giant Killer // Chop Down
+1x Recruitment Officer
+1x Angelic Page
+1x Helpful Hunter
+1x Imposing Sovereign
+1x Regal Bunnicorn
+1x Selfless Spirit
+1x Splitskin Doll
+1x Youthful Knight
+1x Banisher Priest
+1x Loran of the Third Path
+1x Territorial Hammerskull
+1x All-Fates Stalker
+1x Seraph of Dawn
+1x Karmic Guide
+1x Salt Road Packbeast
+1x Sun Titan
+1x Joust Through
+1x Mana Tithe
+1x Scout's Warning
+1x Repel Calamity
+1x Unexpectedly Absent
+1x Sunlance
+1x Slaughter the Strong
+1x Glass Casket
+1x Cooped Up
+1x Dog Umbra
+1x Cast Out
+1x Combat Courier
+1x Wingcrafter
+1x Brazen Borrower // Petty Theft
+1x Jeskai Elder
+1x Merfolk Trickster
+1x Cloudkin Seer
+1x Frost Lynx
+1x Serendib Efreet
+1x Organ Hoarder
+1x Air Elemental
+1x Mahamoti Djinn
+1x Thought Monitor
+1x Condescend
+1x Repeal
+1x Shore Up
+1x Arcane Denial
+1x Daze
+1x Disdainful Stroke
+1x Impulse
+1x Snap
+1x Cancel
+1x Supreme Will
+1x Thirst for Knowledge
+1x Cryptic Command
+1x Dismiss
+1x Mystic Confluence
+1x Gitaxian Probe
+1x Serum Visions
+1x Aether Spellbomb
+1x Mind Control
+1x Bloodsoaked Champion
+1x Diregraf Ghoul
+1x Faerie Dreamthief
+1x Stitcher's Supplier
+1x Bonebind Orator
+1x Dusk Legion Zealot
+1x Umbral Collar Zealot
+1x Undead Butler
+1x Vengeful Bloodwitch
+1x Crypt Rats
+1x Liliana's Specter
+1x Nantuko Husk
+1x Royal Assassin
+1x Downwind Ambusher
+1x Entomber Exarch
+1x Gonti, Lord of Luxury
+1x Fallen Angel
+1x Massacre Girl
+1x Syr Konrad, the Grim
+1x Vampire Sovereign
+1x Gurmag Angler
+1x You Are Already Dead
+1x Power Word Kill
+1x Smother
+1x Snuff Out
+1x Bone Splinters
+1x Collective Brutality
+1x Recover
+1x Victimize
+1x Executioner's Capsule
+1x Grim Bauble
+1x Clockwork Percussionist
+1x Frenzied Goblin
+1x Merchant of the Vale // Haggle
+1x Mogg Fanatic
+1x Reinforced Ronin
+1x Dismissive Pyromancer
+1x Eidolon of the Great Revel
+1x Kiln Fiend
+1x Ball Lightning
+1x Boggart Brute
+1x Dualcaster Mage
+1x Fire Imp
+1x Teapot Slinger
+1x Quaketusk Boar
+1x Etali, Primal Storm
+1x Fire Magic
+1x Pyroblast
+1x Fists of Flame
+1x Searing Spear
+1x Blaze
+1x Claim the Firstborn
+1x Forked Bolt
+1x Kaleidoscorch
+1x Seal of Fire
+1x Goblin Bombardment
+1x Impact Tremors
+1x Patchwork Beastie
+1x Syr Faren, the Hengehammer
+1x Wolfir Avenger
+1x Elvish Regrower
+1x Wildheart Invoker
+1x Arborback Stomper
+1x Arrogant Wurm
+1x Affectionate Indrik
+1x Ghalta, Primal Hunger
+1x Berserk
+1x Noxious Revival
+1x Vines of Vastwood
+1x Collective Resistance
+1x Overprotect
+1x Return to Nature
+1x Sylvan Might
+1x Broken Wings
+1x Clear Shot
+1x Epic Confrontation
+1x Explore
+1x Dryad's Revival
+1x Under the Skin
+1x Overrun
+1x Kenrith's Transformation
+1x Up the Beanstalk
+1x Judge's Familiar
+1x Ojutai's Command
+1x Supreme Verdict
+1x Cloudblazer
+1x Forbidden Alchemy
+1x Hostage Taker
+1x Flamecache Gecko
+1x Blightning
+1x Fire Covenant
+1x Ground Assault
+1x Savage Twister
+1x Firespout
+1x Sunblade Elf
+1x Zealous Persecution
+1x Anguished Unmaking
+1x Stormcatch Mentor
+1x Abrupt Decay
+1x Maelstrom Pulse
+1x Figure of Destiny
+1x Goblin Legionnaire
+1x Boros Reckoner
+1x Frilled Mystic
+1x Tatyova, Benthic Druid
+1x Rhox War Monk
+1x Crosis's Charm
+1x Slave of Bolas
+1x Thunderscape Battlemage
+1x Fiery Justice
+1x Crackling Doom
+1x Savage Knuckleblade
+1x Myr Retriever
+1x Skyscanner
+1x Mishra's Bauble
+1x Candy Trail
+1x Pacification Array
+1x Sai of the Shinobi
+1x Zephyr Boots
+1x Alchemist's Vial
+1x Prophetic Prism
+1x Short Bow
+2x Plains
+2x Island
+2x Swamp
+2x Mountain
+2x Forest
+2x Coastal Tower
+2x Salt Marsh
+2x Urborg Volcano
+2x Shivan Oasis
+2x Elfhame Palace

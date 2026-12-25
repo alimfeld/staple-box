@@ -333,6 +333,45 @@ export function groupOfRow(row, cardIndex) {
   return groupOfColors(raw);
 }
 
+export const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
+export const GUILD_MAP = { WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: 'Selesnya', WB: 'Orzhov', UR: 'Izzet', BG: 'Golgari', WR: 'Boros', UG: 'Simic' };
+export const SHARD_MAP = { WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur' };
+export const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless'];
+export const CARD_TYPES = ['Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Conspiracy', 'Contraption', 'Phenomenon', 'Plane', 'Scheme', 'Vanguard', 'Land', 'Battle'];
+const SUPERTYPES = ['Snow', 'Legendary', 'Kindred', 'Tribal', 'Basic', 'Elite', 'Host', 'Ongoing', 'World'];
+
+export function cardSubgroup(type, colors) {
+  if (colors.length > 1) {
+    const ordered = COLORS.filter((c) => colors.includes(c)).join('');
+    if (colors.length === 2) return GUILD_MAP[ordered] || 'Unknown';
+    if (colors.length === 3) return SHARD_MAP[ordered] || 'Unknown';
+    if (colors.length === 4) return COLORS.filter((c) => !colors.includes(c)).map((c) => `Non-${COLOR_NAMES[c]}`).join('/');
+    return 'Five Color';
+  }
+  const left = String(type).split('//')[0].split(/\s*[—–]\s*/)[0] || '';
+  const types = left.trim().split(/\s+/).map((t) => t.trim()).filter((t) => t && !SUPERTYPES.includes(t));
+  return types[types.length - 1] || 'Unknown';
+}
+
+export function cardCategory(type, colors) {
+  return /\bLand\b/i.test(type) ? 'Lands'
+    : !colors.length ? 'Colorless'
+    : colors.length === 1 ? COLOR_NAMES[colors[0]]
+    : 'Multicolored';
+}
+
+export function subgroupRank(category, subgroup) {
+  if (category === 'Multicolored') {
+    const i = Object.values(GUILD_MAP).indexOf(subgroup);
+    if (i >= 0) return i;
+    const s = Object.values(SHARD_MAP).indexOf(subgroup);
+    if (s >= 0) return Object.values(GUILD_MAP).length + s;
+    return 100;
+  }
+  const i = CARD_TYPES.indexOf(subgroup);
+  return i >= 0 ? i : 50;
+}
+
 export function groupLabel(g) {
   if (g === 'C') return 'colorless';
   if (g.startsWith('M:') || g.startsWith('X:')) return `multicolor ${g.slice(2)}`;

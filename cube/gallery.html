@@ -149,6 +149,17 @@ const S1_SUB = [{"id":"type","label":"Excluded types"},{"id":"token-gen","label"
 const STATS_SUB = "Stats";
 const WARNING_GROUPS = ["Plan","Overrides","Rules","Cards","Color","Balance"];
 const WARNING_FILTERS = [{"id":"mentions-tokens","label":"Mentions tokens"},{"id":"mentions-counters","label":"Mentions counters"},{"id":"mentions-energy","label":"Mentions energy"},{"id":"mentions-poison","label":"Mentions poison"},{"id":"mentions-suspend","label":"Mentions suspend"},{"id":"mentions-dice","label":"Mentions dice or coins"},{"id":"mentions-markers","label":"Mentions markers"},{"id":"mentions-companion","label":"Mentions companion"},{"id":"mentions-face","label":"Mentions transform or meld"},{"id":"mentions-excluded-type","label":"Mentions excluded card type"},{"id":"land-zone","label":"Land card outside battlefield"},{"id":"power-outlier","label":"Power outlier"}];
+function subgroupRank(category, subgroup) {
+  if (category === 'Multicolored') {
+    const i = GUILDS.indexOf(subgroup);
+    if (i >= 0) return i;
+    const s = SHARDS.indexOf(subgroup);
+    if (s >= 0) return GUILDS.length + s;
+    return 100;
+  }
+  const i = CARD_TYPES.indexOf(subgroup);
+  return i >= 0 ? i : 50;
+}
 const BAR_METRICS = [
   { key: 'staple', label: 'Staple', fmt: (v) => v.toFixed(2) + '%' },
   { key: 'elo', label: 'Power', fmt: (v) => String(v) },
@@ -217,18 +228,6 @@ function textMatch(c) {
   const q = state.q.toLowerCase();
   const extra = c.overrideRows ? c.overrideRows.flatMap((r) => [r.action, r.reason, r.status]) : [];
   return [c.name, c.type, c.subgroup, c.print, c.rarity, ...extra].join(' ').toLowerCase().includes(q);
-}
-
-function subgroupRank(c) {
-  if (c.category === 'Multicolored') {
-    const i = GUILDS.indexOf(c.subgroup);
-    if (i >= 0) return i;
-    const s = SHARDS.indexOf(c.subgroup);
-    if (s >= 0) return GUILDS.length + s;
-    return 100;
-  }
-  const i = CARD_TYPES.indexOf(c.subgroup);
-  return i >= 0 ? i : 50;
 }
 
 function s1Reasons(c) {
@@ -383,7 +382,7 @@ function renderMainboard() {
   if (sub === STATS_SUB) { renderStats(); return; }
   const list = CARDS.filter((c) => state.slices.has(c.slice) && (sub === 'All' || c.category === sub) && textMatch(c) && warnMatch(c)).slice().sort((a, b) =>
     CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
-    subgroupRank(a) - subgroupRank(b) ||
+    subgroupRank(a.category, a.subgroup) - subgroupRank(b.category, b.subgroup) ||
     a.subgroup.localeCompare(b.subgroup) ||
     a.cmc - b.cmc || a.name.localeCompare(b.name));
   if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
@@ -393,7 +392,7 @@ function renderMainboard() {
     const sec = el('section');
     sec.appendChild(el('h2', null, cat + ' — ' + group.length));
     const subnames = [...new Set(group.map((c) => c.subgroup))].sort((a, b) =>
-      subgroupRank(group.find((c) => c.subgroup === a)) - subgroupRank(group.find((c) => c.subgroup === b)) ||
+      subgroupRank(group[0].category, a) - subgroupRank(group[0].category, b) ||
       a.localeCompare(b));
     for (const name of subnames) {
       const subcards = group.filter((c) => c.subgroup === name);

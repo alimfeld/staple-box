@@ -4,6 +4,7 @@ import {
   ROOT, readCsv, loadConfig, loadCache, loadOverrides, overridesFor, resolveFlags,
   stapleInfo, mainboardRows, fixedStationRows, norm, BALANCE,
   isCreature, classifyCard, comparePopularity, sliceBands, sliceTagOf,
+  CATEGORIES, COLOR_NAMES, GUILD_MAP, SHARD_MAP, CARD_TYPES, cardCategory, cardSubgroup, subgroupRank,
 } from './lib.mjs';
 import { cardType, S1_REASONS, WARNING_DEFS } from './rules.mjs';
 import { runAudit, summarizeCards } from './audit.mjs';
@@ -15,13 +16,7 @@ const overrides = loadOverrides();
 const config = loadConfig();
 
 const WUBRG = ['W', 'U', 'B', 'R', 'G'];
-const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
 const MANA_COLORS = { W: '#d8c56e', U: '#4a90e2', B: '#6e6e8a', R: '#e05a4a', G: '#4a9e5c', M: '#b08bd0', C: '#9aa0a6' };
-const SUPERTYPES = ['Snow', 'Legendary', 'Kindred', 'Tribal', 'Basic', 'Elite', 'Host', 'Ongoing', 'World'];
-const CARD_TYPES = ['Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Conspiracy', 'Contraption', 'Phenomenon', 'Plane', 'Scheme', 'Vanguard', 'Land', 'Battle'];
-const GUILD_MAP = { WU: 'Azorius', UB: 'Dimir', BR: 'Rakdos', RG: 'Gruul', WG: 'Selesnya', WB: 'Orzhov', UR: 'Izzet', BG: 'Golgari', WR: 'Boros', UG: 'Simic' };
-const SHARD_MAP = { WUG: 'Bant', WUB: 'Esper', UBR: 'Grixis', BRG: 'Jund', WRG: 'Naya', WBG: 'Abzan', WUR: 'Jeskai', UBG: 'Sultai', WBR: 'Mardu', URG: 'Temur' };
-const CATEGORIES = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless'];
 const CARD_CATEGORIES = CATEGORIES;
 const TABS = ['Mainboard', 'Missed', 'Overrides', 'Lands'];
 const STATS_SUB = 'Stats';
@@ -29,26 +24,6 @@ const bands = sliceBands(config.sizes);
 const bandByTag = new Map(bands.map((b, i) => [b.tag, { ...b, index: i, label: `${b.start}–${b.end}` }]));
 const slices = bands.map((b) => ({ tag: b.tag, label: `${b.start}–${b.end}`, count: b.count }));
 const maxSize = config.sizes[config.sizes.length - 1];
-
-function subtypeOf(type, colors) {
-  if (colors.length > 1) {
-    const ordered = WUBRG.filter((c) => colors.includes(c)).join('');
-    if (colors.length === 2) return GUILD_MAP[ordered] || 'Unknown';
-    if (colors.length === 3) return SHARD_MAP[ordered] || 'Unknown';
-    if (colors.length === 4) return WUBRG.filter((c) => !colors.includes(c)).map((c) => `Non-${COLOR_NAMES[c]}`).join('/');
-    return 'Five Color';
-  }
-  const left = String(type).split('//')[0].split(/\s*[—–]\s*/)[0] || '';
-  const types = left.trim().split(/\s+/).map((t) => t.trim()).filter((t) => t && !SUPERTYPES.includes(t));
-  return types[types.length - 1] || 'Unknown';
-}
-
-function categoryOf(type, colors) {
-  return /\bLand\b/i.test(type) ? 'Lands'
-    : !colors.length ? 'Colorless'
-    : colors.length === 1 ? COLOR_NAMES[colors[0]]
-    : 'Multicolored';
-}
 
 function scryfallImage(set, num) {
   return set && num ? `https://api.scryfall.com/cards/${encodeURIComponent(set)}/${encodeURIComponent(num)}?format=image&version=normal` : '';
@@ -105,7 +80,7 @@ function rowDisplay(r, info) {
   const colorSource = cached?.i?.length ? cached.i.join('') : (r.Color || '').toUpperCase();
   const colors = WUBRG.filter((c) => colorSource.includes(c));
   const type = r.Type || '';
-  const category = categoryOf(type, colors);
+  const category = cardCategory(type, colors);
   const set = (r.Set || '').trim();
   const num = (r['Collector Number'] || '').trim();
   const tag = sliceTagOf(r, bands);
@@ -115,7 +90,7 @@ function rowDisplay(r, info) {
     slice: tag,
     sliceLabel: band ? band.label : '',
     category,
-    subgroup: subtypeOf(type, colors),
+    subgroup: cardSubgroup(type, colors),
     color: colors.join('') || (category === 'Lands' ? 'L' : 'C'),
     cmc: Number(r.CMC) || 0,
     type,
@@ -136,11 +111,11 @@ function cacheDisplay(card) {
   const pr = card.pr || {};
   const colors = card.i?.length ? card.i : (card.c || []);
   const type = card.t || '';
-  const category = categoryOf(type, colors);
+  const category = cardCategory(type, colors);
   return {
     name: card.n,
     category,
-    subgroup: subtypeOf(type, colors),
+    subgroup: cardSubgroup(type, colors),
     color: colors.join('') || (category === 'Lands' ? 'L' : 'C'),
     cmc: info.cls.mv,
     type,
@@ -416,6 +391,17 @@ const S1_SUB = ${json(S1_REASONS)};
 const STATS_SUB = ${json(STATS_SUB)};
 const WARNING_GROUPS = ${json(WARNING_GROUPS)};
 const WARNING_FILTERS = ${json(WARNING_FILTERS)};
+function subgroupRank(category, subgroup) {
+  if (category === 'Multicolored') {
+    const i = GUILDS.indexOf(subgroup);
+    if (i >= 0) return i;
+    const s = SHARDS.indexOf(subgroup);
+    if (s >= 0) return GUILDS.length + s;
+    return 100;
+  }
+  const i = CARD_TYPES.indexOf(subgroup);
+  return i >= 0 ? i : 50;
+}
 const BAR_METRICS = [
   { key: 'staple', label: 'Staple', fmt: (v) => v.toFixed(2) + '%' },
   { key: 'elo', label: 'Power', fmt: (v) => String(v) },
@@ -484,18 +470,6 @@ function textMatch(c) {
   const q = state.q.toLowerCase();
   const extra = c.overrideRows ? c.overrideRows.flatMap((r) => [r.action, r.reason, r.status]) : [];
   return [c.name, c.type, c.subgroup, c.print, c.rarity, ...extra].join(' ').toLowerCase().includes(q);
-}
-
-function subgroupRank(c) {
-  if (c.category === 'Multicolored') {
-    const i = GUILDS.indexOf(c.subgroup);
-    if (i >= 0) return i;
-    const s = SHARDS.indexOf(c.subgroup);
-    if (s >= 0) return GUILDS.length + s;
-    return 100;
-  }
-  const i = CARD_TYPES.indexOf(c.subgroup);
-  return i >= 0 ? i : 50;
 }
 
 function s1Reasons(c) {
@@ -650,7 +624,7 @@ function renderMainboard() {
   if (sub === STATS_SUB) { renderStats(); return; }
   const list = CARDS.filter((c) => state.slices.has(c.slice) && (sub === 'All' || c.category === sub) && textMatch(c) && warnMatch(c)).slice().sort((a, b) =>
     CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
-    subgroupRank(a) - subgroupRank(b) ||
+    subgroupRank(a.category, a.subgroup) - subgroupRank(b.category, b.subgroup) ||
     a.subgroup.localeCompare(b.subgroup) ||
     a.cmc - b.cmc || a.name.localeCompare(b.name));
   if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
@@ -660,7 +634,7 @@ function renderMainboard() {
     const sec = el('section');
     sec.appendChild(el('h2', null, cat + ' — ' + group.length));
     const subnames = [...new Set(group.map((c) => c.subgroup))].sort((a, b) =>
-      subgroupRank(group.find((c) => c.subgroup === a)) - subgroupRank(group.find((c) => c.subgroup === b)) ||
+      subgroupRank(group[0].category, a) - subgroupRank(group[0].category, b) ||
       a.localeCompare(b));
     for (const name of subnames) {
       const subcards = group.filter((c) => c.subgroup === name);
