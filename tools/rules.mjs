@@ -7,12 +7,9 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 
 // Scryfall Tagger tag groups for classify()/themeTags().
 // `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
-// Hard rules use Scryfall keywords, these tag signals, and minimal text checks for tokens and library search/shuffle; roles/theme stats keep regex fallbacks.
+// Hard rules use Scryfall keywords, these tag signals, and minimal text checks for tokens, counters, excluded types/mechanisms, land cards and library search/shuffle; roles/theme stats keep regex fallbacks.
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
-  { name: 'planeswalker-target', slugs: ['removal-planeswalker', 'counterspell-planeswalker', 'burn-planeswalker'] },
-  { name: 'land-zone-target', roots: [{ id: 'f6ba5380-259b-4f37-b1bf-1a53033ec70e', slug: 'recursion-land' }],
-    slugs: ['graveyard-fuel-land'] },
   { name: 'sweeper', roots: [{ id: '3fb7e4fd-5304-4120-b7c4-8a89f70ad3f0', slug: 'sweeper' }] },
   { name: 'counterspell', roots: [{ id: '690fc968-48ba-4854-a948-3db6bf19d3a9', slug: 'counterspell' }] },
   { name: 'reanimate', roots: [{ id: '524d7da0-9b4b-4567-bf38-a867673e21f3', slug: 'reanimate' }] },
@@ -72,14 +69,19 @@ export const TAG_SIGNAL_GROUPS = [
   ], slugs: ['coin-flips-matter', 'dice-reroll', 'synergy-dice', 'exchange-dice-roll', 'scooch-dice', 'hate-dice', 'roll-to-visit'] },
   { name: 'poison', roots: [{ id: '4a498561-a13c-4c55-ab24-28a2f6b99e85', slug: 'poison-mechanics' }],
     slugs: ['synergy-infect', 'synergy-toxic', 'hate-infect', 'hate-toxic', 'removes-toxic', 'removes-infect'] },
-  { name: 'draft', roots: [{ id: '7788297d-aa4c-4c2d-b5ca-eff40f1e6ba9', slug: 'draft-matters' }], slugs: ['booster-tutor'] },
   { name: 'search', roots: [
     { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor' },
     { id: '2985debe-a8e9-490b-87ba-56a673d87bda', slug: 'force-shuffle' },
   ], slugs: ['just-shuffle', 'titan-immortality', 'donate-rampant-growth'] },
-  { name: 'land-interference', roots: [{ id: 'b22df5c9-4679-42aa-838f-5f0b69609041', slug: 'animate-land' }],
-    slugs: ['removal-land', 'theft-land', 'mass-land-denial'] },
-  { name: 'phasing', roots: [{ id: '27f2eb0a-135c-4e53-81a5-29149a2b74b6', slug: 'phasing' }] },
+  { name: 'land-interference', roots: [
+    { id: 'b22df5c9-4679-42aa-838f-5f0b69609041', slug: 'animate-land' },
+    { id: 'f6ba5380-259b-4f37-b1bf-1a53033ec70e', slug: 'recursion-land' },
+  ], slugs: [
+    'removal-land', 'theft-land', 'mass-land-denial',
+    'graveyard-fuel-land', 'synergy-land-graveyard', 'lands-in-graveyard-matter',
+    'impulse-land', 'sneak-land', 'land-or-hand',
+    'sacrifice-outlet-land', 'sacrifice-cost-land', 'discard-outlet-land',
+  ] },
   { name: 'graveyard-hate', roots: [
     { id: '486b89e1-bd1c-4cbc-8aaf-5e9249478650', slug: 'hate-graveyard' },
     { id: '68c31261-51e7-4120-b23a-ba900e9a5bb0', slug: 'single-minded-graveyard-hate' },
@@ -156,20 +158,22 @@ export const TAG_SIGNAL_GROUPS = [
     'young-pyromancer-ability', 'synergy-treasure', 'synergy-food', 'synergy-clue', 'synergy-blood',
     'karnstructs', 'living-weapon',
   ] },
-  { name: 'marker', slugs: [
-    'place-sticker', 'synergy-sticker', 'open-attraction', 'synergy-attraction', 'planechase-mechanic',
-    'synergy-contraption', 'roll-to-visit', 'un-design',
+  { name: 'marker', roots: [{ id: '0ff56ea6-7643-42e6-996c-70be5ab2d2a0', slug: 'synergy-sticker' }], slugs: [
+    'place-sticker', 'open-attraction', 'synergy-attraction', 'hate-attraction', 'planechase-mechanic',
+    'synergy-contraption', 'hate-contraption', 'roll-to-visit', 'un-design',
+    'synergy-dungeon', 'take-the-initiative', 'synergy-initiative',
   ] },
   { name: 'suspend', slugs: ['gives-suspend', 'gains-suspend', 'recurring-suspend', 'synergy-suspend', 'hate-suspend'] },
 ];
 
 // Scryfall keywords used directly where a keyword fully answers the question.
-const TOKEN_KEYWORDS = new Set(['living weapon', 'investigate', 'incubate', 'amass', 'for mirrodin!', 'eternalize', 'embalm', 'afterlife', 'mobilize', 'fabricate', 'offspring', 'endure', 'treasure', 'food', 'clue', 'blood', 'map', 'role token']);
-const COUNTER_KEYWORDS = new Set(['undying', 'persist', 'infect', 'toxic', 'poisonous', 'wither', 'graft', 'modular', 'sunburst', 'fabricate', 'evolve', 'adapt', 'bolster', 'support', 'outlast', 'scavenge', 'unleash', 'monstrosity', 'tribute', 'bloodthirst', 'renown', 'mentor', 'training', 'backup', 'riot', 'devour', 'amass', 'incubate', 'vanishing', 'fading', 'connive', 'proliferate', 'level up', 'cumulative upkeep', 'earthbend', 'endure', 'ravenous', 'suspend']);
+const TOKEN_KEYWORDS = new Set(['living weapon', 'investigate', 'incubate', 'amass', 'for mirrodin!', 'eternalize', 'embalm', 'afterlife', 'mobilize', 'fabricate', 'offspring', 'endure', 'treasure', 'food', 'clue', 'blood', 'map', 'role token', 'populate', 'squad', 'myriad', 'encore', 'job select']);
+const COUNTER_KEYWORDS = new Set(['undying', 'persist', 'infect', 'toxic', 'poisonous', 'wither', 'graft', 'modular', 'sunburst', 'fabricate', 'evolve', 'adapt', 'bolster', 'support', 'outlast', 'scavenge', 'unleash', 'monstrosity', 'tribute', 'bloodthirst', 'renown', 'mentor', 'training', 'backup', 'riot', 'devour', 'amass', 'incubate', 'vanishing', 'fading', 'connive', 'proliferate', 'level up', 'cumulative upkeep', 'earthbend', 'endure', 'ravenous', 'suspend', 'blight', 'reinforce']);
 const EVASION_KEYWORDS = new Set(['flying', 'trample', 'menace', 'intimidate', 'fear', 'shadow', 'horsemanship']);
 const FLEX_KEYWORDS = new Set(['kicker', 'multikicker', 'cycling', 'flashback', 'jump-start', 'evoke', 'escape', 'aftermath', 'unearth', 'dash', 'overload', 'cleave', 'spree', 'entwine', 'escalate', 'bargain', 'rebound', 'investigate', 'convoke', 'delve', 'affinity', 'emerge']);
 const FACE_LAYOUTS = new Set(['transform', 'modal_dfc', 'meld', 'reversible', 'double_faced_token']);
 const FACE_KEYWORDS = new Set(['transform', 'convert']);
+const MARKER_KEYWORDS = new Set(['venture into the dungeon', 'take the initiative']);
 
 export function stripReminder(s = '') {
   let out = '';
@@ -181,6 +185,24 @@ export function stripReminder(s = '') {
   }
   return out;
 }
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Oracle text with reminder text and the card's own name(s) removed, for word-based rule checks.
+export function rulesText(card) {
+  let t = stripReminder(cardTexts(card).join('\n'));
+  const names = new Set();
+  if (card.n) names.add(card.n);
+  for (const part of String(card.n || '').split('//')) if (part.trim()) names.add(part.trim());
+  for (const f of card.faces || []) if (f.n) names.add(f.n);
+  for (const name of [...names].sort((a, b) => b.length - a.length)) {
+    if (name.length < 3) continue;
+    const esc = escapeRe(name);
+    const rx = /^[A-Za-z0-9]/.test(name) && /[A-Za-z0-9]$/.test(name) ? new RegExp(`\\b${esc}\\b`, 'gi') : new RegExp(esc, 'gi');
+    t = t.replace(rx, ' ');
+  }
+  return t;
+}
+
 const isLetter = (ch) => {
   const c = ch.charCodeAt(0);
   return (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
@@ -363,6 +385,7 @@ export function classify(card, signals = null) {
   };
 
   const text = stripReminder(cardTexts(card).join('\n'));
+  const plain = rulesText(card);
   const type = cardType(card).toLowerCase();
   const kw = (card.k || []).map((k) => String(k).toLowerCase());
   const kset = new Set(kw);
@@ -374,31 +397,39 @@ export function classify(card, signals = null) {
   const isCreatureType = hasWord(type, 'creature');
 
   // §1: no accessories. Only things Magic needs a physical marker, item, or extra component for are out.
-  const tokenText = /\btokens?\b/i.test(text.replace(/\bnon-?tokens?\b/gi, ''));
+  const tokenText = /\btokens?\b/i.test(plain.replace(/\bnon-?tokens?\b/gi, ''));
   if (kw.some((k) => TOKEN_KEYWORDS.has(k)) || hasSig('token') || tokenText) add('r1-token', '§1', 'creates or references tokens');
-  if (kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter')) add('r1-counter', '§1', 'uses counters');
+  // Counter nouns ("put a stun counter on"), not counterspell verbs ("counter target spell", "can't be countered").
+  const withoutCounterspells = plain
+    .replace(/\bcounter\b(?=\s+(?:spells?|ability|abilities)\b|\s+(?:target|that|this|all|up to|any|each|another|one|two|three|\d+|a|an|the)\b[\s\S]{0,100}?\b(?:spells?|ability|abilities)\b)/gi, ' ')
+    .replace(/\bcounter\s+it\b/gi, ' ');
+  const counterText = /\bcounter(?:s)?\b/i.test(withoutCounterspells);
+  if (kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter') || counterText) add('r1-counter', '§1', 'uses counters');
   if (hasSig('energy')) add('r1-energy', '§1', 'uses energy');
-  if (hasKw('infect', 'toxic') || hasSig('poison')) add('r1-poison', '§1', 'uses poison');
+  if (hasKw('infect', 'toxic', 'poisonous') || hasSig('poison')) add('r1-poison', '§1', 'uses poison');
   if (hasKw('suspend') || hasSig('suspend')) add('r1-suspend', '§1', 'uses suspend');
   if (hasSig('dice')) add('r1-dice', '§1', 'flips coins or rolls dice');
-  if (hasSig('marker')) add('r1-marker', '§1', 'needs another accessory');
-  if (['planeswalker', 'saga', 'battle'].some((w) => hasWord(type, w)) || hasSig('planeswalker-target')) add('r1-type', '§1', 'is or references an excluded card type');
+  const markerType = ['attraction', 'contraption', 'plane', 'scheme', 'vanguard', 'phenomenon'].some((w) => hasWord(type, w));
+  if (markerType || kw.some((k) => MARKER_KEYWORDS.has(k)) || hasSig('marker')) add('r1-marker', '§1', 'needs a marker or extra component');
+  if (['planeswalker', 'saga', 'battle'].some((w) => hasWord(type, w)) || /\bplaneswalker/i.test(plain) || /\bsagas?\b/i.test(plain) || /\bbattle\b(?!\s*cry\b)/i.test(plain)) add('r1-type', '§1', 'is or references an excluded card type');
 
   // §1: no sleeves or substitute cards, so double-faced and meld cards are out; face-down and flip cards are fine.
-  if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k))) {
+  if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k)) || /\btransform(?:s|ed|ing)?\b|\bmeld(?:s|ed|ing)?\b/i.test(plain)) {
     add('r1-face', '§1', 'double-faced or meld card needs sleeves or substitute cards');
   }
 
   // §2: the shared library never searches or shuffles. Looking, revealing, reordering, and putting cards on top, bottom, or any position are fine.
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
-  if (cyclingVariant || hasSig('search') || /\b(?:search|shuffle)/i.test(text)) {
+  if (cyclingVariant || hasSig('search') || /\b(?:search|shuffle)/i.test(plain)) {
     add('r2-shuffle', '§2', 'searches or shuffles a library');
   }
 
   // §3: station lands can't be destroyed, sacrificed, discarded, exiled, animated, stolen, or put into a library;
-  // bouncing to hand, mana change/denial, and tapping are fine. Bounce/conversion tags were dropped; removal-land
-  // still catches conversion cards like Imprisoned in the Moon (include override if one should pass).
-  if (hasSig('land-interference') || hasSig('land-zone-target')) add('r3-land', '§3', 'removes, animates or targets a station land');
+  // no card may specifically target a land or reference a land card outside the battlefield.
+  const landFiller = '(?:artifact|artifacts|creature|creatures|enchantment|enchantments|planeswalker|planeswalkers|battle|battles|permanent|permanents|nonland|card|cards|token|tokens|basic|nonbasic|legendary|snow|colorless|tapped|untapped|a|an|the|or|and|and/or|up to|one|two|three|four|five|six|\\d+)';
+  const landTargetRe = new RegExp(`\\btarget(?:s|ed|ing)?\\s+(?:(?:${landFiller})\\b|[,/]\\s*|\\s+)*?(?:land|lands|Plains|Island|Swamp|Mountain|Forest)\\b`, 'i');
+  const landZoneText = /\bland cards?\b|\bplay(?:ing)? lands?\b|\blands?\b[^.;\n]{0,80}\blibrary\b/i.test(plain) || landTargetRe.test(plain);
+  if (hasSig('land-interference') || landZoneText) add('r3-land', '§3', 'targets, removes or references lands');
 
   // Format construction: no land cards in the library, station mana caps colored pips.
   if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
@@ -463,6 +494,7 @@ export const THEMES = [
 
 export function themeTags(card, signals = null) {
   const text = stripReminder(cardTexts(card).join('\n'));
+  const plain = rulesText(card);
   const type = cardType(card).toLowerCase();
   const kw = (card.k || []).map((k) => String(k).toLowerCase());
   const kset = new Set(kw);
