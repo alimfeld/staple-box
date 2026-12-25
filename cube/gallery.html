@@ -745,8 +745,8 @@ function renderDialog() {
   const c = dialogList[dialogIndex];
   const d = c.details;
   dialogCount.textContent = (dialogIndex + 1) + ' / ' + dialogList.length + (dialogList.length > 1 ? ' · ←/→ or j/k to browse' : '');
-  dialogPrev.disabled = dialogList.length < 2;
-  dialogNext.disabled = dialogList.length < 2;
+  dialogPrev.disabled = dialogList.length < 2 || dialogIndex === 0;
+  dialogNext.disabled = dialogList.length < 2 || dialogIndex === dialogList.length - 1;
   dialogBody.textContent = '';
   const imgWrap = el('div', 'dialog-image');
   if (c.image) {
@@ -846,8 +846,9 @@ function openCard(list, index) {
 }
 
 function stepDialog(delta) {
-  if (!dialogList.length) return;
-  dialogIndex = (dialogIndex + delta + dialogList.length) % dialogList.length;
+  const next = dialogIndex + delta;
+  if (next < 0 || next >= dialogList.length) return;
+  dialogIndex = next;
   renderDialog();
 }
 
@@ -862,6 +863,7 @@ dialog.addEventListener('keydown', (e) => {
 
 function render() {
   saveState();
+  window.scrollTo(0, 0);
   renderTabs();
   root.textContent = '';
   if (state.tab === 'Mainboard') { renderMainboard(); return; }
