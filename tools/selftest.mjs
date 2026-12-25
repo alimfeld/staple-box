@@ -398,8 +398,8 @@ assert.equal(included.waived.length, 1);
 const excluded = resolveFlags(clsStub, [{ card: 'Test Card', action: 'exclude', reason: 'test' }]);
 assert.equal(excluded.active.length, 1);
 assert.equal(excluded.waived.length, 0);
-const statsStub = { counts: { a: 100, b: 200, c: 100 } };
-const cardsStub = [{ o: 'a', n: 'Alpha' }, { o: 'b', n: 'Beta' }, { o: 'c', n: 'Gamma' }];
-assert.deepEqual([...cardsStub].sort((x, y) => comparePopularity(x, y, statsStub)).map((c) => c.n), ['Beta', 'Alpha', 'Gamma']);
+const statsStub = { counts: { a: 100, b: 200, c: 100, d: 100 } };
+const cardsStub = [{ o: 'a', n: 'Alpha', elo: 1200 }, { o: 'b', n: 'Beta', elo: 1100 }, { o: 'c', n: 'Gamma', elo: 1300 }, { o: 'd', n: 'Delta', elo: 1200 }];
+assert.deepEqual([...cardsStub].sort((x, y) => comparePopularity(x, y, statsStub)).map((c) => c.n), ['Beta', 'Gamma', 'Alpha', 'Delta']);
 
 console.log('selftest OK');

@@ -365,11 +365,13 @@ export function resolveFlags(cls, overrides) {
   return { active, waived };
 }
 
-// Selection order: raw staple count descending, name ascending for exact ties.
+// Selection order: raw staple count descending, elo descending, name ascending for exact ties.
 export function comparePopularity(a, b, stats) {
   const ac = stats.counts?.[a.o] ?? 0;
   const bc = stats.counts?.[b.o] ?? 0;
-  return bc - ac || String(a.n).localeCompare(String(b.n));
+  const ae = Number.isFinite(a.elo) ? a.elo : -Infinity;
+  const be = Number.isFinite(b.elo) ? b.elo : -Infinity;
+  return bc - ac || be - ae || String(a.n).localeCompare(String(b.n));
 }
 
 export function loadCache() {
