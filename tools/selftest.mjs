@@ -1,12 +1,13 @@
 // Tiny assert-based self-checks for the pure rule/grouping logic.
 import assert from 'node:assert/strict';
-import { classify, themeTags, stripReminder, TAG_SIGNAL_GROUPS } from './rules.mjs';
+import { classify, themeTags, stripReminder, TAG_SIGNAL_GROUPS, S1_REASONS } from './rules.mjs';
 import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity, cubeIncludedInPopularity, normalizeGuildKey, normalizeTripleKey, percentBounds, sliceBands, structureChecks, sliceTagOf } from './lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c, signals = []) => classify(c, signals).flags.map((f) => f.id);
 const has = (c, id, signals = []) => assert.ok(ids(c, signals).includes(id), `expected ${id} on ${JSON.stringify(c.x)}; got ${ids(c, signals)}`);
 const not = (c, id, signals = []) => assert.ok(!ids(c, signals).includes(id), `did not expect ${id} on ${JSON.stringify(c.x)}; got ${ids(c, signals)}`);
+const reasons = (c, signals = []) => [...new Set(classify(c, signals).flags.filter((f) => f.rule === '§1').map((f) => f.reason))];
 
 // Hard rules use Scryfall keywords, type/layout, pips, tag signals, and minimal text checks for excluded wording.
 not(card('Lightning Bolt deals 3 damage to any target.'), 'r1-token');
@@ -52,6 +53,7 @@ not(card('Destroy target permanent.'), 'r3-land');
 not(card('Destroy target nonland permanent.'), 'r3-land');
 not(card('Domain — Target creature gets +1/+1 until end of turn for each basic land type among lands you control.'), 'r3-land');
 not(card('Domain — Deals X damage to any target, where X is the number of basic land types among lands you control.'), 'r3-land');
+assert.ok(TAG_SIGNAL_GROUPS.some((g) => g.name === 'counter-gen' && g.roots.some((r) => r.slug === 'gives-p1-p1-counters')));
 const landSignal = TAG_SIGNAL_GROUPS.find((g) => g.name === 'land-interference');
 assert.ok(!landSignal.slugs.includes('flicker-land'));
 assert.ok(!landSignal.slugs.includes('tapper-land'));
@@ -161,6 +163,27 @@ has(card('When this creature transforms into X, draw a card.'), 'r1-face');
 not(card('When this creature enters, counter up to one target activated or triggered ability.'), 'r1-counter');
 assert.ok(!ids(card('Counter target spell. If that spell is countered this way, put it on top of its owner\'s library instead of into that player\'s graveyard.')).length);
 has(card('Create three tokens that are copies of it.'), 'r1-token');
+
+// §1 reason categories: excluded card types, token generators, counter "generators", and references/synergies.
+assert.deepEqual(S1_REASONS.map((r) => r.label), ['Excluded types', 'Token generators', 'Counter generators', 'References / synergies']);
+assert.deepEqual(reasons(card('', { t: 'Enchantment — Saga' })), ['type']);
+assert.deepEqual(reasons(card('Destroy target planeswalker.')), ['ref']);
+assert.deepEqual(reasons(card('', { l: 'transform' })), ['type']);
+assert.deepEqual(reasons(card('When this creature transforms into X, draw a card.')), ['ref']);
+assert.deepEqual(reasons(card('Create a 1/1 white Soldier creature token.')), ['token-gen']);
+assert.deepEqual(reasons(card('Token creatures you control get +1/+1.')), ['ref']);
+assert.deepEqual(reasons(card('Put a +1/+1 counter on target creature.')), ['counter-gen']);
+assert.deepEqual(reasons(card('Distribute two +1/+1 counters among one or two target creatures.'), ['counter']), ['counter-gen']);
+assert.deepEqual(reasons(card('Return this card from your graveyard to the battlefield with a +1/+1 counter on it.'), ['counter-gen']), ['counter-gen']);
+assert.deepEqual(reasons(card('Enchanted creature can\'t have counters put on it.')), ['ref']);
+assert.deepEqual(reasons(card('Whenever you put a counter on a creature, draw a card.')), ['ref']);
+assert.deepEqual(reasons(card('You get {E}{E}.'), ['energy']), ['counter-gen']);
+assert.deepEqual(reasons(card('Whenever you get one or more {E}, draw a card.'), ['energy']), ['ref']);
+assert.deepEqual(reasons(card('Target player gets a poison counter.'), ['poison']), ['counter-gen']);
+assert.deepEqual(reasons(card('Suspend 2—{1}{R}'), ['suspend']), ['counter-gen']);
+assert.deepEqual(reasons(card('Flip a coin. If you win the flip, draw a card.'), ['dice']), ['ref']);
+assert.deepEqual(reasons(card('', { t: 'Artifact — Contraption' })), ['type']);
+assert.deepEqual(reasons(card('You get an emblem with "Creatures you control get +1/+1."'), ['marker']), ['ref']);
 assert.ok(!classify(card('Spells cost {1} more to cast.'), ['tax']).flags.length);
 assert.ok(!classify(card('Scry 1.'), ['top']).flags.some((f) => f.id === 'r2-shuffle'));
 assert.ok(classify(card('Draw a card, then shuffle your library.'), []).flags.some((f) => f.id === 'r2-shuffle'));

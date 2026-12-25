@@ -5,6 +5,14 @@ export const PAIRS = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'GU'
 // Roles that count toward the multirole heuristic.
 export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', 'cantrip', 'selection', 'engine', 'trick', 'evasion', 'anthem', 'theft', 'reanimate', 'discard'];
 
+// §1 exclusion reasons, used by the gallery subfilters and classify().
+export const S1_REASONS = [
+  { id: 'type', label: 'Excluded types' },
+  { id: 'token-gen', label: 'Token generators' },
+  { id: 'counter-gen', label: 'Counter generators' },
+  { id: 'ref', label: 'References / synergies' },
+];
+
 // Scryfall Tagger tag groups for classify()/themeTags().
 // `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
 // Hard rules use Scryfall keywords, these tag signals, and minimal text checks for tokens, counters, excluded types/mechanisms, land cards and library search/shuffle; roles/theme stats keep regex fallbacks.
@@ -35,6 +43,15 @@ export const TAG_SIGNAL_GROUPS = [
     { id: '729b31fd-d563-4985-b40b-f1b0941d9156', slug: 'enchantment-engine' },
   ] },
   { name: 'evasion', roots: [{ id: 'c7756471-d290-452f-bfc6-24866c841f28', slug: 'evasion' }] },
+  { name: 'counter-gen', roots: [
+    { id: 'c1100c9e-08bf-4845-9263-1a5f86b9005f', slug: 'gives-p1-p1-counters' },
+    { id: 'eb4a8d84-9daa-4aee-8491-2566673a5749', slug: 'gains-p1-p1-counters' },
+    { id: 'ef08c6b9-df6d-4a3c-913f-c647db945555', slug: 'gives-m1-m1-counters' },
+    { id: '2787eb44-03bf-46b2-a1dc-1f338c40be98', slug: 'gains-m1-m1-counters' },
+    { id: '30f57b58-e3b4-4c14-a1f2-f00f1a4a4cd1', slug: 'keyword-counter' },
+    { id: '3956e366-f9d6-43bb-beb1-7403e9b4e3ad', slug: 'deprecated-p-t-counter' },
+    { id: '9a3f1038-140e-447a-ba5d-020893c49977', slug: 'repeatable-p1-p1-counters' },
+  ], slugs: ['gives-charge-counter'] },
   { name: 'counter', roots: [
     { id: '9cbfd4f0-aa13-4d0e-9e57-11d1d482e8a0', slug: 'counters-matter' },
     { id: 'c1100c9e-08bf-4845-9263-1a5f86b9005f', slug: 'gives-p1-p1-counters' },
@@ -380,8 +397,8 @@ function drawInfo(card) {
 export function classify(card, signals = null) {
   const flags = [];
   const seen = new Set();
-  const add = (id, rule, label) => {
-    if (!seen.has(id)) { seen.add(id); flags.push({ id, rule, label }); }
+  const add = (id, rule, label, reason) => {
+    if (!seen.has(id)) { seen.add(id); flags.push({ id, rule, label, ...(reason ? { reason } : {}) }); }
   };
 
   const text = stripReminder(cardTexts(card).join('\n'));
@@ -398,24 +415,40 @@ export function classify(card, signals = null) {
 
   // §1: no accessories. Only things Magic needs a physical marker, item, or extra component for are out.
   const tokenText = /\btokens?\b/i.test(plain.replace(/\bnon-?tokens?\b/gi, ''));
-  if (kw.some((k) => TOKEN_KEYWORDS.has(k)) || hasSig('token') || tokenText) add('r1-token', '§1', 'creates or references tokens');
+  const tokenGen = kw.some((k) => TOKEN_KEYWORDS.has(k)) || /\bcreates?\b[^.;\n]{0,160}\btokens?\b/i.test(plain);
+  if (tokenGen || hasSig('token') || tokenText) add('r1-token', '§1', 'creates or references tokens', tokenGen ? 'token-gen' : 'ref');
   // Counter nouns ("put a stun counter on"), not counterspell verbs ("counter target spell", "can't be countered").
   const withoutCounterspells = plain
     .replace(/\bcounter\b(?=\s+(?:spells?|ability|abilities)\b|\s+(?:target|that|this|all|up to|any|each|another|one|two|three|\d+|a|an|the)\b[\s\S]{0,100}?\b(?:spells?|ability|abilities)\b)/gi, ' ')
     .replace(/\bcounter\s+it\b/gi, ' ');
+  const counterTriggerRef = /\b(?:whenever|when|if)\s+(?:a player|an opponent|you|a creature|a permanent|one or more)\s+(?:put|puts|putting|get|gets|getting|gain|gains)\b[^.;\n]{0,60}(?:\bcounters?|\{E\})/i.test(withoutCounterspells);
   const counterText = /\bcounter(?:s)?\b/i.test(withoutCounterspells);
-  if (kw.some((k) => COUNTER_KEYWORDS.has(k)) || hasSig('counter') || counterText) add('r1-counter', '§1', 'uses counters');
-  if (hasSig('energy')) add('r1-energy', '§1', 'uses energy');
-  if (hasKw('infect', 'toxic', 'poisonous') || hasSig('poison')) add('r1-poison', '§1', 'uses poison');
-  if (hasKw('suspend') || hasSig('suspend')) add('r1-suspend', '§1', 'uses suspend');
-  if (hasSig('dice')) add('r1-dice', '§1', 'flips coins or rolls dice');
+  const counterGenText = !counterTriggerRef && (
+    /\bput(?:s|ting)?\b[^.;\n]{0,80}\bcounter/i.test(withoutCounterspells) ||
+    /\benter(?:s)?\b[^.;\n]{0,60}\bwith\b[^.;\n]{0,40}\bcounter/i.test(withoutCounterspells) ||
+    /\bgives?\b[^.;\n]{0,50}\bcounter/i.test(withoutCounterspells) ||
+    /\bdistributes?\b[^.;\n]{0,80}\bcounter/i.test(withoutCounterspells) ||
+    /\bgets?\b[^.;\n]{0,40}\bcounter/i.test(withoutCounterspells)
+  );
+  const counterGen = hasSig('counter-gen') || kw.some((k) => COUNTER_KEYWORDS.has(k)) || counterGenText;
+  if (counterGen || hasSig('counter') || counterText) add('r1-counter', '§1', 'uses counters', counterGen ? 'counter-gen' : 'ref');
+  const energyGen = !counterTriggerRef && /\bget(?:s)?\b[^.;\n]{0,40}\{E\}/i.test(withoutCounterspells);
+  if (hasSig('energy')) add('r1-energy', '§1', 'uses energy', energyGen ? 'counter-gen' : 'ref');
+  const poisonGen = hasKw('infect', 'toxic', 'poisonous') || (!counterTriggerRef && /\bgets?\b[^.;\n]{0,40}\bpoison counters?/i.test(withoutCounterspells));
+  if (hasKw('infect', 'toxic', 'poisonous') || hasSig('poison')) add('r1-poison', '§1', 'uses poison', poisonGen ? 'counter-gen' : 'ref');
+  const suspendGen = hasKw('suspend') || /\bsuspend\s+[x\d]|\bgains?\s+suspend\b/i.test(plain);
+  if (hasKw('suspend') || hasSig('suspend')) add('r1-suspend', '§1', 'uses suspend', suspendGen ? 'counter-gen' : 'ref');
+  if (hasSig('dice')) add('r1-dice', '§1', 'flips coins or rolls dice', 'ref');
   const markerType = ['attraction', 'contraption', 'plane', 'scheme', 'vanguard', 'phenomenon'].some((w) => hasWord(type, w));
-  if (markerType || kw.some((k) => MARKER_KEYWORDS.has(k)) || hasSig('marker')) add('r1-marker', '§1', 'needs a marker or extra component');
-  if (['planeswalker', 'saga', 'battle'].some((w) => hasWord(type, w)) || /\bplaneswalker/i.test(plain) || /\bsagas?\b/i.test(plain) || /\bbattle\b(?!\s*cry\b)/i.test(plain)) add('r1-type', '§1', 'is or references an excluded card type');
+  if (markerType || kw.some((k) => MARKER_KEYWORDS.has(k)) || hasSig('marker')) add('r1-marker', '§1', 'needs a marker or extra component', markerType ? 'type' : 'ref');
+  const excludedTypeCard = ['planeswalker', 'saga', 'battle'].some((w) => hasWord(type, w));
+  const excludedTypeRef = /\bplaneswalker/i.test(plain) || /\bsagas?\b/i.test(plain) || /\bbattle\b(?!\s*cry\b)/i.test(plain);
+  if (excludedTypeCard || excludedTypeRef) add('r1-type', '§1', 'is or references an excluded card type', excludedTypeCard ? 'type' : 'ref');
 
   // §1: no sleeves or substitute cards, so double-faced and meld cards are out; face-down and flip cards are fine.
-  if (FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k)) || /\btransform(?:s|ed|ing)?\b|\bmeld(?:s|ed|ing)?\b/i.test(plain)) {
-    add('r1-face', '§1', 'double-faced or meld card needs sleeves or substitute cards');
+  const faceCard = FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k));
+  if (faceCard || /\btransform(?:s|ed|ing)?\b|\bmeld(?:s|ed|ing)?\b/i.test(plain)) {
+    add('r1-face', '§1', 'double-faced or meld card needs sleeves or substitute cards', faceCard ? 'type' : 'ref');
   }
 
   // §2: the shared library never searches or shuffles. Looking, revealing, reordering, and putting cards on top, bottom, or any position are fine.

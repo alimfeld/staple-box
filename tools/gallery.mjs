@@ -5,7 +5,7 @@ import {
   stapleInfo, mainboardRows, fixedStationRows, norm, BALANCE,
   isCreature, classifyCard, comparePopularity, sliceBands, sliceTagOf,
 } from './lib.mjs';
-import { cardType } from './rules.mjs';
+import { cardType, S1_REASONS } from './rules.mjs';
 import { runAudit, summarizeCards } from './audit.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
@@ -66,7 +66,7 @@ function cardInfo(card) {
   return {
     cls,
     activeCount: active.length,
-    active: active.map((f) => ({ rule: f.rule, label: f.label, id: f.id })),
+    active: active.map((f) => ({ rule: f.rule, label: f.label, id: f.id, reason: f.reason || '' })),
     flags,
     staple: { count: si.count, total: si.total },
     ratings: {
@@ -349,12 +349,7 @@ const MANA_COLORS = ${json(MANA_COLORS)};
 const TABS = ${json(TABS)};
 const SLICES = ${json(slices)};
 const MISSED_RULES = ${json([...new Set(missedCards.flatMap((c) => c.rules))].sort((a, b) => ['Setup', '§1', '§2', '§3'].indexOf(a) - ['Setup', '§1', '§2', '§3'].indexOf(b)))};
-const S1_SUB = [
-  { id: 'r1-token', label: 'Tokens' },
-  { id: 'r1-counter', label: 'Counters' },
-  { id: 'r1-face', label: 'Double-faced' },
-  { id: 'other', label: 'Other' },
-];
+const S1_SUB = ${json(S1_REASONS)};
 const STATS_SUB = ${json(STATS_SUB)};
 const WARNING_GROUPS = ${json(WARNING_GROUPS)};
 const BAR_METRICS = [
@@ -437,7 +432,7 @@ function subgroupRank(c) {
 }
 
 function s1Reasons(c) {
-  const ids = (c.active || []).filter((f) => f.rule === '§1').map((f) => S1_SUB.some((s) => s.id === f.id) ? f.id : 'other');
+  const ids = (c.active || []).filter((f) => f.rule === '§1').map((f) => S1_SUB.some((s) => s.id === f.reason) ? f.reason : 'ref');
   return [...new Set(ids)];
 }
 
