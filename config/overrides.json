@@ -93,5 +93,10 @@
     "card": "Brain Freeze",
     "action": "exclude",
     "reason": "Power outlier (Elo 1631); mill is dead in a shared-library Battle Box"
+  },
+  {
+    "card": "Hunter's Talent",
+    "action": "exclude",
+    "reason": "Class enchantment with levels (leveler-type); manually excluded"
   }
 ]
