@@ -98,5 +98,10 @@
     "card": "Hunter's Talent",
     "action": "exclude",
     "reason": "Class enchantment with levels (leveler-type); manually excluded"
+  },
+  {
+    "card": "Vindicate",
+    "action": "exclude",
+    "reason": "Can target a land (destroy target permanent)"
   }
 ]
