@@ -593,11 +593,16 @@ function renderMissed() {
     checked: state.missedRules.has(r),
     onToggle: (on) => { if (on) state.missedRules.add(r); else state.missedRules.delete(r); },
   })), { onAll: (on) => MISSED_RULES.forEach((r) => (on ? state.missedRules.add(r) : state.missedRules.delete(r))) }));
-  bar.appendChild(renderChecks(S1_SUB.map((s) => ({
-    label: s.label + ' (' + MISSED.filter((c) => s1Reasons(c).includes(s.id)).length + ')',
-    checked: state.missedS1.has(s.id),
-    onToggle: (on) => { if (on) state.missedS1.add(s.id); else state.missedS1.delete(s.id); },
-  })), { title: '§1 reasons:', onAll: (on) => S1_SUB.forEach((s) => (on ? state.missedS1.add(s.id) : state.missedS1.delete(s.id))) }));
+  const s1Items = S1_SUB.map((s) => ({
+    s, count: MISSED.filter((c) => s1Reasons(c).includes(s.id)).length,
+  })).filter(({ count }) => count > 0);
+  if (s1Items.length) {
+    bar.appendChild(renderChecks(s1Items.map(({ s, count }) => ({
+      label: s.label + ' (' + count + ')',
+      checked: state.missedS1.has(s.id),
+      onToggle: (on) => { if (on) state.missedS1.add(s.id); else state.missedS1.delete(s.id); },
+    })), { title: '§1 reasons:', onAll: (on) => s1Items.forEach(({ s }) => (on ? state.missedS1.add(s.id) : state.missedS1.delete(s.id))) }));
+  }
   root.appendChild(bar);
   const filtered = MISSED.filter((c) => (sub === 'All' || c.category === sub) &&
     missedMatch(c) && textMatch(c));

@@ -30,7 +30,7 @@ export const WARNING_DEFS = [
 
 // Scryfall Tagger tag groups for classify()/themeTags().
 // `roots` expand through the tag hierarchy in refresh; `slugs` match only that exact tag (no children).
-// Hard rules use Scryfall keywords, these tag signals, and minimal text checks for tokens, counters, excluded types/mechanisms, land cards and library search/shuffle; roles/theme stats keep regex fallbacks.
+// Hard rules use Scryfall keywords, these tag signals, layout/type/pips, and minimal text checks; roles/theme stats keep regex fallbacks.
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
   { name: 'sweeper', roots: [{ id: '3fb7e4fd-5304-4120-b7c4-8a89f70ad3f0', slug: 'sweeper' }] },
@@ -105,15 +105,6 @@ export const TAG_SIGNAL_GROUPS = [
     { id: 'c768d2ec-3264-4a90-a98f-bea8467857d3', slug: 'tutor' },
     { id: '2985debe-a8e9-490b-87ba-56a673d87bda', slug: 'force-shuffle' },
   ], slugs: ['just-shuffle', 'titan-immortality', 'donate-rampant-growth'] },
-  { name: 'land-interference', roots: [
-    { id: 'b22df5c9-4679-42aa-838f-5f0b69609041', slug: 'animate-land' },
-    { id: 'f6ba5380-259b-4f37-b1bf-1a53033ec70e', slug: 'recursion-land' },
-  ], slugs: [
-    'removal-land', 'theft-land', 'mass-land-denial',
-    'graveyard-fuel-land', 'synergy-land-graveyard', 'lands-in-graveyard-matter',
-    'impulse-land', 'sneak-land', 'land-or-hand',
-    'sacrifice-outlet-land', 'sacrifice-cost-land', 'discard-outlet-land',
-  ] },
   { name: 'graveyard-hate', roots: [
     { id: '486b89e1-bd1c-4cbc-8aaf-5e9249478650', slug: 'hate-graveyard' },
     { id: '68c31261-51e7-4120-b23a-ba900e9a5bb0', slug: 'single-minded-graveyard-hate' },
@@ -507,7 +498,7 @@ export function classify(card, signals = null) {
 
   // §2: the shared library never searches or shuffles. Looking, revealing, reordering, and putting cards on top, bottom, or any position are fine.
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
-  if (cyclingVariant || activeSearchShuffle(plain)) add('r2-shuffle', '§2', 'searches or shuffles a library');
+  if (hasSig('search') || cyclingVariant || activeSearchShuffle(plain)) add('r2-shuffle', '§2', 'searches or shuffles a library');
 
   // §3: only direct land destruction is out; other land effects are fine, and land-card references warn.
   if (directLandDestruction(plain)) add('r3-land', '§3', 'directly destroys, exiles or sacrifices a land');
@@ -517,6 +508,7 @@ export function classify(card, signals = null) {
   if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
   const pips = maxPips(card);
   if (pips >= 4) add('setup-pips', 'Setup', `requires ${pips} pips of one color`);
+  if (/\b(?:outside the game|sideboards?)\b/i.test(plain)) add('setup-outside', 'Setup', 'needs a card from outside the game');
 
   // Descriptive stats (not pass/fail).
   const draw = drawInfo(card);
