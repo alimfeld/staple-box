@@ -36,7 +36,7 @@ The shared library belongs to both players; no card may search or shuffle a libr
 
 ### §3 No removing or animating station lands
 
-Station lands can't be destroyed, sacrificed, discarded, exiled, animated or stolen, or put into a library. Returning a station land to its owner's hand, changing or denying its mana, tapping it, and temporary exile that returns it are fine.
+Station lands can't be destroyed, sacrificed, discarded, exiled, animated or stolen, or put into a library. Returning a station land to its owner's hand, changing or denying its mana, tapping it, and temporary exile that returns it are fine. Cards that target, return or play land cards in other zones (e.g. graveyard, exile, library) are out.
 
 ## Guiding principles (advisory)
 

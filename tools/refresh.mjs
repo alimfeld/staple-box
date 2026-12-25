@@ -135,7 +135,7 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
   const foundNames = new Set();
   await forEachJsonlGz(oracleBuf, (line) => {
     const c = JSON.parse(line);
-    if (c.object !== 'card' || !c.oracle_id) return;
+    if (c.object !== 'card' || !c.oracle_id || c.layout === 'token' || c.layout === 'double_faced_token' || c.set_type === 'token') return;
     const nameN = norm(c.name);
     if (!currentNames.has(nameN) && !qualified.has(c.oracle_id)) return;
     foundNames.add(nameN);

@@ -11,6 +11,8 @@ export const VERSATILE_ROLES = ['removal', 'sweeper', 'counterspell', 'draw2', '
 export const TAG_SIGNAL_GROUPS = [
   { name: 'removal', roots: [{ id: 'cc12d27d-1d0e-4849-9551-71caead74d24', slug: 'spot-removal' }] },
   { name: 'planeswalker-target', slugs: ['removal-planeswalker', 'counterspell-planeswalker', 'burn-planeswalker'] },
+  { name: 'land-zone-target', roots: [{ id: 'f6ba5380-259b-4f37-b1bf-1a53033ec70e', slug: 'recursion-land' }],
+    slugs: ['graveyard-fuel-land'] },
   { name: 'sweeper', roots: [{ id: '3fb7e4fd-5304-4120-b7c4-8a89f70ad3f0', slug: 'sweeper' }] },
   { name: 'counterspell', roots: [{ id: '690fc968-48ba-4854-a948-3db6bf19d3a9', slug: 'counterspell' }] },
   { name: 'reanimate', roots: [{ id: '524d7da0-9b4b-4567-bf38-a867673e21f3', slug: 'reanimate' }] },
@@ -396,7 +398,7 @@ export function classify(card, signals = null) {
   // §3: station lands can't be destroyed, sacrificed, discarded, exiled, animated, stolen, or put into a library;
   // bouncing to hand, mana change/denial, and tapping are fine. Bounce/conversion tags were dropped; removal-land
   // still catches conversion cards like Imprisoned in the Moon (include override if one should pass).
-  if (hasSig('land-interference')) add('r3-land', '§3', 'removes or animates a station land');
+  if (hasSig('land-interference') || hasSig('land-zone-target')) add('r3-land', '§3', 'removes, animates or targets a station land');
 
   // Format construction: no land cards in the library, station mana caps colored pips.
   if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
