@@ -168,6 +168,11 @@ has(card('', { t: 'Enchantment — Saga' }), 'r1-type');
 has(card('', { t: 'Battle — Siege' }), 'r1-type');
 assert.equal(classify(card('Choose two target creature cards in your graveyard. Return them to your hand.')).modal, false);
 
+// Companion needs a sideboard, which the shared library lacks.
+warns(card('Companion — Each permanent card in your starting deck has mana value 2 or less.', { k: ['Companion'] }), 'mentions-companion');
+warns(card('Choose a companion for the journey.'), 'mentions-companion');
+assert.deepEqual(warnIds(card('Companion — Your starting deck contains only cards with even mana values.', { k: ['Companion'] })), ['mentions-companion']);
+
 // Keyword and tag-signal replacements.
 has(card('Fabricate 2', { k: ['Fabricate'] }), 'r1-token');
 has(card('Offspring {4}', { k: ['Offspring'] }), 'r1-token');

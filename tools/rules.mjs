@@ -23,6 +23,7 @@ export const WARNING_DEFS = [
   { id: 'mentions-suspend', label: 'Mentions suspend' },
   { id: 'mentions-dice', label: 'Mentions dice or coins' },
   { id: 'mentions-markers', label: 'Mentions markers' },
+  { id: 'mentions-companion', label: 'Mentions companion' },
   { id: 'mentions-face', label: 'Mentions transform or meld' },
   { id: 'mentions-excluded-type', label: 'Mentions excluded card type' },
   { id: 'land-zone', label: 'Land card outside battlefield' },
@@ -490,6 +491,8 @@ export function classify(card, signals = null) {
   else if (/\bplaneswalker/i.test(plain) || /\bsagas?\b/i.test(plain) || /\bbattle\b(?!\s*cry\b)/i.test(plain)) {
     warn('mentions-excluded-type', 'Mentions excluded card type');
   }
+
+  if (hasKw('companion') || /\bcompanion\b/i.test(plain)) warn('mentions-companion', 'Mentions companion');
 
   // §1: no sleeves or substitute cards, so double-faced and meld cards are out; face-down and flip cards are fine.
   const faceCard = FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k));

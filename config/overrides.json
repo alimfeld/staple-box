@@ -103,5 +103,10 @@
     "card": "Vindicate",
     "action": "exclude",
     "reason": "Can target a land (destroy target permanent)"
+  },
+  {
+    "card": "Lurrus of the Dream-Den",
+    "action": "exclude",
+    "reason": "Companion needs a sideboard (unused mechanism)"
   }
 ]
