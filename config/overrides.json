@@ -5,19 +5,89 @@
     "reason": "Power outlier (Elo 2330); Power Nine one-mana draw 3"
   },
   {
-    "card": "Broadside Bombardiers",
-    "action": "exclude",
-    "reason": "Power outlier (Elo 1770); 3-mana haste threat that turns permanents into removal"
-  },
-  {
     "card": "Wheel of Fortune",
     "action": "exclude",
     "reason": "Power outlier (Elo 1692); build-around refuel unsuitable for Battle Box"
   },
   {
-    "card": "Skullclamp",
+    "card": "Sunpearl Kirin",
     "action": "exclude",
-    "reason": "Power outlier (Elo 1653); repeatable draw engine with no real cost"
+    "reason": "Mentions tokens (draws if the returned permanent was a token)"
+  },
+  {
+    "card": "Heartless Act",
+    "action": "exclude",
+    "reason": "Interacts with counters (destroy target creature with no counters on it)"
+  },
+  {
+    "card": "Grapple with the Past",
+    "action": "exclude",
+    "reason": "Assumes land cards in library/graveyard"
+  },
+  {
+    "card": "Coiling Oracle",
+    "action": "exclude",
+    "reason": "Assumes land cards in library (reveals until nonland, puts land onto battlefield)"
+  },
+  {
+    "card": "Bloodchief's Thirst",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Bone Shards",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Plaguecrafter",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Hero's Downfall",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Murderous Rider // Swift End",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Bitter Triumph",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Heartfire Immolator",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Unholy Heat",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Viashino Pyromancer",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Bite Down",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Ertai Resurrected",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
+  },
+  {
+    "card": "Rip Apart",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
   },
   {
     "card": "Brain Freeze",
