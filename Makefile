@@ -1,4 +1,4 @@
-.PHONY: refresh check plan plan-write why gallery selftest
+.PHONY: refresh check plan plan-write why gallery mpcfill selftest
 
 # refresh writes both files; requiring them makes a fresh clone work.
 .cache/staple-stats.json .cache/cards.json:
@@ -21,6 +21,9 @@ why: .cache/staple-stats.json .cache/cards.json  ## explain one card: make why C
 
 gallery: .cache/staple-stats.json .cache/cards.json  ## build cube/gallery.html
 	node tools/gallery.mjs
+
+mpcfill:      ## write cube/mpcfill.txt (mainboard + station lands) for mpcfill.com
+	node tools/mpcfill.mjs
 
 selftest:     ## run rule/grouping self-checks
 	node tools/selftest.mjs
