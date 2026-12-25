@@ -108,5 +108,10 @@
     "card": "Lurrus of the Dream-Den",
     "action": "exclude",
     "reason": "Companion needs a sideboard (unused mechanism)"
+  },
+  {
+    "card": "Hard-Hitting Question",
+    "action": "exclude",
+    "reason": "Mentions planeswalkers (excluded card type)"
   }
 ]
