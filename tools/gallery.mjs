@@ -376,6 +376,22 @@ const state = {
   missedS1: new Set(S1_SUB.map((s) => s.id)),
   q: '',
 };
+{
+  const p = new URLSearchParams(location.hash.slice(1));
+  const subs = ['All', ...CARD_CATEGORIES];
+  const list = (key) => p.has(key) ? p.get(key).split(',') : null;
+  const tab = p.get('tab');
+  if (TABS.includes(tab)) state.tab = tab;
+  if (subs.includes(p.get('mainSub'))) state.mainSub = p.get('mainSub');
+  if (subs.includes(p.get('missedSub'))) state.missedSub = p.get('missedSub');
+  const slices = list('slices');
+  if (slices) state.slices = new Set(SLICES.map((x) => x.tag).filter((t) => slices.includes(t)));
+  const rules = list('missedRules');
+  if (rules) state.missedRules = new Set(MISSED_RULES.filter((r) => rules.includes(r)));
+  const s1 = list('missedS1');
+  if (s1) state.missedS1 = new Set(S1_SUB.map((x) => x.id).filter((r) => s1.includes(r)));
+  if (p.has('q')) state.q = p.get('q');
+}
 const root = document.getElementById('root');
 const tabsEl = document.getElementById('tabs');
 const qInput = document.getElementById('q');
@@ -910,7 +926,18 @@ function renderOverrides() {
   root.appendChild(sec);
 }
 
+function saveState() {
+  const p = new URLSearchParams({
+    tab: state.tab, mainSub: state.mainSub, missedSub: state.missedSub,
+    slices: [...state.slices].join(','), missedRules: [...state.missedRules].join(','),
+    missedS1: [...state.missedS1].join(','), q: state.q,
+  });
+  const url = location.pathname + location.search + '#' + p;
+  try { history.replaceState(null, '', url); } catch { location.replace(url); }
+}
+
 function render() {
+  saveState();
   renderTabs();
   root.textContent = '';
   if (state.tab === 'Mainboard') { renderMainboard(); return; }
@@ -919,6 +946,7 @@ function render() {
   renderOverrides();
 }
 
+qInput.value = state.q;
 qInput.addEventListener('input', (e) => { state.q = e.target.value.trim(); render(); });
 const headerEl = document.querySelector('header');
 const syncHeaderH = () => document.documentElement.style.setProperty('--header-h', headerEl.offsetHeight + 'px');
