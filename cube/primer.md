@@ -21,9 +21,10 @@ These rules are hard.
 The cards are the only components; only life totals are tracked separately.
 
 - No tokens, counters, emblems or stickers, so no planeswalkers, sagas, battles, level up, poison, energy or suspend.
+- No cards that remove, burn or counter a planeswalker.
 - No coins or dice.
 - No sleeves, substitute cards, double-faced or meld cards, or supplementary decks (dungeons, attractions, planes).
-- A card that requires or produces anything excluded here is out; incidental text references are fine.
+- A card that requires or produces anything excluded here is out; other incidental text references are fine.
 
 > **Tip:** keep a card exiled with a source tucked under that source.
 
