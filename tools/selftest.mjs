@@ -171,6 +171,11 @@ assert.deepEqual(reasons(card('Destroy target planeswalker.')), ['ref']);
 assert.deepEqual(reasons(card('', { l: 'transform' })), ['type']);
 assert.deepEqual(reasons(card('When this creature transforms into X, draw a card.')), ['ref']);
 assert.deepEqual(reasons(card('Create a 1/1 white Soldier creature token.')), ['token-gen']);
+assert.deepEqual(
+  classify(card('Gift a tapped Fish (You may promise an opponent a gift as you cast this spell. If you do, they create a tapped 1/1 blue Fish creature token before its other effects.)\nPut a +1/+1 counter on target creature.', { k: ['Gift'] })).flags.map((f) => `${f.id}:${f.reason}`),
+  ['r1-token:token-gen', 'r1-counter:counter-gen'],
+);
+assert.ok(!ids(card('Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)', { k: ['Gift'] })).includes('r1-token'));
 assert.deepEqual(reasons(card('Token creatures you control get +1/+1.')), ['ref']);
 assert.deepEqual(reasons(card('Put a +1/+1 counter on target creature.')), ['counter-gen']);
 assert.deepEqual(reasons(card('Distribute two +1/+1 counters among one or two target creatures.'), ['counter']), ['counter-gen']);

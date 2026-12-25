@@ -228,10 +228,18 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
   const tagErrors = tagConfigErrors(TAG_SIGNAL_GROUPS, tagRecords);
   if (tagErrors.length) throw new Error(`tag config/hierarchy inconsistent:\n${tagErrors.join('\n')}`);
   const signalCards = tagGroupMap(TAG_SIGNAL_GROUPS, tagRecords, neededIds);
-  writeJson(PATHS.tags, { generatedAt, sourceUpdatedAt: tagItem.updated_at || null, signals: signalCards });
+  const tagCards = {};
+  for (const rec of tagRecords) {
+    for (const t of rec.taggings || []) {
+      if (t.weight === 'weak' || !neededIds.has(t.oracle_id)) continue;
+      (tagCards[t.oracle_id] ??= new Set()).add(rec.slug);
+    }
+  }
+  for (const id of Object.keys(tagCards)) tagCards[id] = [...tagCards[id]].sort();
+  writeJson(PATHS.tags, { generatedAt, sourceUpdatedAt: tagItem.updated_at || null, signals: signalCards, tags: tagCards });
   console.log(`cache: ${PATHS.staple}`);
   console.log(`cache: ${PATHS.cards} (${kept.length} cards, ${eloCount} with Elo)`);
-  console.log(`cache: ${PATHS.tags} (${Object.keys(signalCards).length} cards with tag signals)`);
+  console.log(`cache: ${PATHS.tags} (${Object.keys(signalCards).length} cards with tag signals, ${Object.keys(tagCards).length} with Scryfall tags)`);
   console.log(`cube export: ${stats.exportAt || stats.cubeDataLastModified}`);
 }
 

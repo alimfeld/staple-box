@@ -386,6 +386,7 @@ export function loadCache() {
   return {
     stats, cards, byName, byId,
     signals: tagsFile?.signals || {},
+    tags: tagsFile?.tags || {},
     tagsLoaded: !!tagsFile, generatedAt: cardsFile.generatedAt,
   };
 }

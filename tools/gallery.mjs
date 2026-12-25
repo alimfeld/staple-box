@@ -85,6 +85,20 @@ const stationNames = new Set(stationRows.map((r) => norm(r.name)));
 const selectedCards = mainRows.map((r) => cache.byName.get(norm(r.name))).filter(Boolean);
 const weakestSelected = selectedCards.reduce((w, c) => (!w || comparePopularity(c, w, cache.stats) > 0 ? c : w), null);
 
+function detailsOf(card) {
+  if (!card) return null;
+  const hasPt = (card.p != null && card.p !== '') || (card.u != null && card.u !== '');
+  return {
+    mana: card.m || '',
+    oracle: card.x || '',
+    faces: card.faces || null,
+    pt: hasPt ? `${card.p ?? ''}/${card.u ?? ''}` : '',
+    keywords: card.k || [],
+    artist: card.pr?.a || '',
+    tags: cache.tags?.[card.o] || [],
+  };
+}
+
 function rowDisplay(r, info) {
   const cached = cache.byName.get(norm(r.name));
   const colorSource = cached?.i?.length ? cached.i.join('') : (r.Color || '').toUpperCase();
@@ -107,6 +121,7 @@ function rowDisplay(r, info) {
     rarity: r.Rarity || '',
     print: set && num ? `${set} ${num}` : '',
     image: scryfallImage(set, num),
+    details: detailsOf(cached),
     ratings: info?.ratings || null,
     flags: info?.flags || [],
     staple: info?.staple || null,
@@ -130,6 +145,7 @@ function cacheDisplay(card) {
     rarity: pr.r || '',
     print: `${pr.s || '?'} ${pr.c || '?'}`,
     image: scryfallImage(pr.s, pr.c),
+    details: detailsOf(card),
     ratings: info.ratings,
     flags: info.flags,
     active: info.active,
@@ -212,7 +228,7 @@ for (const o of overrides) {
   const card = cache.byName.get(key);
   const display = card
     ? cacheDisplay(card)
-    : { name: o.card, category: 'Colorless', subgroup: 'Unknown', color: 'C', cmc: 0, type: '', rarity: '', print: '', image: '', ratings: null, flags: [], staple: null, overrides: [] };
+    : { name: o.card, category: 'Colorless', subgroup: 'Unknown', color: 'C', cmc: 0, type: '', rarity: '', print: '', image: '', details: null, ratings: null, flags: [], staple: null, overrides: [] };
   display.overrideRows = entries;
   overrideCards.push(display);
 }
@@ -323,6 +339,24 @@ const html = `<!doctype html>
   .override-details { margin-top: 8px; font-size: 12px; }
   .override-row { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 6px; }
   .override-status { color: var(--muted); margin-top: 2px; }
+  .card[role=button] { cursor: pointer; }
+  .card[role=button]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  dialog.card-dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); padding: 0; width: min(1000px, 94vw); max-width: 94vw; max-height: 92vh; overflow: hidden; }
+  dialog.card-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+  .dialog-inner { display: flex; flex-direction: column; max-height: 92vh; }
+  .dialog-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .dialog-bar .spacer { margin-left: auto; }
+  .dialog-bar .tab:disabled { opacity: 0.4; cursor: default; }
+  .dialog-body { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 16px; padding: 16px; overflow: auto; }
+  @media (max-width: 760px) { .dialog-body { grid-template-columns: 1fr; } }
+  .dialog-image img { width: 100%; height: auto; display: block; border-radius: 10px; background: var(--line); }
+  .dialog-info h2 { margin: 0; font-size: 18px; }
+  .dialog-info .oracle { white-space: pre-wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin: 8px 0; }
+  .dialog-info .face { margin: 10px 0; }
+  .dialog-info .face-title { font-weight: 600; }
+  .dialog-kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 10px 0 0; font-size: 13px; }
+  .dialog-kv dt { color: var(--muted); }
+  .dialog-kv dd { margin: 0; }
 </style>
 </head>
 <body>
@@ -332,6 +366,18 @@ const html = `<!doctype html>
   <nav class="tabs" id="tabs" aria-label="Card lists"></nav>
 </header>
 <main id="root"></main>
+<dialog id="card-dialog" class="card-dialog" aria-label="Card details">
+  <div class="dialog-inner">
+    <div class="dialog-bar">
+      <button type="button" id="dialog-prev" class="tab" title="Previous card (←)">← Prev</button>
+      <span id="dialog-count" class="sub"></span>
+      <button type="button" id="dialog-next" class="tab" title="Next card (→)">Next →</button>
+      <span class="spacer"></span>
+      <button type="button" id="dialog-close" class="tab">Close</button>
+    </div>
+    <div class="dialog-body" id="dialog-body"></div>
+  </div>
+</dialog>
 <script>
 const CARDS = ${json(cards)};
 const STATION = ${json(stationCards)};
@@ -529,7 +575,7 @@ function renderMissed() {
   sec.appendChild(el('h2', null, 'Missed — ' + filtered.length));
   sec.appendChild(el('h3', null, 'All hard-rule-blocked staples above the weakest selected card' + (sub === 'All' ? '' : ' · ' + sub)));
   const grid = el('div', 'grid');
-  for (const c of filtered) renderCard(c, grid);
+  for (const c of filtered) renderCard(c, grid, filtered, filtered.indexOf(c));
   sec.appendChild(grid);
   root.appendChild(sec);
 }
@@ -541,7 +587,7 @@ function renderLands() {
   sec.appendChild(el('h2', null, 'Lands (station, fixed) — ' + list.length));
   sec.appendChild(el('h3', null, '${stationCards.length} fixed station entries, outside the configured sizes (${config.sizes.join(', ')})'));
   const grid = el('div', 'grid');
-  for (const c of list) renderCard(c, grid);
+  for (const c of list) renderCard(c, grid, list, list.indexOf(c));
   sec.appendChild(grid);
   root.appendChild(sec);
 }
@@ -574,7 +620,7 @@ function renderMainboard() {
       const subcards = group.filter((c) => c.subgroup === name);
       sec.appendChild(el('h3', null, name + ' — ' + subcards.length));
       const grid = el('div', 'grid');
-      for (const c of subcards) renderCard(c, grid);
+      for (const c of subcards) renderCard(c, grid, list, list.indexOf(c));
       sec.appendChild(grid);
     }
     root.appendChild(sec);
@@ -831,9 +877,16 @@ function renderRuleRow(active) {
   return row;
 }
 
-function renderCard(c, grid) {
+function renderCard(c, grid, list, index) {
   const excluded = (c.overrides || []).some((o) => o.action === 'exclude') || (c.overrideRows || []).some((o) => o.action === 'exclude');
   const card = el('article', 'card' + (excluded ? ' excluded' : ''));
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-label', 'Open details for ' + c.name);
+  card.onclick = () => openCard(list, index);
+  card.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(list, index); }
+  };
   if (c.ruleRow) card.appendChild(renderRuleRow(c.active || []));
   if (c.image) {
     const img = el('img');
@@ -841,10 +894,7 @@ function renderCard(c, grid) {
     img.alt = c.name;
     img.src = c.image;
     img.onerror = () => { img.replaceWith(el('div', 'miss', 'No image')); };
-    const link = el('a');
-    link.href = c.image; link.target = '_blank'; link.rel = 'noopener'; link.title = 'Open full-size image';
-    link.appendChild(img);
-    card.appendChild(link);
+    card.appendChild(img);
   } else {
     card.appendChild(el('div', 'miss', 'No image'));
   }
@@ -916,7 +966,7 @@ function renderOverrides() {
   sec.appendChild(el('h2', null, 'Overrides — ' + list.length));
   sec.appendChild(el('h3', null, 'Entries from config/overrides.json'));
   const grid = el('div', 'grid');
-  for (const c of list) renderCard(c, grid);
+  for (const c of list) renderCard(c, grid, list, list.indexOf(c));
   sec.appendChild(grid);
   root.appendChild(sec);
 }
@@ -930,6 +980,136 @@ function saveState() {
   const url = location.pathname + location.search + '#' + p;
   try { history.replaceState(null, '', url); } catch { location.replace(url); }
 }
+
+const dialog = document.getElementById('card-dialog');
+const dialogBody = document.getElementById('dialog-body');
+const dialogCount = document.getElementById('dialog-count');
+const dialogPrev = document.getElementById('dialog-prev');
+const dialogNext = document.getElementById('dialog-next');
+let dialogList = [];
+let dialogIndex = 0;
+
+function renderDialog() {
+  const c = dialogList[dialogIndex];
+  const d = c.details;
+  dialogCount.textContent = (dialogIndex + 1) + ' / ' + dialogList.length + (dialogList.length > 1 ? ' · ←/→ or j/k to browse' : '');
+  dialogPrev.disabled = dialogList.length < 2;
+  dialogNext.disabled = dialogList.length < 2;
+  dialogBody.textContent = '';
+  const imgWrap = el('div', 'dialog-image');
+  if (c.image) {
+    const img = el('img');
+    img.alt = c.name;
+    img.src = c.image.replace(/version=normal\b/, 'version=large');
+    img.onerror = () => { img.replaceWith(el('div', 'miss', 'No image')); };
+    imgWrap.appendChild(img);
+  } else {
+    imgWrap.appendChild(el('div', 'miss', 'No image'));
+  }
+  dialogBody.appendChild(imgWrap);
+
+  const info = el('div', 'dialog-info');
+  info.appendChild(el('h2', null, c.name));
+  const subline = [
+    d?.mana || '',
+    'MV ' + c.cmc,
+    c.color || '—',
+    c.type || '',
+    d?.pt ? d.pt : '',
+  ].filter(Boolean).join(' · ');
+  info.appendChild(el('div', 'sub', subline));
+
+  if (d?.faces && d.faces.length > 1) {
+    for (const f of d.faces) {
+      const block = el('div', 'face');
+      block.appendChild(el('div', 'face-title', f.t || ''));
+      if (f.m) block.appendChild(el('div', 'sub', f.m));
+      block.appendChild(el('div', 'oracle', f.x || '—'));
+      info.appendChild(block);
+    }
+  } else {
+    info.appendChild(el('div', 'oracle', d?.oracle || '—'));
+  }
+
+  const kv = el('dl', 'dialog-kv');
+  const addKv = (k, v) => {
+    if (v == null || v === '') return;
+    kv.appendChild(el('dt', null, k));
+    kv.appendChild(el('dd', null, String(v)));
+  };
+  if (c.ratings) {
+    addKv('Staple', c.staple ? c.ratings.staple + '% (' + c.staple.count + ' / ' + c.staple.total + ' active cubes)' : c.ratings.staple + '%');
+    addKv('Power', c.ratings.elo == null ? '' : c.ratings.elo);
+    addKv('Sets', c.ratings.sets == null ? '' : c.ratings.sets);
+  }
+  addKv('Keywords', d?.keywords?.length ? d.keywords.join(', ') : '');
+  addKv('Rarity', c.rarity);
+  addKv('Print', c.print);
+  addKv('Artist', d?.artist);
+  if (c.sliceLabel) addKv('Slice', c.sliceLabel);
+  info.appendChild(kv);
+
+  if (d?.tags?.length) {
+    info.appendChild(el('div', 'sub', 'Scryfall tags (' + d.tags.length + ')'));
+    const tagWrap = el('div', 'flags');
+    for (const t of d.tags) tagWrap.appendChild(el('span', 'flag', t));
+    info.appendChild(tagWrap);
+  }
+
+  if (c.flags && c.flags.length) {
+    const flags = el('div', 'flags');
+    for (const f of c.flags) {
+      const badge = el('span', 'flag ' + f.kind, f.text);
+      if (f.title) badge.title = f.title;
+      flags.appendChild(badge);
+    }
+    info.appendChild(flags);
+  }
+  if (c.overrides && c.overrides.length) {
+    const flags = el('div', 'flags');
+    for (const o of c.overrides) {
+      const badge = el('span', 'flag override', (o.action === 'exclude' ? 'excluded' : o.action + ' override') + (o.rule ? ' ' + o.rule : ''));
+      badge.title = o.reason;
+      flags.appendChild(badge);
+    }
+    info.appendChild(flags);
+  }
+  if (c.overrideRows && c.overrideRows.length) {
+    const details = el('div', 'override-details');
+    for (const o of c.overrideRows) {
+      const row = el('div', 'override-row');
+      row.appendChild(el('strong', null, o.action + (o.rule ? ' ' + o.rule : '') + ': '));
+      row.appendChild(document.createTextNode(o.reason));
+      row.appendChild(el('div', 'override-status', o.status));
+      details.appendChild(row);
+    }
+    info.appendChild(details);
+  }
+  dialogBody.appendChild(info);
+}
+
+function openCard(list, index) {
+  if (!list || !list.length) return;
+  dialogList = list;
+  dialogIndex = ((index % list.length) + list.length) % list.length;
+  renderDialog();
+  if (!dialog.open) dialog.showModal();
+}
+
+function stepDialog(delta) {
+  if (!dialogList.length) return;
+  dialogIndex = (dialogIndex + delta + dialogList.length) % dialogList.length;
+  renderDialog();
+}
+
+dialogPrev.onclick = () => stepDialog(-1);
+dialogNext.onclick = () => stepDialog(1);
+document.getElementById('dialog-close').onclick = () => dialog.close();
+dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+dialog.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'k') { e.preventDefault(); stepDialog(-1); }
+  else if (e.key === 'ArrowRight' || e.key === 'j') { e.preventDefault(); stepDialog(1); }
+});
 
 function render() {
   saveState();

@@ -415,7 +415,9 @@ export function classify(card, signals = null) {
 
   // §1: no accessories. Only things Magic needs a physical marker, item, or extra component for are out.
   const tokenText = /\btokens?\b/i.test(plain.replace(/\bnon-?tokens?\b/gi, ''));
-  const tokenGen = kw.some((k) => TOKEN_KEYWORDS.has(k)) || /\bcreates?\b[^.;\n]{0,160}\btokens?\b/i.test(plain);
+  // Gift a tapped Fish/Treasure/Food creates a token via reminder text, which is stripped from plain.
+  const giftToken = /\bgift\b[^.;\n]{0,30}\b(?:fish|treasure|food)\b/i.test(plain);
+  const tokenGen = kw.some((k) => TOKEN_KEYWORDS.has(k)) || giftToken || /\bcreates?\b[^.;\n]{0,160}\btokens?\b/i.test(plain);
   if (tokenGen || hasSig('token') || tokenText) add('r1-token', '§1', 'creates or references tokens', tokenGen ? 'token-gen' : 'ref');
   // Counter nouns ("put a stun counter on"), not counterspell verbs ("counter target spell", "can't be countered").
   const withoutCounterspells = plain
