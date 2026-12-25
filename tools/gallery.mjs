@@ -877,6 +877,32 @@ function renderRuleRow(active) {
   return row;
 }
 
+function renderRatings(c) {
+  if (!c.ratings) return null;
+  const bars = el('div', 'bars');
+  for (const m of BAR_METRICS) {
+    const v = c.ratings[m.key];
+    const row = el('div', 'bar-row');
+    const head = el('div', 'bar-head');
+    head.appendChild(el('span', null, m.label));
+    head.appendChild(el('span', 'bar-val', v == null ? '—' : m.fmt(v)));
+    row.appendChild(head);
+    const track = el('div', 'bar-track');
+    const fill = el('div', 'bar-fill');
+    if (v != null && Number.isFinite(v)) {
+      const range = BAR_RANGE[m.key];
+      const t = range[1] > range[0] ? Math.min(1, Math.max(0, (v - range[0]) / (range[1] - range[0]))) : 0;
+      fill.style.width = (t * 100).toFixed(1) + '%';
+      fill.style.background = 'hsl(' + Math.round(210 * (1 - t)) + ' 75% 50%)';
+    }
+    track.appendChild(fill);
+    row.appendChild(track);
+    if (m.key === 'staple' && c.staple) row.title = c.staple.count + ' / ' + c.staple.total + ' active cubes';
+    bars.appendChild(row);
+  }
+  return bars;
+}
+
 function renderCard(c, grid, list, index) {
   const excluded = (c.overrides || []).some((o) => o.action === 'exclude') || (c.overrideRows || []).some((o) => o.action === 'exclude');
   const card = el('article', 'card' + (excluded ? ' excluded' : ''));
@@ -902,30 +928,8 @@ function renderCard(c, grid, list, index) {
   meta.appendChild(el('div', 'name', c.name));
   meta.appendChild(el('div', 'sub', 'MV ' + c.cmc + ' · ' + (c.color || '—') + (c.print ? ' · ' + c.print : '') + (c.rarity ? ' · ' + c.rarity : '') + (c.sliceLabel ? ' · slice ' + c.sliceLabel : '')));
   meta.appendChild(el('div', 'sub', c.type));
-  if (c.ratings) {
-    const bars = el('div', 'bars');
-    for (const m of BAR_METRICS) {
-      const v = c.ratings[m.key];
-      const row = el('div', 'bar-row');
-      const head = el('div', 'bar-head');
-      head.appendChild(el('span', null, m.label));
-      head.appendChild(el('span', 'bar-val', v == null ? '—' : m.fmt(v)));
-      row.appendChild(head);
-      const track = el('div', 'bar-track');
-      const fill = el('div', 'bar-fill');
-      if (v != null && Number.isFinite(v)) {
-        const range = BAR_RANGE[m.key];
-        const t = range[1] > range[0] ? Math.min(1, Math.max(0, (v - range[0]) / (range[1] - range[0]))) : 0;
-        fill.style.width = (t * 100).toFixed(1) + '%';
-        fill.style.background = 'hsl(' + Math.round(210 * (1 - t)) + ' 75% 50%)';
-      }
-      track.appendChild(fill);
-      row.appendChild(track);
-      if (m.key === 'staple' && c.staple) row.title = c.staple.count + ' / ' + c.staple.total + ' active cubes';
-      bars.appendChild(row);
-    }
-    meta.appendChild(bars);
-  }
+  const bars = renderRatings(c);
+  if (bars) meta.appendChild(bars);
   if (c.flags && c.flags.length) {
     const flags = el('div', 'flags');
     for (const f of c.flags) {
@@ -1037,11 +1041,8 @@ function renderDialog() {
     kv.appendChild(el('dt', null, k));
     kv.appendChild(el('dd', null, String(v)));
   };
-  if (c.ratings) {
-    addKv('Staple', c.staple ? c.ratings.staple + '% (' + c.staple.count + ' / ' + c.staple.total + ' active cubes)' : c.ratings.staple + '%');
-    addKv('Power', c.ratings.elo == null ? '' : c.ratings.elo);
-    addKv('Sets', c.ratings.sets == null ? '' : c.ratings.sets);
-  }
+  const bars = renderRatings(c);
+  if (bars) info.appendChild(bars);
   addKv('Keywords', d?.keywords?.length ? d.keywords.join(', ') : '');
   addKv('Rarity', c.rarity);
   addKv('Print', c.print);
