@@ -188,6 +188,7 @@ export function runAudit({ checkPlan = true } = {}) {
     const { active } = resolveFlags(cls, overridesFor(overrides, card.n));
     const cardErrors = active.map((f) => `${f.id} (${f.label})`);
     if (cardErrors.length) errors.push(`${card.n} — ${cardErrors.join('; ')}`);
+    for (const w of cls.warnings || []) warn(`${card.n}: ${w.label}`, 'Cards', { type: 'search', value: card.n, label: 'Find card' });
     if (!row.Set || !row['Collector Number']) warn(`CSV row missing Set/Collector Number: ${row.name}`, 'Rules');
     if (row.Color && !/^[WUBRG]{1,5}$/.test(row.Color)) warn(`CSV row invalid Color for ${row.name}: ${row.Color}`, 'Rules');
   }

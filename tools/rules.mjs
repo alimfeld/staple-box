@@ -10,7 +10,22 @@ export const S1_REASONS = [
   { id: 'type', label: 'Excluded types' },
   { id: 'token-gen', label: 'Token generators' },
   { id: 'counter-gen', label: 'Counter generators' },
-  { id: 'ref', label: 'References / synergies' },
+  { id: 'other', label: 'Other' },
+];
+
+// Advisory per-card warnings: inert mentions of excluded mechanisms or land cards outside the battlefield.
+// They never block a card; the gallery shows them as badges and filters.
+export const WARNING_DEFS = [
+  { id: 'mentions-tokens', label: 'Mentions tokens' },
+  { id: 'mentions-counters', label: 'Mentions counters' },
+  { id: 'mentions-energy', label: 'Mentions energy' },
+  { id: 'mentions-poison', label: 'Mentions poison' },
+  { id: 'mentions-suspend', label: 'Mentions suspend' },
+  { id: 'mentions-dice', label: 'Mentions dice or coins' },
+  { id: 'mentions-markers', label: 'Mentions markers' },
+  { id: 'mentions-face', label: 'Mentions transform or meld' },
+  { id: 'mentions-excluded-type', label: 'Mentions excluded card type' },
+  { id: 'land-zone', label: 'Land card outside battlefield' },
 ];
 
 // Scryfall Tagger tag groups for classify()/themeTags().
@@ -394,11 +409,36 @@ function drawInfo(card) {
   return { maxNet, engine };
 }
 
+// A card searches or shuffles only when its effect actually instructs it; trigger conditions,
+// prevention and replacement effects that merely mention searching/shuffling are inert.
+function activeSearchShuffle(text) {
+  let t = String(text)
+    .replace(/\b(?:can'?t|cannot|couldn'?t|doesn'?t|don'?t|won'?t|never)\s+(?:search|shuffle)\b[^.;\n]*/gi, ' ')
+    .replace(/\bif\b[^.;\n]{0,80}?\bwould\s+(?:search|shuffle)\b[^.;\n]*/gi, ' ');
+  t = t.replace(/\b(?:whenever|when)\s+[^.;\n]{0,80}?\b(?:search(?:es)?|shuffles?)\b[^,.;\n]*,/gi, ' ');
+  return /\b(?:search(?:es|ing)?|shuffles?|shuffling)\b/i.test(t);
+}
+
+// Direct land destruction: names a land on the battlefield as what it destroys, exiles or sacrifices.
+function directLandDestruction(text) {
+  const landObj = '(?:lands?(?!\\s+cards?\\b)|plains|islands?|swamps?|mountains?|forests?)';
+  const fillers = '(?:(?:a|an|the|all|target|another|each|any number of|up to \\w+|one|two|three|four|five|six|seven|eight|nine|ten|\\d+|basic|nonbasic|legendary|snow|colorless|tapped|untapped|artifact|artifacts|creature|creatures|enchantment|enchantments|permanent|permanents|or|and|and/or)\\s*,?\\s*)*?';
+  const before = new RegExp(`\\b(?:destroy(?:s|ed|ing)?|exile(?:s|ed|ing)?|sacrific(?:e|es|ed|ing))\\s+${fillers}${landObj}\\b`, 'i');
+  if (before.test(text)) return true;
+  // e.g. Balance: "lands ... then sacrifices the rest".
+  return /\blands?\b[^.;\n]{0,160}?\bsacrific(?:e|es|ed|ing)\s+(?:the rest|them|it)\b/i.test(text);
+}
+
 export function classify(card, signals = null) {
   const flags = [];
   const seen = new Set();
   const add = (id, rule, label, reason) => {
     if (!seen.has(id)) { seen.add(id); flags.push({ id, rule, label, ...(reason ? { reason } : {}) }); }
+  };
+  const warnings = [];
+  const warned = new Set();
+  const warn = (id, label) => {
+    if (!warned.has(id)) { warned.add(id); warnings.push({ id, label }); }
   };
 
   const text = stripReminder(cardTexts(card).join('\n'));
@@ -413,12 +453,16 @@ export function classify(card, signals = null) {
   const layout = (card.l || '').toLowerCase();
   const isCreatureType = hasWord(type, 'creature');
 
-  // §1: no accessories. Only things Magic needs a physical marker, item, or extra component for are out.
+  // §1: no accessories. Only cards that create or need something listed are out; mentions are warned.
   const tokenText = /\btokens?\b/i.test(plain.replace(/\bnon-?tokens?\b/gi, ''));
   // Gift a tapped Fish/Treasure/Food creates a token via reminder text, which is stripped from plain.
   const giftToken = /\bgift\b[^.;\n]{0,30}\b(?:fish|treasure|food)\b/i.test(plain);
-  const tokenGen = kw.some((k) => TOKEN_KEYWORDS.has(k)) || giftToken || /\bcreates?\b[^.;\n]{0,160}\btokens?\b/i.test(plain);
-  if (tokenGen || hasSig('token') || tokenText) add('r1-token', '§1', 'creates or references tokens', tokenGen ? 'token-gen' : 'ref');
+  const tokenGen = kw.some((k) => TOKEN_KEYWORDS.has(k)) || giftToken
+    || /\bcreates?\b[^.;\n]{0,160}\btokens?\b/i.test(plain)
+    || /\btokens?\b[^.;\n]{0,80}\bonto the battlefield\b/i.test(plain)
+    || /\bsquirrellink\b/i.test(plain);
+  if (tokenGen) add('r1-token', '§1', 'creates tokens', 'token-gen');
+  else if (tokenText || hasSig('token')) warn('mentions-tokens', 'Mentions tokens');
   // Counter nouns ("put a stun counter on"), not counterspell verbs ("counter target spell", "can't be countered").
   const withoutCounterspells = plain
     .replace(/\bcounter\b(?=\s+(?:spells?|ability|abilities)\b|\s+(?:target|that|this|all|up to|any|each|another|one|two|three|\d+|a|an|the)\b[\s\S]{0,100}?\b(?:spells?|ability|abilities)\b)/gi, ' ')
@@ -433,38 +477,41 @@ export function classify(card, signals = null) {
     /\bgets?\b[^.;\n]{0,40}\bcounter/i.test(withoutCounterspells)
   );
   const counterGen = hasSig('counter-gen') || kw.some((k) => COUNTER_KEYWORDS.has(k)) || counterGenText;
-  if (counterGen || hasSig('counter') || counterText) add('r1-counter', '§1', 'uses counters', counterGen ? 'counter-gen' : 'ref');
+  if (counterGen) add('r1-counter', '§1', 'uses counters', 'counter-gen');
+  else if (hasSig('counter') || counterText) warn('mentions-counters', 'Mentions counters');
   const energyGen = !counterTriggerRef && /\bget(?:s)?\b[^.;\n]{0,40}\{E\}/i.test(withoutCounterspells);
-  if (hasSig('energy')) add('r1-energy', '§1', 'uses energy', energyGen ? 'counter-gen' : 'ref');
+  if (energyGen) add('r1-energy', '§1', 'uses energy', 'counter-gen');
+  else if (hasSig('energy') || /\{E\}/i.test(withoutCounterspells)) warn('mentions-energy', 'Mentions energy');
   const poisonGen = hasKw('infect', 'toxic', 'poisonous') || (!counterTriggerRef && /\bgets?\b[^.;\n]{0,40}\bpoison counters?/i.test(withoutCounterspells));
-  if (hasKw('infect', 'toxic', 'poisonous') || hasSig('poison')) add('r1-poison', '§1', 'uses poison', poisonGen ? 'counter-gen' : 'ref');
+  if (poisonGen) add('r1-poison', '§1', 'uses poison', 'counter-gen');
+  else if (hasSig('poison') || /\bpoison\b/i.test(plain)) warn('mentions-poison', 'Mentions poison');
   const suspendGen = hasKw('suspend') || /\bsuspend\s+[x\d]|\bgains?\s+suspend\b/i.test(plain);
-  if (hasKw('suspend') || hasSig('suspend')) add('r1-suspend', '§1', 'uses suspend', suspendGen ? 'counter-gen' : 'ref');
-  if (hasSig('dice')) add('r1-dice', '§1', 'flips coins or rolls dice', 'ref');
+  if (suspendGen) add('r1-suspend', '§1', 'uses suspend', 'counter-gen');
+  else if (hasSig('suspend')) warn('mentions-suspend', 'Mentions suspend');
+  const diceGen = hasSig('dice') || /\broll(?:s|ed|ing)?\s+(?:a\s+)?d(?:ie|\d+)|\bflip(?:s|ped|ping)?\s+a\s+coin\b/i.test(plain);
+  if (diceGen) add('r1-dice', '§1', 'flips coins or rolls dice', 'other');
+  else if (/\b(?:dice|coins?)\b/i.test(plain)) warn('mentions-dice', 'Mentions dice or coins');
   const markerType = ['attraction', 'contraption', 'plane', 'scheme', 'vanguard', 'phenomenon'].some((w) => hasWord(type, w));
-  if (markerType || kw.some((k) => MARKER_KEYWORDS.has(k)) || hasSig('marker')) add('r1-marker', '§1', 'needs a marker or extra component', markerType ? 'type' : 'ref');
+  if (markerType || kw.some((k) => MARKER_KEYWORDS.has(k)) || hasSig('marker')) add('r1-marker', '§1', 'needs a marker or extra component', markerType ? 'type' : 'other');
+  else if (/\b(?:dungeons?|initiative|attractions?|contraptions?|planechase|stickers?|emblems?)\b/i.test(plain)) warn('mentions-markers', 'Mentions markers');
   const excludedTypeCard = ['planeswalker', 'saga', 'battle'].some((w) => hasWord(type, w));
-  const excludedTypeRef = /\bplaneswalker/i.test(plain) || /\bsagas?\b/i.test(plain) || /\bbattle\b(?!\s*cry\b)/i.test(plain);
-  if (excludedTypeCard || excludedTypeRef) add('r1-type', '§1', 'is or references an excluded card type', excludedTypeCard ? 'type' : 'ref');
+  if (excludedTypeCard) add('r1-type', '§1', 'is an excluded card type', 'type');
+  else if (/\bplaneswalker/i.test(plain) || /\bsagas?\b/i.test(plain) || /\bbattle\b(?!\s*cry\b)/i.test(plain)) {
+    warn('mentions-excluded-type', 'Mentions excluded card type');
+  }
 
   // §1: no sleeves or substitute cards, so double-faced and meld cards are out; face-down and flip cards are fine.
   const faceCard = FACE_LAYOUTS.has(layout) || kw.some((k) => FACE_KEYWORDS.has(k));
-  if (faceCard || /\btransform(?:s|ed|ing)?\b|\bmeld(?:s|ed|ing)?\b/i.test(plain)) {
-    add('r1-face', '§1', 'double-faced or meld card needs sleeves or substitute cards', faceCard ? 'type' : 'ref');
-  }
+  if (faceCard) add('r1-face', '§1', 'double-faced or meld card needs sleeves or substitute cards', 'type');
+  else if (/\b(?:transform(?:s|ed|ing)?|meld(?:s|ed|ing)?|convert(?:s|ed|ing)?)\b/i.test(plain)) warn('mentions-face', 'Mentions transform or meld');
 
   // §2: the shared library never searches or shuffles. Looking, revealing, reordering, and putting cards on top, bottom, or any position are fine.
   const cyclingVariant = kw.some((k) => k.endsWith('cycling') && k !== 'cycling');
-  if (cyclingVariant || hasSig('search') || /\b(?:search|shuffle)/i.test(plain)) {
-    add('r2-shuffle', '§2', 'searches or shuffles a library');
-  }
+  if (cyclingVariant || activeSearchShuffle(plain)) add('r2-shuffle', '§2', 'searches or shuffles a library');
 
-  // §3: station lands can't be destroyed, sacrificed, discarded, exiled, animated, stolen, or put into a library;
-  // no card may specifically target a land or reference a land card outside the battlefield.
-  const landFiller = '(?:artifact|artifacts|creature|creatures|enchantment|enchantments|planeswalker|planeswalkers|battle|battles|permanent|permanents|nonland|card|cards|token|tokens|basic|nonbasic|legendary|snow|colorless|tapped|untapped|a|an|the|or|and|and/or|up to|one|two|three|four|five|six|\\d+)';
-  const landTargetRe = new RegExp(`\\btarget(?:s|ed|ing)?\\s+(?:(?:${landFiller})\\b|[,/]\\s*|\\s+)*?(?:land|lands|Plains|Island|Swamp|Mountain|Forest)\\b`, 'i');
-  const landZoneText = /\bland cards?\b|\bplay(?:ing)? lands?\b|\blands?\b[^.;\n]{0,80}\blibrary\b/i.test(plain) || landTargetRe.test(plain);
-  if (hasSig('land-interference') || landZoneText) add('r3-land', '§3', 'targets, removes or references lands');
+  // §3: only direct land destruction is out; other land effects are fine, and land-card references warn.
+  if (directLandDestruction(plain)) add('r3-land', '§3', 'directly destroys, exiles or sacrifices a land');
+  if (/\bland cards?\b|\blands?\b[^.;\n]{0,60}\b(?:graveyards?|librar(?:y|ies)|exile[ds]?|hands?)\b/i.test(plain)) warn('land-zone', 'Land card outside battlefield');
 
   // Format construction: no land cards in the library, station mana caps colored pips.
   if (hasWord(type, 'land')) add('setup-land', 'Setup', 'land in the library');
@@ -501,6 +548,7 @@ export function classify(card, signals = null) {
     mv: cardMv(card),
     pips,
     flags,
+    warnings,
     roles: [...roles],
     modal: isModal,
     flex,

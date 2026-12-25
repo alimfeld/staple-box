@@ -30,6 +30,7 @@ if (!row || row.board === 'mainboard') {
     if (Number.isFinite(card.sets)) console.log(`Sets: ${card.sets} paper English sets`);
     const { active, waived } = resolveFlags(cls, cardOverrides);
     console.log(`Flags: ${cls.flags.length ? cls.flags.map((f) => `${f.id} [${f.rule}] ${f.label}`).join('; ') : 'none'}`);
+    console.log(`Warnings: ${cls.warnings?.length ? cls.warnings.map((w) => w.label).join('; ') : 'none'}`);
     const sigs = cache.tagsLoaded ? (cache.signals[card.o] || []) : null;
     console.log(`Signals: ${sigs === null ? 'tag cache missing (tag rules skipped)' : (sigs.join(', ') || 'none')}`);
     if (waived.length) console.log(`Waived by include override: ${waived.map((f) => f.id).join(', ')}`);

@@ -5,7 +5,7 @@ import {
   stapleInfo, mainboardRows, fixedStationRows, norm, BALANCE,
   isCreature, classifyCard, comparePopularity, sliceBands, sliceTagOf,
 } from './lib.mjs';
-import { cardType, S1_REASONS } from './rules.mjs';
+import { cardType, S1_REASONS, WARNING_DEFS } from './rules.mjs';
 import { runAudit, summarizeCards } from './audit.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
@@ -68,6 +68,7 @@ function cardInfo(card) {
     activeCount: active.length,
     active: active.map((f) => ({ rule: f.rule, label: f.label, id: f.id, reason: f.reason || '' })),
     flags,
+    warnings: cls.warnings || [],
     staple: { count: si.count, total: si.total },
     ratings: {
       staple: Number(si.pct.toFixed(2)),
@@ -124,6 +125,7 @@ function rowDisplay(r, info) {
     details: detailsOf(cached),
     ratings: info?.ratings || null,
     flags: info?.flags || [],
+    warnings: info?.warnings || [],
     staple: info?.staple || null,
     overrides: info?.overrides || [],
   };
@@ -148,6 +150,7 @@ function cacheDisplay(card) {
     details: detailsOf(card),
     ratings: info.ratings,
     flags: info.flags,
+    warnings: info.warnings,
     active: info.active,
     staple: info.staple,
     overrides: info.overrides,
@@ -228,14 +231,26 @@ for (const o of overrides) {
   const card = cache.byName.get(key);
   const display = card
     ? cacheDisplay(card)
-    : { name: o.card, category: 'Colorless', subgroup: 'Unknown', color: 'C', cmc: 0, type: '', rarity: '', print: '', image: '', details: null, ratings: null, flags: [], staple: null, overrides: [] };
+    : { name: o.card, category: 'Colorless', subgroup: 'Unknown', color: 'C', cmc: 0, type: '', rarity: '', print: '', image: '', details: null, ratings: null, flags: [], warnings: [], staple: null, overrides: [] };
   display.overrideRows = entries;
   overrideCards.push(display);
 }
 
 // Stats: same audit as check.mjs + plan status from plan.mjs.
 const audit = runAudit();
-const WARNING_GROUPS = ['Plan', 'Overrides', 'Rules', 'Color', 'Balance'];
+const WARNING_GROUPS = ['Plan', 'Overrides', 'Rules', 'Cards', 'Color', 'Balance'];
+const WARNING_FILTERS = [...WARNING_DEFS, { id: 'power-outlier', label: 'Power outlier' }];
+// Power outlier: fixed full-mainboard definition (Elo > median + delta), same as audit warnings.
+const outlierNames = new Set(audit.summary.power.outliers.map(norm));
+for (const c of [...cards, ...missedCards, ...overrideCards]) {
+  const cached = cache.byName.get(norm(c.name));
+  if (!cached || !outlierNames.has(norm(c.name))) continue;
+  c.outlier = true;
+  c.flags = [...(c.flags || []), {
+    kind: 'outlier', text: 'Power outlier',
+    title: `Elo ${Math.round(cached.elo)} > median ${Math.round(audit.summary.power.median)} + ${BALANCE.eloOutlierDelta}`,
+  }];
+}
 const warningItems = audit.warnings;
 // Stats for every non-empty slice subset, so the Stats sub-tab follows the slice checkboxes.
 const sliceSummaries = {};
@@ -298,6 +313,8 @@ const html = `<!doctype html>
   .flag.active { border-color: #c0392b; color: #e74c3c; }
   .flag.waived { border-color: #27ae60; color: #2ecc71; }
   .flag.override { border-color: #d35400; color: #e67e22; }
+  .flag.warning { border-color: var(--warn); color: var(--warn); }
+  .flag.outlier { border-color: #c0392b; color: #e74c3c; }
   .miss { padding: 12px; color: var(--muted); }
   .empty { padding: 20px 0; color: var(--muted); }
   .stats { max-width: 1100px; }
@@ -398,6 +415,7 @@ const MISSED_RULES = ${json([...new Set(missedCards.flatMap((c) => c.rules))].so
 const S1_SUB = ${json(S1_REASONS)};
 const STATS_SUB = ${json(STATS_SUB)};
 const WARNING_GROUPS = ${json(WARNING_GROUPS)};
+const WARNING_FILTERS = ${json(WARNING_FILTERS)};
 const BAR_METRICS = [
   { key: 'staple', label: 'Staple', fmt: (v) => v.toFixed(2) + '%' },
   { key: 'elo', label: 'Power', fmt: (v) => String(v) },
@@ -413,6 +431,7 @@ const state = {
   mainSub: 'All',
   missedSub: 'All',
   slices: new Set(SLICES.map((s) => s.tag)),
+  warnFilters: new Set(),
   missedRules: new Set(MISSED_RULES),
   missedS1: new Set(S1_SUB.map((s) => s.id)),
   q: '',
@@ -431,6 +450,8 @@ const state = {
   if (rules) state.missedRules = new Set(MISSED_RULES.filter((r) => rules.includes(r)));
   const s1 = list('missedS1');
   if (s1) state.missedS1 = new Set(S1_SUB.map((x) => x.id).filter((r) => s1.includes(r)));
+  const warn = list('warn');
+  if (warn) state.warnFilters = new Set(WARNING_FILTERS.map((w) => w.id).filter((id) => warn.includes(id)));
   if (p.has('q')) state.q = p.get('q');
 }
 const root = document.getElementById('root');
@@ -478,7 +499,7 @@ function subgroupRank(c) {
 }
 
 function s1Reasons(c) {
-  const ids = (c.active || []).filter((f) => f.rule === '§1').map((f) => S1_SUB.some((s) => s.id === f.reason) ? f.reason : 'ref');
+  const ids = (c.active || []).filter((f) => f.rule === '§1').map((f) => S1_SUB.some((s) => s.id === f.reason) ? f.reason : 'other');
   return [...new Set(ids)];
 }
 
@@ -487,8 +508,18 @@ function missedMatch(c) {
   return matched.some((r) => r !== '§1' || s1Reasons(c).some((id) => state.missedS1.has(id)));
 }
 
+function warnIds(c) {
+  const ids = (c.warnings || []).map((w) => w.id);
+  if (c.outlier) ids.push('power-outlier');
+  return ids;
+}
+
+function warnMatch(c) {
+  return !state.warnFilters.size || warnIds(c).some((id) => state.warnFilters.has(id));
+}
+
 function tabCount(id) {
-  if (id === 'Mainboard') return CARDS.filter((c) => state.slices.has(c.slice) && textMatch(c)).length;
+  if (id === 'Mainboard') return CARDS.filter((c) => state.slices.has(c.slice) && textMatch(c) && warnMatch(c)).length;
   if (id === 'Missed') return MISSED.filter((c) => missedMatch(c) && textMatch(c)).length;
   if (id === 'Lands') return STATION.filter(textMatch).length;
   return OVERRIDE_CARDS.filter(textMatch).length;
@@ -597,12 +628,22 @@ function renderMainboard() {
   const bar = el('div', 'subfilters');
   makeSubnav(bar, ['All', ...CATEGORIES, STATS_SUB], sub, (item) => {
     if (item === STATS_SUB) return 0;
-    return CARDS.filter((c) => state.slices.has(c.slice) && (item === 'All' || c.category === item) && textMatch(c)).length;
+    return CARDS.filter((c) => state.slices.has(c.slice) && (item === 'All' || c.category === item) && textMatch(c) && warnMatch(c)).length;
   }, (item) => { state.mainSub = item; render(); });
   bar.appendChild(renderSliceChecks());
+  const warnItems = WARNING_FILTERS.map((w) => ({
+    w, count: CARDS.filter((c) => state.slices.has(c.slice) && warnIds(c).includes(w.id)).length,
+  })).filter(({ w, count }) => count > 0 || state.warnFilters.has(w.id));
+  if (warnItems.length) {
+    bar.appendChild(renderChecks(warnItems.map(({ w, count }) => ({
+      label: w.label + ' (' + count + ')',
+      checked: state.warnFilters.has(w.id),
+      onToggle: (on) => { if (on) state.warnFilters.add(w.id); else state.warnFilters.delete(w.id); },
+    })), { title: 'Warnings:', onAll: (on) => warnItems.forEach(({ w }) => (on ? state.warnFilters.add(w.id) : state.warnFilters.delete(w.id))) }));
+  }
   root.appendChild(bar);
   if (sub === STATS_SUB) { renderStats(); return; }
-  const list = CARDS.filter((c) => state.slices.has(c.slice) && (sub === 'All' || c.category === sub) && textMatch(c)).slice().sort((a, b) =>
+  const list = CARDS.filter((c) => state.slices.has(c.slice) && (sub === 'All' || c.category === sub) && textMatch(c) && warnMatch(c)).slice().sort((a, b) =>
     CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
     subgroupRank(a) - subgroupRank(b) ||
     a.subgroup.localeCompare(b.subgroup) ||
@@ -840,6 +881,7 @@ function renderStats() {
     'Staple = share of active cubes · Power = Cube Cobra Elo (advisory) · Sets = distinct paper English sets.',
     'Bars on cards: position within current Mainboard min–max, blue = low → red = high.',
     'Roles and theme tags are heuristic summaries.',
+    'Card warnings are advisory: they flag inert mentions of excluded mechanisms and land cards outside the battlefield; they never block a card.',
     'Balance warnings: per-color Elo spread > ${BALANCE.eloSpreadMax}, power outlier > median + ${BALANCE.eloOutlierDelta}.',
     '${cards.length} library cards across slices (${slices.map((s) => s.label).join(', ')}) · ${stationCards.length} fixed station entries · Missed = all hard-rule-blocked staples above the weakest selected card (excluded cards keep their slot and are marked).',
     'Staple snapshot: ' + s.staple.activeCubes + ' active public cubes (' + s.staple.filterNote + 'updated within ' + s.staple.filters.maxAgeYears + 'y) · export ' + (s.staple.exportAt || '?') + (s.staple.generatedAt ? ' · snapshot ' + s.staple.generatedAt : ''),
@@ -859,7 +901,7 @@ const RULE_DEFS = [
   { rule: 'Setup', title: 'Setup', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>' },
   { rule: '§1', title: '§1 No accessories', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle class="fill" cx="9" cy="9" r="1.4"/><circle class="fill" cx="15" cy="9" r="1.4"/><circle class="fill" cx="15" cy="15" r="1.4"/></svg>' },
   { rule: '§2', title: '§2 No shuffling or searching', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="5" height="16" rx="1"/><rect x="10" y="6" width="5" height="14" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>' },
-  { rule: '§3', title: '§3 No removing or animating station lands', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 8v8"/></svg>' },
+  { rule: '§3', title: '§3 No direct land destruction', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 8v8"/></svg>' },
 ];
 // Setup only appears when a missed card is actually flagged by it (format construction rules rarely block staples).
 const RULE_COLUMNS = RULE_DEFS.filter((c) => MISSED_RULES.includes(c.rule));
@@ -939,6 +981,15 @@ function renderCard(c, grid, list, index) {
     }
     meta.appendChild(flags);
   }
+  if (c.warnings && c.warnings.length) {
+    const flags = el('div', 'flags');
+    for (const w of c.warnings) {
+      const badge = el('span', 'flag warning', 'Warning: ' + w.label);
+      badge.title = 'Advisory only — review manually';
+      flags.appendChild(badge);
+    }
+    meta.appendChild(flags);
+  }
   if (c.overrides && c.overrides.length) {
     const flags = el('div', 'flags');
     for (const o of c.overrides) {
@@ -978,7 +1029,8 @@ function renderOverrides() {
 function saveState() {
   const p = new URLSearchParams({
     tab: state.tab, mainSub: state.mainSub, missedSub: state.missedSub,
-    slices: [...state.slices].join(','), missedRules: [...state.missedRules].join(','),
+    slices: [...state.slices].join(','), warn: [...state.warnFilters].join(','),
+    missedRules: [...state.missedRules].join(','),
     missedS1: [...state.missedS1].join(','), q: state.q,
   });
   const url = location.pathname + location.search + '#' + p;
@@ -1062,6 +1114,15 @@ function renderDialog() {
     for (const f of c.flags) {
       const badge = el('span', 'flag ' + f.kind, f.text);
       if (f.title) badge.title = f.title;
+      flags.appendChild(badge);
+    }
+    info.appendChild(flags);
+  }
+  if (c.warnings && c.warnings.length) {
+    const flags = el('div', 'flags');
+    for (const w of c.warnings) {
+      const badge = el('span', 'flag warning', 'Warning: ' + w.label);
+      badge.title = 'Advisory only — review manually';
       flags.appendChild(badge);
     }
     info.appendChild(flags);
