@@ -16,7 +16,6 @@
 1x Seeker of the Way@1TNTcyL-sepXXX7MQ1EN9_AJP53ck5Oq3
 1x Spirited Companion@1f4OsIlOZfaebRUZXYsedm8W4bwfId1_U
 1x Sun-Blessed Healer@1nt_DPdb_8Tx2AgsbLiGxFSjakUnI3jJ6
-1x Suture Priest@1T9jcxWMbLQ-oTlsSzyzwR_h4aNbvnkep
 1x Thalia, Guardian of Thraben@1Vv9sTsMdjC_Y6_YwZfc53CBw7F_Eq0Ua
 1x Wall of Omens@1IImYD-_etNLNEC4VeIg77fyvDlkklrbt
 1x Warren Elder@1_o_P86EitVhNpfOdlk_l38HlTtWDE-5H
@@ -44,6 +43,7 @@
 1x You Hear Something on Watch@15p4dLYSviVgNLy5BDRi-0JKckN0nwNXd
 1x Oust@1HwkYU6NV_V788iGsClIIraXjLq-tMFRz
 1x Prismatic Ending@1jbKpSq-m0yRigCYgai6oLJ0Q5oiueQ3W
+1x Slaughter the Strong@1mmt6uhHInDMi1cJpSKHgGHhdv-KtF_H3
 1x Day of Judgment@1URvpiti4OxhIWoDZZJc8cQMUebF8QieW
 1x Wrath of God@15rg93zmWYAH1ld_2ypl3TJBt3tqkdW5s
 1x Rout@1G2N49NlmniBSe5d712HQrBhUfopN23c1
@@ -56,9 +56,9 @@
 1x Oblivion Ring@1nqufm3Ov1o-OS8sv7qENGmyGOP0bqIdC
 1x Touch the Spirit Realm@1qmHzC5f91n4CoNys5i3GifZ0XkqNguiF
 1x Faith's Fetters@1xYM7ShLEza2Qch4q176R2x5Q95uTOJmf
-1x Faerie Seer@1BsZXjagXEmIKSsISu3Wv061V0_qitiy7
 1x Siren Stormtamer@1-uEANBBDqpzcR0QpL-JrZOJsf16l_-MK
 1x Spectral Sailor@1psf58r441CNtVpPm9VZuh3S3GwOKh2qv
+1x Brazen Borrower@1vRtbJyqexlgy3_IDxE_Nx8do-Zx0_xqT
 1x Diversion Unit@1fG-c7mnP8XuXOhjgWHITJTYgxbpG9BDV
 1x Hypnotic Sprite@13pKEw5HYoo0xuUachswQ9lAJ45B6y-PB
 1x Looter il-Kor@1Z0o-3eRNF6S_tB8OiPEtW26P5krNQsyC
@@ -112,7 +112,6 @@
 1x Divination@1zWhnkkRXq2nW8W_nMJB4rddLmGrY9Uzs
 1x Deep Analysis@1kx7qRuaDWf0dbHJXqdM85nGUkWHuqUvX
 1x Treasure Cruise@18tkFL1I6koAQM1pBdBIXfRwEjKHuPzQ5
-1x Curiosity@1PqN60x13hbnOotUnbDcLgGkPbwwPqXcT
 1x Witness Protection@1321c0eY47sCMv5SA5ea3tYn7MU_i8T50
 1x Control Magic@1jIVDiaecoW9cU3BbTh69l9LTJWQ2t4av
 1x Dockside Chef@13D1BNXad21uRy6_Vo5804gC9jV-fPlkf
@@ -229,7 +228,6 @@
 1x Basking Rootwalla@1zfysAnUOjDxYi3Ou6GF7meyP3SG46uZW
 1x Birds of Paradise@1gEc0rO1GI0z43CtpgnvbVDRAFy16TRoP
 1x Dragon Sniper@1UwxSrL7K18jHqDdYEYZiN0pzbKPkeQ26
-1x Gnarlwood Dryad@1Y1kJdcw4Fuj7xsY7HOHa5XX4W9Bctjqk
 1x Haywire Mite@1KjnZ-aSZ-sUfSJxiBzAiKxvfcPRDMjbP
 1x Llanowar Elves@1nNVrhSNWSjH5VpTVU1HFHl_Wa0oDVlYs
 1x Spore Frog@1JCIxGXhH972fpGGg9lpSvySlNCrE1iNH
@@ -335,6 +333,7 @@
 1x Perilous Myr@1YrayphgBJauRNAgQ--HpeVtDJImPkziw
 1x Circuit Mender@1IqfVU7WNPVG66r0-vdJUyuxGkGvKpxuT
 1x Filigree Familiar@1XbdtxuSkz_JySGEJ_zOSAq1p9DhS5qDy
+1x Skyscanner@1LPMEXwv6SlU8SX1LyEVWtUSUp90rYFdQ
 1x Juggernaut@1o95yn4y_UkekCx2eYyvl_wVJCacoQOzG
 1x Peace Strider@10hSOLodw8qt8eW9FvHZLQeLAesqnQ8Iz
 1x Pierce Strider@1GFkV1t1C7_ppUX9IthWW_ErVQiUv1-3H
@@ -348,16 +347,17 @@
 1x Grafted Wargear@1AES_WCqy6CqJWM7SA4je9KpJx9hfu2F4
 1x Icy Manipulator@1kfmikYmcwc4PjCeKSAx8TAtv3k5G-5vt
 1x Nevinyrral's Disk@1PfllfdR86rPrEqtk5UXxqO00mczPqvdL
-1x Slaughter the Strong@1mmt6uhHInDMi1cJpSKHgGHhdv-KtF_H3
+1x Suture Priest@1T9jcxWMbLQ-oTlsSzyzwR_h4aNbvnkep
 1x Shore Up@1ryz0tmlxo4_4zFUsPZbjlPLHIt2dUcMt
+1x Curiosity@1PqN60x13hbnOotUnbDcLgGkPbwwPqXcT
 1x Collective Brutality@1pEW0FMcOAzb0BZBkqBqTfz8ny9BP73YX
+1x Gnarlwood Dryad@1Y1kJdcw4Fuj7xsY7HOHa5XX4W9Bctjqk
 1x Supreme Verdict@1Z2RdTJTkPIbdbIxIR1NM7F4K8NeiuOi-
 1x Flamecache Gecko@1lFv3U_GZbbNlEYvuk0CMD2WYhy0bDHbG
 1x Abrupt Decay@1TFNb8CUAG0eLRh6oDF4f3iMy9KxZBrHT
 1x Boros Reckoner@1tKVe-NgUav73h8bAVJz77Bvp6eNTjzVY
 1x Frilled Mystic@1bc1OdEmQQNaWpTfzvtC_lQIDeGUC3ewn
 1x Rhox War Monk@1ZvUtrjnyd27TMibILQXdbg398oRRZFfy
-1x Skyscanner@1LPMEXwv6SlU8SX1LyEVWtUSUp90rYFdQ
 2x Plains@1c6Yzd4NSLaG7zh0J31n1luupwKnLuhqo
 2x Island@1WhdSTh3Tv48wbs8XqcfKLcIoOClClrjr
 2x Swamp@1M0BIq95MVGKboP86yItnyls32jGBU49l
