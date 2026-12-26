@@ -1,8 +1,8 @@
-// Write cube/mpcfill.txt for mpcfill.com: mainboard once (slice by slice, gallery order), two station sets.
+// Write cube/mpcfill.txt for mpcfill.com: mainboard once (Mainboard gallery order, replacements last), two station sets.
 // With config.printProfile, mainboard is the coverage-filtered print subset with @imageID selections.
 import { writeFileSync } from 'node:fs';
 import {
-  ROOT, CATEGORIES, readCsv, loadConfig, loadCache, mainboardRows, norm, sliceBands, sliceTagOf,
+  ROOT, CATEGORIES, readCsv, loadConfig, loadCache, mainboardRows, norm,
   cardCategory, cardSubgroup, subgroupRank,
 } from './lib.mjs';
 import { COLORS } from './rules.mjs';
@@ -25,8 +25,6 @@ if (sizeArg != null && !config.sizes.includes(sizeArg)) throw new Error(`--size 
 if (sizeArg != null && !config.printProfile) throw new Error('--size requires config.printProfile');
 const effectiveConfig = sizeArg != null ? { ...config, printProfile: { ...config.printProfile, size: sizeArg } } : config;
 
-const bands = sliceBands(config.sizes);
-const bandIndex = new Map(bands.map((b, i) => [b.tag, i]));
 const cardFor = (r) => cache.byName.get(norm(r.name));
 
 const keyOf = (r) => {
@@ -36,7 +34,7 @@ const keyOf = (r) => {
   const type = r.Type || '';
   const category = cardCategory(type, colors);
   const subgroup = cardSubgroup(type, colors);
-  return [bandIndex.get(sliceTagOf(r, bands)) ?? bands.length, CATEGORIES.indexOf(category), subgroupRank(category, subgroup), subgroup, Number(r.CMC) || 0, r.name];
+  return [CATEGORIES.indexOf(category), subgroupRank(category, subgroup), subgroup, Number(r.CMC) || 0, r.name];
 };
 const cmp = (a, b) => {
   const ka = keyOf(a), kb = keyOf(b);
