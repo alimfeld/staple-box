@@ -296,6 +296,10 @@ export function validateConfig(c) {
     if (!p || typeof p !== 'object' || Array.isArray(p)) errs.push('printProfile must be an object');
     else {
       if (typeof p.source !== 'string' || !p.source.trim()) errs.push('printProfile.source requires a source name');
+      if (p.fallbackSources !== undefined &&
+          (!Array.isArray(p.fallbackSources) || !p.fallbackSources.every((x) => typeof x === 'string' && x.trim()))) {
+        errs.push('printProfile.fallbackSources must be an array of source names');
+      }
       if (!Array.isArray(c.sizes) || !c.sizes.includes(p.size)) errs.push(`printProfile.size must be one of configured sizes (${(c.sizes || []).join(', ')})`);
       if (p.minDPI !== undefined && (!Number.isInteger(p.minDPI) || p.minDPI < 0)) errs.push('printProfile.minDPI must be a non-negative integer');
       if (p.language !== undefined && (typeof p.language !== 'string' || !/^[A-Za-z]{2}$/.test(p.language))) errs.push('printProfile.language must be a 2-letter code');

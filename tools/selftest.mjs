@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { classify, themeTags, stripReminder, TAG_SIGNAL_GROUPS, S1_REASONS } from './rules.mjs';
 import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity, cubeIncludedInPopularity, normalizeGuildKey, normalizeTripleKey, percentBounds, sliceBands, structureChecks, sliceTagOf } from './lib.mjs';
 import { mpcNorm, parseVariantName, queryNameForRow, chooseVariant, isMpcImageId, sortVariants } from './mpc-lib.mjs';
+import { buildPrintProfile } from './mpc-profile.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c, signals = []) => classify(c, signals).flags.map((f) => f.id);
@@ -458,5 +459,38 @@ assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printPro
 assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, variantPreference: ['['] } }).length);
 assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, stationOverrides: { lands: 'X' } } }).length);
 assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, stationOverrides: { basics: '' } } }).length);
+assert.deepEqual(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, fallbackSources: ['Pozzum'] } }), []);
+assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, fallbackSources: 'Pozzum' } }).length);
+assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, fallbackSources: [''] } }).length);
+
+// Mainboard fallback: primary miss resolves from fallback and stays in the printed pool.
+{
+  const rows = [
+    { name: 'Primary Card', board: 'mainboard', tags: 'slice-1-2' },
+    { name: 'Fallback Card', board: 'mainboard', tags: 'slice-1-2' },
+  ];
+  const cardA = { o: 'a', n: 'Primary Card', t: 'Instant', i: ['W'], elo: 1400 };
+  const cardB = { o: 'b', n: 'Fallback Card', t: 'Instant', i: ['U'], elo: 1390 };
+  const cardCfg = {
+    sizes: [2],
+    structure: { creatures: { min: 0, max: 1 } },
+    station: { basics: [], duals: [] },
+    printProfile: { source: 'Primary', fallbackSources: ['Fallback'], size: 2, minDPI: 800, language: 'EN' },
+  };
+  const cache = { byName: new Map([['primary card', cardA], ['fallback card', cardB]]), stats: { counts: { a: 10, b: 9 } } };
+  const context = { byRow: new Map([[rows[0], { key: 'primary card' }], [rows[1], { key: 'fallback card' }]]) };
+  const img = (id, suffix, source, key) => ({ id, suffix, source, key, dpi: 800, tags: [], thumb: id });
+  const imagesBySource = new Map([
+    ['Primary', [img('img-a', '', 'Primary', 'primary card')]],
+    ['Fallback', [img('img-b', '', 'Fallback', 'fallback card')]],
+  ]);
+  const result = buildPrintProfile({ config: cardCfg, cache, rows, context, imagesBySource });
+  assert.equal(result.cardProfiles.get('primary card').fallback, false);
+  assert.equal(result.cardProfiles.get('fallback card').fallback, true);
+  assert.equal(result.cardProfiles.get('fallback card').status, 'printed');
+  assert.equal(result.cardProfiles.get('fallback card').source, 'Fallback');
+  assert.deepEqual(result.selectedKeys.sort(), ['fallback card', 'primary card']);
+  assert.equal(result.missed.length, 0);
+}
 
 console.log('selftest OK');

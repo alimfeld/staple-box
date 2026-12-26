@@ -11,6 +11,7 @@ import { fillBands } from './planner.mjs';
 function profileDefaults(profile) {
   return {
     source: profile.source,
+    fallbackSources: profile.fallbackSources || [],
     size: profile.size,
     minDPI: profile.minDPI ?? 800,
     language: String(profile.language ?? 'EN').toUpperCase(),
@@ -19,22 +20,30 @@ function profileDefaults(profile) {
   };
 }
 
-function chooseForRow({ row, context, imagesBySource, overrides, overrideImages, sourceName, profile }) {
+function chooseForRow({ row, context, imagesBySource, overrides, overrideImages, sources, profile }) {
   const entry = context.byRow.get(row);
   if (!entry) throw new Error(`no query context for ${row.name}`);
-  const imgs = (imagesBySource.get(sourceName) || []).filter((img) => img.key === entry.key);
+  const imagesFor = (sourceName) => (imagesBySource.get(sourceName) || []).filter((img) => img.key === entry.key);
   const override = overrides.get(norm(row.name));
   if (override != null && isMpcImageId(override)) {
     const chosen = overrideImages.get(norm(row.name));
     if (!chosen) throw new Error(`print override for ${row.name}: image ID not resolved: ${override}`);
+    const source = sources.includes(chosen.source) ? chosen.source : (chosen.source || sources[0]);
+    const imgs = imagesFor(source);
     const variants = imgs.some((img) => img.id === chosen.id) ? imgs : [...imgs, chosen];
-    return { chosen, variants: sortVariants(variants) };
+    return { chosen, variants: sortVariants(variants), source, fallback: source !== sources[0] };
   }
-  const chosen = chooseVariant(imgs, { patterns: profile.patterns, override });
-  if (override != null && !chosen) {
-    throw new Error(`print override for ${row.name}: no ${profile.source} variant matches "${override}"`);
+  for (const sourceName of sources) {
+    const imgs = imagesFor(sourceName);
+    const chosen = chooseVariant(imgs, { patterns: profile.patterns, override });
+    if (chosen) {
+      return { chosen, variants: sortVariants(imgs), source: sourceName, fallback: sourceName !== sources[0] };
+    }
   }
-  return { chosen, variants: sortVariants(imgs) };
+  if (override != null) {
+    throw new Error(`print override for ${row.name}: no ${sources.join('/')} variant matches "${override}"`);
+  }
+  return { chosen: null, variants: [], source: sources[0], fallback: false };
 }
 
 function variantList(variants, chosen) {
@@ -56,12 +65,13 @@ export function buildPrintProfile({ config, cache, rows, context, imagesBySource
 
   const cardProfiles = new Map();
   const coveredPool = [];
+  const sources = [p.source, ...p.fallbackSources];
 
   for (const row of mainRows) {
     const key = norm(row.name);
     const card = cache.byName.get(key);
     if (!card) throw new Error(`${row.name}: missing from card cache (run refresh)`);
-    const picked = chooseForRow({ row, context, imagesBySource, overrides, overrideImages, sourceName: p.source, profile: p });
+    const picked = chooseForRow({ row, context, imagesBySource, overrides, overrideImages, sources, profile: p });
     const entry = {
       name: row.name,
       key,
@@ -69,10 +79,14 @@ export function buildPrintProfile({ config, cache, rows, context, imagesBySource
       card,
       covered: !!picked.chosen,
       chosen: picked.chosen,
+      source: picked.source,
+      fallback: !!picked.chosen && picked.fallback,
       variants: picked.variants,
       override: overrides.get(key) || null,
       status: 'outside',
-      reason: picked.chosen ? null : `no ${p.language} image ≥${p.minDPI} DPI in ${p.source}`,
+      reason: picked.chosen
+        ? (picked.fallback ? `no ${p.language} image ≥${p.minDPI} DPI in ${p.source}; fallback ${picked.source}` : null)
+        : `no ${p.language} image ≥${p.minDPI} DPI in ${sources.join(' / ')}`,
       replacedBy: null,
       replaces: null,
     };
@@ -99,7 +113,7 @@ export function buildPrintProfile({ config, cache, rows, context, imagesBySource
       stationProfiles.set(key, { name: row.name, key, group, source: null, covered: false, chosen: null, variants: [], override: null });
       continue;
     }
-    const picked = chooseForRow({ row, context, imagesBySource, overrides, overrideImages, sourceName, profile: { ...p, source: sourceName } });
+    const picked = chooseForRow({ row, context, imagesBySource, overrides, overrideImages, sources: [sourceName], profile: { ...p, source: sourceName } });
     if (!picked.chosen) throw new Error(`station override ${group} (${sourceName}): no eligible image for ${row.name} (${p.language}, ≥${p.minDPI} DPI)`);
     stationProfiles.set(key, {
       name: row.name,
@@ -153,6 +167,7 @@ export function buildPrintProfile({ config, cache, rows, context, imagesBySource
 
   return {
     source: p.source,
+    fallbackSources: p.fallbackSources,
     size: p.size,
     minDPI: p.minDPI,
     language: p.language,
@@ -176,9 +191,10 @@ export function profileCardView(entry) {
     replacedBy: entry.replacedBy,
     replaces: entry.replaces,
     override: entry.override,
+    fallback: !!entry.fallback,
     image: entry.chosen ? entry.chosen.thumb : null,
     imageId: entry.chosen ? entry.chosen.id : null,
-    source: entry.chosen ? entry.chosen.source : null,
+    source: entry.chosen ? (entry.source || entry.chosen.source) : null,
     variant: entry.chosen ? entry.chosen.suffix : null,
     dpi: entry.chosen ? entry.chosen.dpi : null,
     variants: variantList(entry.variants, entry.chosen),
@@ -205,7 +221,7 @@ export async function resolvePrintProfile({ config, cache, rows, refresh = false
   const p = profileDefaults(config.printProfile);
   const bands = sliceBands(config.sizes);
   const context = buildQueryContext(rows, cache, bands);
-  const sourceNames = new Set([p.source, ...Object.values(p.stationOverrides)]);
+  const sourceNames = new Set([p.source, ...p.fallbackSources, ...Object.values(p.stationOverrides)]);
   const imagesBySource = new Map();
   for (const name of sourceNames) {
     imagesBySource.set(name, await loadSourceImages({

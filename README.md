@@ -79,11 +79,12 @@ make selftest                   # same as node tools/selftest.mjs
 
 ## Print profile (MPC Autofill)
 
-`config/config.json` may carry an optional `printProfile` block. Without it, `mpcfill.mjs` keeps the plain export (all mainboard names + station names); with it, the mainboard is filtered to one MPC contributor's images and each line carries an `@imageID`:
+`config/config.json` may carry an optional `printProfile` block. Without it, `mpcfill.mjs` keeps the plain export (all mainboard names + station names); with it, the mainboard is filtered to one primary MPC contributor's images (with optional fallback contributors) and each line carries an `@imageID`:
 
 ```json
 "printProfile": {
   "source": "WillieTanner",
+  "fallbackSources": ["Pozzum"],
   "size": 360,
   "minDPI": 800,
   "language": "EN",
@@ -92,8 +93,8 @@ make selftest                   # same as node tools/selftest.mjs
 }
 ```
 
-- `source` (required) is the MPC Autofill contributor/source for mainboard cards. `size` (required) selects one of the configured `sizes`; `--size` overrides it for one export. `minDPI` defaults to 800 and `language` to `EN`.
-- Coverage is exact: a card needs an English image at or above `minDPI` from the source. Uncovered cards are excluded and replaced by the next-best covered cards from the full list using the same prefix-cumulative band planner and structure bounds; conflicts abort the export rather than distorting the cube. The canonical cube CSV is untouched.
+- `source` (required) is the primary MPC Autofill contributor/source for mainboard cards. `fallbackSources` (optional) lists contributors tried in order for a mainboard card when the primary source has no eligible image. `size` (required) selects one of the configured `sizes`; `--size` overrides it for one export. `minDPI` defaults to 800 and `language` to `EN`.
+- Coverage is exact: a card needs an English image at or above `minDPI` from the primary source or a fallback source. Cards no source covers are excluded and replaced by the next-best covered cards from the full list using the same prefix-cumulative band planner and structure bounds; conflicts abort the export rather than distorting the cube. The canonical cube CSV is untouched.
 - `variantPreference` is an ordered list of regexes matched against a variant's trailing parenthetical suffix (e.g. `a` in `Faerie Guidemother (a)`; `^$` is the unsuffixed image). If omitted, the deterministic heuristic prefers unsuffixed, then suffixes `a`…`z`, then natural lexicographic order, then image ID. `config/print-overrides.json` can override individual cards by suffix/regex or an explicit MPC image ID; it applies before the global patterns.
 - `stationOverrides` is group-level only (`basics` / `duals`), each naming a source; all cards in the group must resolve under the same DPI/language/variant rules or export fails. Unconfigured groups (and cardbacks) remain plain names, so MPC Autofill picks them in the UI.
 - MPC exposes no bulk card dump; `mpcfill.mjs` fetches the needed names through the public API (`/2/editorSearch/` + `/2/cards/`) and caches the result in `.cache/mpc/`. Gallery uses the cached source data; `make mpc-refresh` refreshes source caches and the all-contributor coverage ranking. When a line uses `@imageID`, the source must still be enabled with compatible search filters in MPC Autofill's UI.
@@ -113,4 +114,4 @@ The gallery has four top-level tabs, plus a **Print profile** tab when `printPro
 - **Missed** — every hard-rule-blocked nonland staple that outranks the weakest selected card in the largest cube, showing its active rule flags, filterable by color category and by rule (checkbox per rule group such as Setup or §1; cards matching several rules appear under each). Lands are never in a Battle Box and are filtered out. Excluded cards keep their ranked slot and are marked excluded.
 - **Overrides** — every card with an entry in `config/overrides.json`, shown as a card with its override badges, reason and live status (for excluded cards, whether they would rank into the largest cube or Missed). `include` overrides also appear marked on Mainboard when selected.
 - **Lands** — the 10 fixed station entries (5 basics and 5 duals), kept outside Mainboard so they never count toward its stats.
-- **Print profile** — profile summary, status filters (All / Included / Replacements / Excluded–missed), exact printed mainboard list, missed/uncovered cards with reasons and replacement mapping, ; the **Stations** sub-tab shows the station lands with their MPC images, and the **Coverage** sub-tab holds the contributor coverage ranking (180/360/540 + stations) cached by `make mpc-refresh`. In this tab only, covered cards show the selected contributor's MPC image (with Scryfall fallback) and card details list all contributor variants with the chosen one marked; other tabs keep the canonical Scryfall images.
+- **Print profile** — profile summary, status filters (All / Included / Fallback / Replacements / Excluded–missed), exact printed mainboard list, missed/uncovered cards with reasons and replacement mapping; the **Fallback** sub-tab isolates cards whose image came from a fallback contributor; the **Stations** sub-tab shows the station lands with their MPC images, and the **Coverage** sub-tab holds the contributor coverage ranking (180/360/540 + stations) cached by `make mpc-refresh`. In this tab only, covered cards show the selected contributor's MPC image (with Scryfall fallback) and card details list all contributor variants with the chosen one marked; other tabs keep the canonical Scryfall images.

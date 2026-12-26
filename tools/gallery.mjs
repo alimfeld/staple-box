@@ -425,6 +425,7 @@ const OVERRIDE_CARDS = ${json(overrideCards)};
 const STATS = ${json(stats)};
 const PRINT_PROFILE = ${json(printData ? {
   source: printData.source,
+  fallbackSources: printData.fallbackSources,
   size: printData.size,
   minDPI: printData.minDPI,
   language: printData.language,
@@ -483,7 +484,7 @@ for (const m of BAR_METRICS) {
   const vals = CARDS.map((c) => c.ratings && c.ratings[m.key]).filter((v) => typeof v === 'number');
   BAR_RANGE[m.key] = [Math.min(...vals), Math.max(...vals)];
 }
-const PROFILE_SUB = ['All', 'Included', 'Replacements', 'Excluded / missed', STATIONS_SUB, COVERAGE_SUB];
+const PROFILE_SUB = ['All', 'Included', 'Fallback', 'Replacements', 'Excluded / missed', STATIONS_SUB, COVERAGE_SUB];
 const state = {
   tab: 'Mainboard',
   mainSub: 'All',
@@ -1083,11 +1084,18 @@ function renderCard(c, grid, list, index, useProxy = false) {
   }
   if (c.profile) {
     const label = profileBadgeLabel(c.profile);
-    if (label) {
+    if (label || c.profile.fallback || c.profile.override) {
       const flags = el('div', 'flags');
-      const badge = el('span', 'flag profile', label);
-      badge.title = c.profile.reason || (c.profile.status === 'replacement' && c.profile.replaces ? 'Replaces ' + c.profile.replaces : c.profile.status === 'printed' ? 'Included in the print list' : '');
-      flags.appendChild(badge);
+      if (label) {
+        const badge = el('span', 'flag profile', label);
+        badge.title = c.profile.reason || (c.profile.status === 'replacement' && c.profile.replaces ? 'Replaces ' + c.profile.replaces : c.profile.status === 'printed' ? 'Included in the print list' : '');
+        flags.appendChild(badge);
+      }
+      if (c.profile.fallback) {
+        const fb = el('span', 'flag profile', 'fallback: ' + (c.profile.source || 'fallback'));
+        fb.title = c.profile.reason || 'Uses a fallback contributor';
+        flags.appendChild(fb);
+      }
       if (c.profile.override) {
         const ob = el('span', 'flag override', 'variant override: ' + c.profile.override);
         flags.appendChild(ob);
@@ -1129,6 +1137,7 @@ function renderPrintProfile() {
     const st = c.profile?.status;
     if (item === 'All') return ['printed', 'replacement'].includes(st);
     if (item === 'Included') return st === 'printed';
+    if (item === 'Fallback') return !!c.profile?.fallback && ['printed', 'replacement'].includes(st);
     if (item === 'Replacements') return st === 'replacement';
     if (item === 'Excluded / missed') return st === 'missed';
     return false;
@@ -1145,9 +1154,10 @@ function renderPrintProfile() {
   const stationNote = ['basics', 'duals']
     .map((g) => g + ': ' + (PRINT_PROFILE.stationOverrides?.[g] || 'plain name'))
     .join(' · ');
+  const fallbackNote = PRINT_PROFILE.fallbackSources?.length ? ' · fallback: ' + PRINT_PROFILE.fallbackSources.join(', ') : '';
   sec.appendChild(el('div', 'caption',
     'DPI ≥ ' + PRINT_PROFILE.minDPI + ' · language ' + PRINT_PROFILE.language +
-    ' · variants: ' + (PRINT_PROFILE.variantPreference?.length ? PRINT_PROFILE.variantPreference.join(', ') : 'heuristic (unsuffixed → a..z → image ID)') +
+    ' · variants: ' + (PRINT_PROFILE.variantPreference?.length ? PRINT_PROFILE.variantPreference.join(', ') : 'heuristic (unsuffixed → a..z → image ID)') + fallbackNote +
     ' · stations: ' + stationNote));
   if (PRINT_PROFILE.errors?.length) {
     const ul = el('ul');
@@ -1162,6 +1172,7 @@ function renderPrintProfile() {
     kpis.appendChild(n);
   };
   kpi('Printed mainboard', PRINT_PROFILE.selectedCount);
+  kpi('Fallback cards', CARDS.filter((c) => c.profile?.fallback && ['printed', 'replacement'].includes(c.profile?.status)).length);
   kpi('Missed / uncovered', PRINT_PROFILE.missed.length, PRINT_PROFILE.missed.length ? 'warn' : '');
   kpi('Replacements', PRINT_PROFILE.replacements.length);
   kpi('Stations', STATION.length);
@@ -1171,7 +1182,7 @@ function renderPrintProfile() {
   const printed = CARDS.filter((c) => ['printed', 'replacement'].includes(c.profile?.status) && statusMatch(c, sub) && textMatch(c));
   const missed = CARDS.filter((c) => c.profile?.status === 'missed' && statusMatch(c, sub) && textMatch(c));
   if (sub !== 'Excluded / missed') {
-    const heading = sub === 'All' ? 'Print list' : sub === 'Included' ? 'Included cards' : 'Replacement cards';
+    const heading = sub === 'All' ? 'Print list' : sub === 'Included' ? 'Included cards' : sub === 'Fallback' ? 'Fallback cards' : 'Replacement cards';
     sec.appendChild(el('h3', null, heading + ' — ' + printed.length));
     if (!printed.length) sec.appendChild(el('div', 'empty', 'No cards match.'));
     else {
