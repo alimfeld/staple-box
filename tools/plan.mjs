@@ -4,8 +4,9 @@ import {
   PATHS, loadConfig, loadOverrides, loadCache, readCsv, writeCsv, overridesFor,
   resolveFlags, stapleInfo, mainboardRows, groupOfCard, groupLabel,
   norm, formatPct, newRowFromCard, classifyCard, comparePopularity,
-  sliceBands, structureChecks,
+  sliceBands,
 } from './lib.mjs';
+import { fillBands } from './planner.mjs';
 
 const args = process.argv.slice(2);
 const write = args.includes('--write') || args.includes('--apply');
@@ -34,7 +35,6 @@ const ranked = (a, b) => {
   if (!a.card || !b.card) return String(a.card?.n || a.row?.name).localeCompare(String(b.card?.n || b.row?.name));
   return comparePopularity(a.card, b.card, cache.stats);
 };
-const cutCmp = (a, b) => ranked(b, a);
 const cardName = (e) => e.card?.n || e.row?.name;
 
 // Reasons baseline rows are not eligible at all (they can never be selected).
@@ -65,83 +65,10 @@ for (const card of cache.byName.values()) {
 pool.sort(ranked);
 
 const bands = sliceBands(config.sizes);
-const structure = config.structure;
-const planErrors = [];
-const cutReasons = new Map();
-const selected = [];
-const chosen = new Set();
 const keyOf = (e) => norm(cardName(e));
-const take = (e) => { selected.push(e); chosen.add(keyOf(e)); };
-
-// Prefix-cumulative fill: each band fills up to its checkpoint size, then only band cards are swapped
-// to satisfy the percentage structure bounds at that size. Earlier bands stay frozen.
-for (const band of bands) {
-  const bandStart = selected.length;
-  const target = band.end;
-  for (const e of pool) {
-    if (selected.length >= target) break;
-    if (chosen.has(keyOf(e))) continue;
-    take(e);
-  }
-  if (selected.length < target) {
-    planErrors.push(`pool: need ${target - selected.length} more legal staple candidate(s) for size ${target}`);
-    break;
-  }
-
-  const checks = structureChecks(structure, target);
-  const countAll = () => checks.map((ch) => selected.filter((e) => ch.match(e.card, e.group)).length);
-  const violations = (counts) => {
-    const out = [];
-    counts.forEach((n, i) => {
-      const { min, max, label } = checks[i];
-      if (n < min) out.push({ i, dir: 'min', amount: min - n, label, min, max });
-      else if (n > max) out.push({ i, dir: 'max', amount: n - max, label, min, max });
-    });
-    return out;
-  };
-  const violationTotal = (counts) => violations(counts).reduce((sum, v) => sum + v.amount, 0);
-
-  let counts = countAll();
-  for (let repairSteps = 0; ; repairSteps++) {
-    const viols = violations(counts);
-    if (!viols.length) break;
-    if (repairSteps > 500) { planErrors.push(`structure: too many swaps at size ${target}`); break; }
-    const beforeScore = violationTotal(counts);
-    let best = null;
-    for (const v of viols) {
-      const ch = checks[v.i];
-      const addCandidates = pool.filter((e) => !chosen.has(keyOf(e)) && (v.dir === 'min' ? ch.match(e.card, e.group) : true));
-      const victimCandidates = selected
-        .slice(bandStart)
-        .filter((e) => (v.dir === 'min' ? !ch.match(e.card, e.group) : ch.match(e.card, e.group)))
-        .sort(cutCmp);
-      for (const add of addCandidates) {
-        for (const victim of victimCandidates) {
-          if (keyOf(add) === keyOf(victim)) continue;
-          const next = counts.map((n, i) =>
-            n - (checks[i].match(victim.card, victim.group) ? 1 : 0) + (checks[i].match(add.card, add.group) ? 1 : 0));
-          const score = violationTotal(next);
-          if (score >= beforeScore) continue;
-          const loss = (victim.si?.count ?? 0) - (add.si?.count ?? 0);
-          if (!best || score < best.score || (score === best.score && loss < best.loss)) {
-            best = { score, loss, add, victim, index: v.i, dir: v.dir, next };
-          }
-        }
-      }
-    }
-    if (!best) {
-      planErrors.push(`structure at size ${target}: unable to satisfy ${viols.map((v) => `${v.label} ${counts[v.i]} ${v.dir === 'min' ? '<' : '>'} ${v.dir === 'min' ? v.min : v.max}`).join('; ')}`);
-      break;
-    }
-    const ch = checks[best.index];
-    const reason = `structure at ${target}: ${ch.label} ${best.dir === 'min' ? '<' : '>'} ${best.dir === 'min' ? ch.min : ch.max}`;
-    selected.splice(selected.indexOf(best.victim), 1);
-    chosen.delete(keyOf(best.victim));
-    cutReasons.set(keyOf(best.victim), reason);
-    take(best.add);
-    counts = best.next;
-  }
-}
+const { selected, chosen, cutReasons, planErrors } = fillBands({
+  pool, bands, structure: config.structure, cmp: ranked, keyOf,
+});
 
 // Slice tag by final position: selected is grouped band by band.
 const selectedIndex = new Map(selected.map((e, i) => [keyOf(e), i]));

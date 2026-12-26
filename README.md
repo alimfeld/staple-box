@@ -24,20 +24,26 @@ In short: rank every card purely by cube popularity, throw out anything that bre
 │   ├── primer.md              # standalone Cube Cobra primer (rules, card selection, guiding principles)
 │   └── cubecobra-import.csv   # mainboard cards for all slices (tags slice-1-180 …) + fixed station entries
 ├── config/
-│   ├── config.json            # cube sizes, percentage structure bounds, cube recency/population filters, station entries
-│   └── overrides.json         # per-card include/exclude overrides with reasons
+│   ├── config.json            # cube sizes, percentage structure bounds, cube recency/population filters, station entries, optional printProfile
+│   ├── overrides.json         # per-card include/exclude overrides with reasons
+│   └── print-overrides.json   # optional per-card MPC variant/image ID overrides (card name -> suffix/regex or image ID)
 └── tools/
     ├── lib.mjs                # shared paths, CSV, config, overrides, cache helpers
-    ├── rules.mjs              # setup/hard rules §1-§3, tag signals, descriptive stats
+    ├── rules.mjs              # setup/hard rules §1–§3, tag signals, descriptive stats
     ├── refresh.mjs            # rebuild .cache from Cube Cobra + Scryfall
     ├── audit.mjs              # shared audit used by check.mjs and gallery.mjs
     ├── check.mjs              # audit the CSV against the list definition; structure errors, color/balance warnings
     ├── plan.mjs               # propose cuts/additions for the popularity fill and structure bounds; --write applies them
+    ├── planner.mjs            # shared prefix-cumulative band fill + structure repair
     ├── why.mjs                # explain a single card
+    ├── mpc-lib.mjs            # MPC query names, variant suffix parsing/selection, image IDs
+    ├── mpc-data.mjs           # MPC API lookup + .cache/mpc source/coverage caches
+    ├── mpc-profile.mjs        # print profile coverage, station overrides, print selection, missed/replacements
+    ├── mpcfill.mjs            # write cube/mpcfill.txt for mpcfill.com (profile-aware; --size/--refresh)
     ├── gallery.mjs            # build static card gallery cube/gallery.html
-    └── selftest.mjs           # assert-based rule/grouping checks
+    └── selftest.mjs           # assert-based rule/grouping/MPC checks
 ```
-`.cache/` is created at the repo root by `refresh` (gitignored): compact `staple-stats.json`, `cards.json` (including Cube Cobra pick-derived Elo), and `tags.json` (grouped Scryfall tag signals for rules and stats) snapshots for offline checks, plus `.cache/raw/` holding the downloaded Cube Cobra and Scryfall source files. `refresh` records each source's upstream version in `.cache/raw/meta.json` and reuses the local copy until Cube Cobra's export or Scryfall's bulk data updates.
+`.cache/` is created at the repo root by `refresh` (gitignored): compact `staple-stats.json`, `cards.json` (including Cube Cobra pick-derived Elo), and `tags.json` (grouped Scryfall tag signals for rules and stats) snapshots for offline checks, plus `.cache/raw/` holding the downloaded Cube Cobra and Scryfall source files. `refresh` records each source's upstream version in `.cache/raw/meta.json` and reuses the local copy until Cube Cobra's export or Scryfall's bulk data updates. `.cache/mpc/` holds cached MPC Autofill source image metadata (`source-*.json`) and the contributor coverage ranking (`coverage.json`), fetched lazily for the active print profile and refreshed explicitly by `make mpc-refresh`.
 
 ## Tooling
 
@@ -49,8 +55,11 @@ node tools/check.mjs            # audit the current list
 node tools/plan.mjs             # print proposed cuts/additions (no writes)
 node tools/plan.mjs --write     # apply the proposal to cube/cubecobra-import.csv
 node tools/why.mjs "<card>"     # explain inclusion, flags, staple share, overrides
+node tools/mpcfill.mjs          # write cube/mpcfill.txt for mpcfill.com (uses printProfile if configured)
+node tools/mpcfill.mjs --size 180  # one-off size override (must be a configured size)
+node tools/mpcfill.mjs --refresh   # force-refresh MPC caches, then write cube/mpcfill.txt
 node tools/gallery.mjs          # build cube/gallery.html (open in a browser)
-node tools/selftest.mjs         # run rule/grouping self-checks
+node tools/selftest.mjs         # run rule/grouping/MPC self-checks
 
 make refresh                    # same as node tools/refresh.mjs
 make check                      # same as node tools/check.mjs
@@ -58,6 +67,8 @@ make plan                       # same as node tools/plan.mjs
 make plan-write                 # same as node tools/plan.mjs --write
 make why CARD="<card>"          # same as node tools/why.mjs "<card>"
 make gallery                    # same as node tools/gallery.mjs
+make mpcfill                    # same as node tools/mpcfill.mjs
+make mpc-refresh                # same as node tools/mpcfill.mjs --refresh
 make selftest                   # same as node tools/selftest.mjs
 ```
 
@@ -65,6 +76,28 @@ make selftest                   # same as node tools/selftest.mjs
 - **Challenge a card**: add an entry to `config/overrides.json` using `include` (waive rule rejection for it; it still ranks by popularity) or `exclude` (never add/propose it again), always with a reason.
 - **Change a hard rule**: update the rule in `cube/primer.md` and the matching detector in `tools/rules.mjs` (add an override for a one-off exception). Hard rules reject only what a card creates/needs, direct land destruction, or active search/shuffle; inert mentions become advisory warnings (`WARNING_DEFS`) instead of blocks. Detection uses Scryfall keywords, layout/type/pips, existing Tagger tag groups (`TAG_SIGNAL_GROUPS`: explicit `slugs` for exact rule categories and hierarchy-expanded `roots` where safe), and minimal oracle-text checks on `rulesText(card)` (reminder text and the card's own name stripped). Prefer a keyword or tag when one already covers the wording: if an existing tag is merely missing on an obvious card, add that tag on Scryfall Tagger and refresh; only add a text pattern when no existing tag fits, otherwise leave the card legal and add an `exclude` override. To exclude a card on a guiding principle or warning, add an `exclude` override instead.
 - **Refresh staple data**: run `node tools/refresh.mjs`. It uses public exports and rebuilds the compact cache files; the raw downloads are kept in `.cache/raw/` and only re-downloaded when the upstream version changes (delete a file there or its entry in `meta.json` to force a re-download).
+
+## Print profile (MPC Autofill)
+
+`config/config.json` may carry an optional `printProfile` block. Without it, `mpcfill.mjs` keeps the plain export (all mainboard names + station names); with it, the mainboard is filtered to one MPC contributor's images and each line carries an `@imageID`:
+
+```json
+"printProfile": {
+  "source": "WillieTanner",
+  "size": 360,
+  "minDPI": 800,
+  "language": "EN",
+  "variantPreference": ["^$", "^a$", "^b$"],
+  "stationOverrides": { "basics": "Chilli_Axe", "duals": "Pozzum" }
+}
+```
+
+- `source` (required) is the MPC Autofill contributor/source for mainboard cards. `size` (required) selects one of the configured `sizes`; `--size` overrides it for one export. `minDPI` defaults to 800 and `language` to `EN`.
+- Coverage is exact: a card needs an English image at or above `minDPI` from the source. Uncovered cards are excluded and replaced by the next-best covered cards from the full list using the same prefix-cumulative band planner and structure bounds; conflicts abort the export rather than distorting the cube. The canonical cube CSV is untouched.
+- `variantPreference` is an ordered list of regexes matched against a variant's trailing parenthetical suffix (e.g. `a` in `Faerie Guidemother (a)`; `^$` is the unsuffixed image). If omitted, the deterministic heuristic prefers unsuffixed, then suffixes `a`…`z`, then natural lexicographic order, then image ID. `config/print-overrides.json` can override individual cards by suffix/regex or an explicit MPC image ID; it applies before the global patterns.
+- `stationOverrides` is group-level only (`basics` / `duals`), each naming a source; all cards in the group must resolve under the same DPI/language/variant rules or export fails. Unconfigured groups (and cardbacks) remain plain names, so MPC Autofill picks them in the UI.
+- MPC exposes no bulk card dump; `mpcfill.mjs` fetches the needed names through the public API (`/2/editorSearch/` + `/2/cards/`) and caches the result in `.cache/mpc/`. Gallery uses the cached source data; `make mpc-refresh` refreshes source caches and the all-contributor coverage ranking. When a line uses `@imageID`, the source must still be enabled with compatible search filters in MPC Autofill's UI.
+- Names containing `//` are canonicalized because MPC treats `//` as the front/back separator: Adventures use the front face only, Split cards use a space (`Fire // Ice` -> `Fire Ice`).
 
 ## Card ratings (gallery)
 
@@ -74,9 +107,10 @@ Every library card in `cube/gallery.html` shows the three ratings, any per-card 
 - **Power** — Cube Cobra Elo from `export/simpleCardDict.json`, shown raw (1200 baseline, 1300 typical staple, 1500+ strong).
 - **Sets** — number of distinct paper English sets the card was printed in (Scryfall `default_cards`), promo sets not counted separately from their set, shown raw.
 
-The gallery has four top-level tabs:
+The gallery has four top-level tabs, plus a **Print profile** tab when `printProfile` is configured:
 
 - **Mainboard** — all library cards grouped by color category, type and mana value, with a checkbox per slice (1–180, 181–360, 361–540). Checking the slices of a cube size shows that size; any single slice or combination can be isolated. A second checkbox row filters by warning kind (mentions of tokens/counters/etc., land card outside battlefield) and by Power outlier; checked filters are OR-matched and persist in the URL hash. The `Stats` sub-tab shows the same audit summary and grouped advisory warnings as `check.mjs`, plus `plan.mjs` status; warnings link to the matching card or color filter where possible.
 - **Missed** — every hard-rule-blocked nonland staple that outranks the weakest selected card in the largest cube, showing its active rule flags, filterable by color category and by rule (checkbox per rule group such as Setup or §1; cards matching several rules appear under each). Lands are never in a Battle Box and are filtered out. Excluded cards keep their ranked slot and are marked excluded.
 - **Overrides** — every card with an entry in `config/overrides.json`, shown as a card with its override badges, reason and live status (for excluded cards, whether they would rank into the largest cube or Missed). `include` overrides also appear marked on Mainboard when selected.
 - **Lands** — the 10 fixed station entries (5 basics and 5 duals), kept outside Mainboard so they never count toward its stats.
+- **Print profile** — profile summary, status filters (All / Included / Replacements / Excluded–missed), exact printed mainboard list, missed/uncovered cards with reasons and replacement mapping, and the contributor coverage ranking (180/360/540 + stations) cached by `make mpc-refresh`. In this tab only, covered cards show the selected contributor's MPC image (with Scryfall fallback) and card details list all contributor variants with the chosen one marked; other tabs keep the canonical Scryfall images.

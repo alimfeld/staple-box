@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { classify, themeTags, stripReminder, TAG_SIGNAL_GROUPS, S1_REASONS } from './rules.mjs';
 import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity, cubeIncludedInPopularity, normalizeGuildKey, normalizeTripleKey, percentBounds, sliceBands, structureChecks, sliceTagOf } from './lib.mjs';
+import { mpcNorm, parseVariantName, queryNameForRow, chooseVariant, isMpcImageId, sortVariants } from './mpc-lib.mjs';
 
 const card = (x, extra = {}) => ({ o: 'x', n: 'X', m: '{1}', v: 1, t: 'Instant', x, k: [], l: 'normal', c: [], i: [], ...extra });
 const ids = (c, signals = []) => classify(c, signals).flags.map((f) => f.id);
@@ -406,5 +407,56 @@ assert.equal(excluded.waived.length, 0);
 const statsStub = { counts: { a: 100, b: 200, c: 100, d: 100 } };
 const cardsStub = [{ o: 'a', n: 'Alpha', elo: 1200 }, { o: 'b', n: 'Beta', elo: 1100 }, { o: 'c', n: 'Gamma', elo: 1300 }, { o: 'd', n: 'Delta', elo: 1200 }];
 assert.deepEqual([...cardsStub].sort((x, y) => comparePopularity(x, y, statsStub)).map((c) => c.n), ['Beta', 'Gamma', 'Alpha', 'Delta']);
+
+
+// MPC query names, variant parsing, and variant selection.
+assert.deepEqual(parseVariantName('Faerie Guidemother (a)'), { base: 'Faerie Guidemother', suffix: 'a' });
+assert.deepEqual(parseVariantName('Fire & Ice (Borderless Dan Scott)'), { base: 'Fire & Ice', suffix: 'Borderless Dan Scott' });
+assert.deepEqual(parseVariantName('Sol Ring'), { base: 'Sol Ring', suffix: '' });
+assert.deepEqual(parseVariantName('Card (a) (Foil)'), { base: 'Card', suffix: 'a Foil' });
+assert.equal(mpcNorm('Faerie Guidemother'), 'faerie guidemother');
+assert.equal(mpcNorm("Lim-Dûl's Vault"), 'lim-dûls vault');
+assert.equal(queryNameForRow({ name: 'Faerie Guidemother // Gift of the Fae' }, { l: 'adventure' }), 'Faerie Guidemother');
+assert.equal(queryNameForRow({ name: 'Fire // Ice' }, { l: 'split' }), 'Fire Ice');
+assert.equal(queryNameForRow({ name: 'Sol Ring' }, { l: 'normal' }), 'Sol Ring');
+assert.ok(isMpcImageId('1ffFnnvFolMfefsnsucH0n-CTpbcAiK8y'));
+assert.ok(!isMpcImageId('a'));
+assert.ok(!isMpcImageId('Borderless Dan Scott'));
+
+const idPlain = 'id-plain-1234567890123456';
+const idA = 'id-a-12345678901234567890';
+const idB = 'id-b-12345678901234567890';
+const idMis = 'id-mis-1234567890123456789';
+const variantImgs = [
+  { id: idB, suffix: 'b' },
+  { id: idPlain, suffix: '' },
+  { id: idA, suffix: 'a' },
+  { id: idMis, suffix: 'misprint' },
+];
+assert.deepEqual(sortVariants(variantImgs).map((x) => x.id), [idPlain, idA, idB, idMis]);
+assert.equal(chooseVariant(variantImgs, {}).id, idPlain);
+assert.equal(chooseVariant(variantImgs, { patterns: ['^a$'] }).id, idA);
+assert.equal(chooseVariant(variantImgs, { patterns: ['^z$'] }).id, idPlain);
+assert.equal(chooseVariant(variantImgs, { override: 'b' }).id, idB);
+assert.equal(chooseVariant(variantImgs, { override: '^b$' }).id, idB);
+assert.equal(chooseVariant(variantImgs, { override: 'mis' }).id, idMis);
+assert.equal(chooseVariant(variantImgs, { override: '' }).id, idPlain);
+assert.equal(chooseVariant(variantImgs, { override: idA }).id, idA);
+assert.equal(chooseVariant(variantImgs, { override: 'nope' }), null);
+
+const profileCfg = {
+  ...cfg,
+  printProfile: {
+    source: 'WillieTanner', size: 180, minDPI: 800, language: 'EN',
+    variantPreference: ['^$', '^a$', '^b$'], stationOverrides: { basics: 'Chilli_Axe', duals: 'Pozzum' },
+  },
+};
+assert.deepEqual(validateConfig(profileCfg), []);
+assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, source: '' } }).length);
+assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, size: 999 } }).length);
+assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, minDPI: -1 } }).length);
+assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, variantPreference: ['['] } }).length);
+assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, stationOverrides: { lands: 'X' } } }).length);
+assert.ok(validateConfig({ ...profileCfg, printProfile: { ...profileCfg.printProfile, stationOverrides: { basics: '' } } }).length);
 
 console.log('selftest OK');

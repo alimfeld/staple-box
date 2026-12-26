@@ -11,6 +11,8 @@ export const PATHS = {
   primer: `${ROOT}cube/primer.md`,
   config: `${ROOT}config/config.json`,
   overrides: `${ROOT}config/overrides.json`,
+  printOverrides: `${ROOT}config/print-overrides.json`,
+  mpcDir: `${ROOT}.cache/mpc`,
   staple: `${ROOT}.cache/staple-stats.json`,
   cards: `${ROOT}.cache/cards.json`,
   tags: `${ROOT}.cache/tags.json`,
@@ -289,6 +291,29 @@ export function validateConfig(c) {
   if (c.cube && Number.isInteger(c.cube.minCards) && Number.isInteger(c.cube.maxCards) && c.cube.maxCards < c.cube.minCards) errs.push('cube maxCards must be >= minCards');
   if (c.cube && c.cube.minFollowing !== undefined && (!Number.isInteger(c.cube.minFollowing) || c.cube.minFollowing < 0)) errs.push('cube minFollowing must be a non-negative integer');
   if (!c.station || !Array.isArray(c.station.basics) || !Array.isArray(c.station.duals)) errs.push('station basics/duals arrays required');
+  if (c.printProfile !== undefined) {
+    const p = c.printProfile;
+    if (!p || typeof p !== 'object' || Array.isArray(p)) errs.push('printProfile must be an object');
+    else {
+      if (typeof p.source !== 'string' || !p.source.trim()) errs.push('printProfile.source requires a source name');
+      if (!Array.isArray(c.sizes) || !c.sizes.includes(p.size)) errs.push(`printProfile.size must be one of configured sizes (${(c.sizes || []).join(', ')})`);
+      if (p.minDPI !== undefined && (!Number.isInteger(p.minDPI) || p.minDPI < 0)) errs.push('printProfile.minDPI must be a non-negative integer');
+      if (p.language !== undefined && (typeof p.language !== 'string' || !/^[A-Za-z]{2}$/.test(p.language))) errs.push('printProfile.language must be a 2-letter code');
+      if (p.variantPreference !== undefined) {
+        if (!Array.isArray(p.variantPreference) || !p.variantPreference.every((x) => typeof x === 'string')) errs.push('printProfile.variantPreference must be an array of regex strings');
+        else for (const pat of p.variantPreference) {
+          try { new RegExp(pat); } catch { errs.push(`printProfile.variantPreference invalid regex: ${pat}`); }
+        }
+      }
+      if (p.stationOverrides !== undefined) {
+        if (!p.stationOverrides || typeof p.stationOverrides !== 'object' || Array.isArray(p.stationOverrides)) errs.push('printProfile.stationOverrides must be an object');
+        else for (const [k, v] of Object.entries(p.stationOverrides)) {
+          if (!['basics', 'duals'].includes(k)) errs.push(`printProfile.stationOverrides invalid key: ${k}`);
+          else if (typeof v !== 'string' || !v.trim()) errs.push(`printProfile.stationOverrides.${k} requires a source name`);
+        }
+      }
+    }
+  }
   return errs;
 }
 
@@ -376,6 +401,18 @@ export function groupLabel(g) {
   if (g === 'C') return 'colorless';
   if (g.startsWith('M:') || g.startsWith('X:')) return `multicolor ${g.slice(2)}`;
   return g;
+}
+
+export function loadPrintOverrides() {
+  if (!existsSync(PATHS.printOverrides)) return new Map();
+  const raw = readJson(PATHS.printOverrides);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('config/print-overrides.json must be a JSON object mapping card name to suffix or image ID');
+  const out = new Map();
+  for (const [card, val] of Object.entries(raw)) {
+    if (typeof val !== 'string' || !val.trim()) throw new Error(`config/print-overrides.json: ${card} requires a non-empty suffix or image ID string`);
+    out.set(norm(card), val.trim());
+  }
+  return out;
 }
 
 export function loadOverrides() {

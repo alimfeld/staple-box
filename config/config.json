@@ -58,5 +58,15 @@
       "Shivan Oasis",
       "Elfhame Palace"
     ]
+  },
+  "printProfile": {
+    "source": "WillieTanner",
+    "size": 360,
+    "minDPI": 800,
+    "language": "EN",
+    "stationOverrides": {
+      "basics": "Chilli_Axe",
+      "duals": "Pozzum"
+    }
   }
 }

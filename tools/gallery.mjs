@@ -8,17 +8,41 @@ import {
 } from './lib.mjs';
 import { cardType, S1_REASONS, WARNING_DEFS } from './rules.mjs';
 import { runAudit, summarizeCards } from './audit.mjs';
+import { resolvePrintProfile, profileCardView, stationCardView } from './mpc-profile.mjs';
+import { readCoverage } from './mpc-data.mjs';
 
 const out = process.argv[2] || `${ROOT}cube/gallery.html`;
 const { rows } = readCsv();
 const cache = loadCache();
 const overrides = loadOverrides();
 const config = loadConfig();
+const profileConfigured = !!config.printProfile;
+
+let resolvedPrint = null;
+let printProfileError = null;
+if (profileConfigured) {
+  try {
+    resolvedPrint = await resolvePrintProfile({ config, cache, rows });
+  } catch (e) {
+    printProfileError = e.message;
+  }
+}
+const printData = resolvedPrint?.data || null;
+let printCoverage = null;
+let coverageNote = null;
+if (printData) {
+  const p = config.printProfile;
+  const minDPI = p.minDPI ?? 800;
+  const language = String(p.language ?? 'EN').toUpperCase();
+  const cacheCov = readCoverage({ context: resolvedPrint.context, sizes: config.sizes, minDPI, language });
+  if (cacheCov) printCoverage = cacheCov;
+  else coverageNote = 'No contributor coverage cache for this profile/cube — run make mpc-refresh.';
+}
 
 const WUBRG = ['W', 'U', 'B', 'R', 'G'];
 const MANA_COLORS = { W: '#d8c56e', U: '#4a90e2', B: '#6e6e8a', R: '#e05a4a', G: '#4a9e5c', M: '#b08bd0', C: '#9aa0a6' };
 const CARD_CATEGORIES = CATEGORIES;
-const TABS = ['Mainboard', 'Missed', 'Overrides', 'Lands'];
+const TABS = profileConfigured ? ['Mainboard', 'Missed', 'Overrides', 'Lands', 'Print profile'] : ['Mainboard', 'Missed', 'Overrides', 'Lands'];
 const STATS_SUB = 'Stats';
 const bands = sliceBands(config.sizes);
 const bandByTag = new Map(bands.map((b, i) => [b.tag, { ...b, index: i, label: `${b.start}–${b.end}` }]));
@@ -85,6 +109,7 @@ function rowDisplay(r, info) {
   const num = (r['Collector Number'] || '').trim();
   const tag = sliceTagOf(r, bands);
   const band = tag ? bandByTag.get(tag) : null;
+  const sfImage = scryfallImage(set, num);
   return {
     name: r.name,
     slice: tag,
@@ -96,7 +121,8 @@ function rowDisplay(r, info) {
     type,
     rarity: r.Rarity || '',
     print: set && num ? `${set} ${num}` : '',
-    image: scryfallImage(set, num),
+    image: sfImage,
+    scryfallImage: sfImage,
     details: detailsOf(cached),
     ratings: info?.ratings || null,
     flags: info?.flags || [],
@@ -137,6 +163,19 @@ const cards = mainRows.map((r) => {
   return rowDisplay(r, cached ? cardInfo(cached) : null);
 });
 const stationCards = stationRows.map((r) => rowDisplay(r, null));
+
+if (printData) {
+  for (const c of cards) {
+    const prof = printData.cardProfiles.get(norm(c.name));
+    if (!prof) continue;
+    c.profile = profileCardView(prof);
+  }
+  for (const c of stationCards) {
+    const prof = printData.stationProfiles.get(norm(c.name));
+    if (!prof) continue;
+    c.profile = stationCardView(prof);
+  }
+}
 
 // Candidate pool: paper-printed cached cards, excluding fixed station entries.
 // Mainboard cards stay in the ranking lists so excluded-card placement is measured against the full pool.
@@ -288,6 +327,12 @@ const html = `<!doctype html>
   .flag.active { border-color: #c0392b; color: #e74c3c; }
   .flag.waived { border-color: #27ae60; color: #2ecc71; }
   .flag.override { border-color: #d35400; color: #e67e22; }
+  .flag.profile { border-color: var(--accent); color: var(--accent); }
+  .variant-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .variant { display: flex; flex-direction: column; gap: 3px; width: 92px; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 4px; font-size: 11px; }
+  .variant.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .variant img { width: 100%; aspect-ratio: 488 / 680; object-fit: cover; border-radius: 3px; background: var(--line); }
+  .variant-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .flag.warning { border-color: var(--warn); color: var(--warn); }
   .flag.outlier { border-color: #c0392b; color: #e74c3c; }
   .miss { padding: 12px; color: var(--muted); }
@@ -376,6 +421,28 @@ const STATION = ${json(stationCards)};
 const MISSED = ${json(missedCards)};
 const OVERRIDE_CARDS = ${json(overrideCards)};
 const STATS = ${json(stats)};
+const PRINT_PROFILE = ${json(printData ? {
+  source: printData.source,
+  size: printData.size,
+  minDPI: printData.minDPI,
+  language: printData.language,
+  variantPreference: printData.variantPreference,
+  stationOverrides: printData.stationOverrides,
+  errors: printData.errors,
+  selectedCount: printData.selectedKeys.length,
+  missed: printData.missed,
+  replacements: printData.replacements,
+} : null)};
+const PRINT_COVERAGE = ${json(printCoverage ? {
+  generatedAt: printCoverage.generatedAt,
+  minDPI: printCoverage.minDPI,
+  language: printCoverage.language,
+  sizes: printCoverage.sizes,
+  rows: printCoverage.rows,
+} : null)};
+const PRINT_PROFILE_ERROR = ${json(printProfileError)};
+const PRINT_COVERAGE_NOTE = ${json(coverageNote)};
+const PRINT_PROFILE_CONFIGURED = ${json(profileConfigured)};
 const CATEGORIES = ${json(CATEGORIES)};
 const CARD_CATEGORIES = ${json(CARD_CATEGORIES)};
 const CARD_TYPES = ${json(CARD_TYPES)};
@@ -412,10 +479,12 @@ for (const m of BAR_METRICS) {
   const vals = CARDS.map((c) => c.ratings && c.ratings[m.key]).filter((v) => typeof v === 'number');
   BAR_RANGE[m.key] = [Math.min(...vals), Math.max(...vals)];
 }
+const PROFILE_SUB = ['All', 'Included', 'Replacements', 'Excluded / missed'];
 const state = {
   tab: 'Mainboard',
   mainSub: 'All',
   missedSub: 'All',
+  profileSub: 'All',
   slices: new Set(SLICES.map((s) => s.tag)),
   warnFilters: new Set(),
   missedRules: new Set(MISSED_RULES),
@@ -430,6 +499,7 @@ const state = {
   if (TABS.includes(tab)) state.tab = tab;
   if (subs.includes(p.get('mainSub'))) state.mainSub = p.get('mainSub');
   if (subs.includes(p.get('missedSub'))) state.missedSub = p.get('missedSub');
+  if (PROFILE_SUB.includes(p.get('profileSub'))) state.profileSub = p.get('profileSub');
   const slices = list('slices');
   if (slices) state.slices = new Set(SLICES.map((x) => x.tag).filter((t) => slices.includes(t)));
   const rules = list('missedRules');
@@ -496,7 +566,16 @@ function tabCount(id) {
   if (id === 'Mainboard') return CARDS.filter((c) => state.slices.has(c.slice) && textMatch(c) && warnMatch(c)).length;
   if (id === 'Missed') return MISSED.filter((c) => missedMatch(c) && textMatch(c)).length;
   if (id === 'Lands') return STATION.filter(textMatch).length;
+  if (id === 'Print profile') return PRINT_PROFILE ? PRINT_PROFILE.selectedCount : 0;
   return OVERRIDE_CARDS.filter(textMatch).length;
+}
+
+function profileBadgeLabel(p) {
+  if (!p || !p.status) return null;
+  if (p.status === 'printed') return 'print: included';
+  if (p.status === 'replacement') return 'print: replacement';
+  if (p.status === 'missed') return 'print: missed';
+  return null;
 }
 
 function renderTabs() {
@@ -924,23 +1003,28 @@ function renderRatings(c) {
   return bars;
 }
 
-function renderCard(c, grid, list, index) {
+function renderCard(c, grid, list, index, useProxy = false) {
   const excluded = (c.overrides || []).some((o) => o.action === 'exclude') || (c.overrideRows || []).some((o) => o.action === 'exclude');
   const card = el('article', 'card' + (excluded ? ' excluded' : ''));
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', 'Open details for ' + c.name);
-  card.onclick = () => openCard(list, index);
+  card.onclick = () => openCard(list, index, useProxy);
   card.onkeydown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(list, index); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(list, index, useProxy); }
   };
   if (c.ruleRow) card.appendChild(renderRuleRow(c.active || []));
-  if (c.image) {
+  const src = useProxy && c.profile?.image ? c.profile.image : c.image;
+  const canFallback = !!(useProxy && c.profile?.image && c.scryfallImage);
+  if (src) {
     const img = el('img');
     img.loading = 'lazy';
     img.alt = c.name;
-    img.src = c.image;
-    img.onerror = () => { img.replaceWith(el('div', 'miss', 'No image')); };
+    img.src = src;
+    img.onerror = () => {
+      if (canFallback && !img.dataset.fallback) { img.dataset.fallback = '1'; img.src = c.scryfallImage; }
+      else img.replaceWith(el('div', 'miss', 'No image'));
+    };
     card.appendChild(img);
   } else {
     card.appendChild(el('div', 'miss', 'No image'));
@@ -949,6 +1033,10 @@ function renderCard(c, grid, list, index) {
   meta.appendChild(el('div', 'name', c.name));
   meta.appendChild(el('div', 'sub', 'MV ' + c.cmc + ' · ' + (c.color || '—') + (c.print ? ' · ' + c.print : '') + (c.rarity ? ' · ' + c.rarity : '') + (c.sliceLabel ? ' · slice ' + c.sliceLabel : '')));
   meta.appendChild(el('div', 'sub', c.type));
+  if (c.profile) {
+    if (c.profile.status === 'missed' && c.profile.replacedBy) meta.appendChild(el('div', 'sub', 'Replaced by ' + c.profile.replacedBy));
+    if (c.profile.status === 'replacement' && c.profile.replaces) meta.appendChild(el('div', 'sub', 'Replaces ' + c.profile.replaces));
+  }
   const bars = renderRatings(c);
   if (bars) meta.appendChild(bars);
   if (c.flags && c.flags.length) {
@@ -989,6 +1077,20 @@ function renderCard(c, grid, list, index) {
     }
     meta.appendChild(details);
   }
+  if (c.profile) {
+    const label = profileBadgeLabel(c.profile);
+    if (label) {
+      const flags = el('div', 'flags');
+      const badge = el('span', 'flag profile', label);
+      badge.title = c.profile.reason || (c.profile.status === 'replacement' && c.profile.replaces ? 'Replaces ' + c.profile.replaces : c.profile.status === 'printed' ? 'Included in the print list' : '');
+      flags.appendChild(badge);
+      if (c.profile.override) {
+        const ob = el('span', 'flag override', 'variant override: ' + c.profile.override);
+        flags.appendChild(ob);
+      }
+      meta.appendChild(flags);
+    }
+  }
   card.appendChild(meta);
   grid.appendChild(card);
 }
@@ -1005,9 +1107,117 @@ function renderOverrides() {
   root.appendChild(sec);
 }
 
+function renderPrintProfile() {
+  const sec = el('section');
+  if (PRINT_PROFILE_ERROR) {
+    sec.appendChild(el('h2', null, 'Print profile'));
+    sec.appendChild(el('div', 'error-text', 'Print profile error: ' + PRINT_PROFILE_ERROR));
+    root.appendChild(sec);
+    return;
+  }
+  if (!PRINT_PROFILE) {
+    sec.appendChild(el('h2', null, 'Print profile'));
+    sec.appendChild(el('div', 'empty', 'No print profile configured.'));
+    root.appendChild(sec);
+    return;
+  }
+  const statusMatch = (c, item) => {
+    const st = c.profile?.status;
+    if (item === 'All') return ['printed', 'replacement', 'missed'].includes(st);
+    if (item === 'Included') return st === 'printed';
+    if (item === 'Replacements') return st === 'replacement';
+    if (item === 'Excluded / missed') return st === 'missed';
+    return false;
+  };
+  const bar = el('div', 'subfilters');
+  makeSubnav(bar, PROFILE_SUB, state.profileSub, (item) =>
+    CARDS.filter((c) => statusMatch(c, item) && textMatch(c)).length,
+    (item) => { state.profileSub = item; render(); });
+  root.appendChild(bar);
+  sec.appendChild(el('h2', null, 'Print profile — ' + PRINT_PROFILE.source + ' @ ' + PRINT_PROFILE.size));
+  const stationNote = ['basics', 'duals']
+    .map((g) => g + ': ' + (PRINT_PROFILE.stationOverrides?.[g] || 'plain name'))
+    .join(' · ');
+  sec.appendChild(el('div', 'caption',
+    'DPI ≥ ' + PRINT_PROFILE.minDPI + ' · language ' + PRINT_PROFILE.language +
+    ' · variants: ' + (PRINT_PROFILE.variantPreference?.length ? PRINT_PROFILE.variantPreference.join(', ') : 'heuristic (unsuffixed → a..z → image ID)') +
+    ' · stations: ' + stationNote));
+  if (PRINT_PROFILE.errors?.length) {
+    const ul = el('ul');
+    for (const e of PRINT_PROFILE.errors) ul.appendChild(el('li', 'error-text', e));
+    sec.appendChild(ul);
+  }
+  const kpis = el('div', 'kpi-grid');
+  const kpi = (label, value, cls) => {
+    const n = el('div', 'kpi' + (cls ? ' ' + cls : ''));
+    n.appendChild(el('div', 'kpi-val', String(value)));
+    n.appendChild(el('div', 'kpi-label', label));
+    kpis.appendChild(n);
+  };
+  kpi('Printed mainboard', PRINT_PROFILE.selectedCount);
+  kpi('Missed / uncovered', PRINT_PROFILE.missed.length, PRINT_PROFILE.missed.length ? 'warn' : '');
+  kpi('Replacements', PRINT_PROFILE.replacements.length);
+  kpi('Stations', STATION.length);
+  sec.appendChild(kpis);
+
+  const sub = state.profileSub;
+  const printed = CARDS.filter((c) => ['printed', 'replacement'].includes(c.profile?.status) && statusMatch(c, sub) && textMatch(c));
+  const missed = CARDS.filter((c) => c.profile?.status === 'missed' && statusMatch(c, sub) && textMatch(c));
+  if (sub !== 'Excluded / missed') {
+    const heading = sub === 'All' ? 'Print list' : sub === 'Included' ? 'Included cards' : 'Replacement cards';
+    sec.appendChild(el('h3', null, heading + ' — ' + printed.length));
+    if (!printed.length) sec.appendChild(el('div', 'empty', 'No cards match.'));
+    else {
+      const grid = el('div', 'grid');
+      for (const c of printed) renderCard(c, grid, printed, printed.indexOf(c), true);
+      sec.appendChild(grid);
+    }
+  }
+  if (sub === 'All' || sub === 'Excluded / missed') {
+    sec.appendChild(el('h3', null, 'Missed / excluded cards — ' + missed.length));
+    if (!missed.length) sec.appendChild(el('div', 'empty', 'No missed cards.'));
+    else {
+      const grid = el('div', 'grid');
+      for (const c of missed) renderCard(c, grid, missed, missed.indexOf(c), true);
+      sec.appendChild(grid);
+    }
+  }
+
+  sec.appendChild(el('h3', null, 'Contributor coverage ranking'));
+  if (PRINT_COVERAGE) {
+    sec.appendChild(el('div', 'caption',
+      'Covered mainboard cards per cube size · stations out of ' + STATION.length + ' · ' + PRINT_COVERAGE.language + ' · ≥' +
+      PRINT_COVERAGE.minDPI + ' DPI · computed ' + PRINT_COVERAGE.generatedAt));
+    const rows = [...PRINT_COVERAGE.rows].sort((a, b) =>
+      (b.covs?.[b.covs.length - 1] ?? 0) - (a.covs?.[a.covs.length - 1] ?? 0) ||
+      (b.covs?.[b.covs.length - 2] ?? 0) - (a.covs?.[a.covs.length - 2] ?? 0) ||
+      a.name.localeCompare(b.name));
+    const table = el('table', 'themes-table');
+    const thead = el('thead');
+    const hr = el('tr');
+    for (const h of ['Source', ...PRINT_COVERAGE.sizes.map((sz) => String(sz)), 'Stations']) hr.appendChild(el('th', null, h));
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    const tbody = el('tbody');
+    for (const r of rows) {
+      const tr = el('tr');
+      if (r.name === PRINT_PROFILE.source) tr.style.fontWeight = '600';
+      tr.appendChild(el('td', null, r.name));
+      for (const n of r.covs || []) tr.appendChild(el('td', null, String(n)));
+      tr.appendChild(el('td', null, String(r.stations ?? 0)));
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    sec.appendChild(table);
+  } else {
+    sec.appendChild(el('div', 'empty', PRINT_COVERAGE_NOTE || 'Coverage cache missing — run make mpc-refresh.'));
+  }
+  root.appendChild(sec);
+}
+
 function saveState() {
   const p = new URLSearchParams({
-    tab: state.tab, mainSub: state.mainSub, missedSub: state.missedSub,
+    tab: state.tab, mainSub: state.mainSub, missedSub: state.missedSub, profileSub: state.profileSub,
     slices: [...state.slices].join(','), warn: [...state.warnFilters].join(','),
     missedRules: [...state.missedRules].join(','),
     missedS1: [...state.missedS1].join(','), q: state.q,
@@ -1023,6 +1233,7 @@ const dialogPrev = document.getElementById('dialog-prev');
 const dialogNext = document.getElementById('dialog-next');
 let dialogList = [];
 let dialogIndex = 0;
+let dialogUseProxy = false;
 
 function renderDialog() {
   const c = dialogList[dialogIndex];
@@ -1032,11 +1243,16 @@ function renderDialog() {
   dialogNext.disabled = dialogList.length < 2 || dialogIndex === dialogList.length - 1;
   dialogBody.textContent = '';
   const imgWrap = el('div', 'dialog-image');
-  if (c.image) {
+  const imageSrc = dialogUseProxy && c.profile?.image ? c.profile.image : c.image;
+  if (imageSrc) {
     const img = el('img');
     img.alt = c.name;
-    img.src = c.image.replace(/version=normal\b/, 'version=large');
-    img.onerror = () => { img.replaceWith(el('div', 'miss', 'No image')); };
+    img.src = imageSrc.replace(/version=normal\b/, 'version=large');
+    const largeFallback = dialogUseProxy && c.profile?.image && c.scryfallImage ? c.scryfallImage.replace(/version=normal\b/, 'version=large') : '';
+    img.onerror = () => {
+      if (largeFallback && !img.dataset.fallback) { img.dataset.fallback = '1'; img.src = largeFallback; }
+      else img.replaceWith(el('div', 'miss', 'No image'));
+    };
     imgWrap.appendChild(img);
   } else {
     imgWrap.appendChild(el('div', 'miss', 'No image'));
@@ -1079,7 +1295,37 @@ function renderDialog() {
   addKv('Print', c.print);
   addKv('Artist', d?.artist);
   if (c.sliceLabel) addKv('Slice', c.sliceLabel);
+  if (c.profile) {
+    if (c.profile.source) addKv('MPC source', c.profile.source);
+    if (c.profile.variant != null && c.profile.variant !== undefined) addKv('MPC variant', c.profile.variant || '(unsuffixed)');
+    if (c.profile.imageId) addKv('MPC image ID', c.profile.imageId);
+    if (c.profile.dpi) addKv('MPC DPI', c.profile.dpi);
+    if (c.profile.reason) addKv('Print status', (c.profile.status || '') + ': ' + c.profile.reason);
+    if (c.profile.replaces) addKv('Replaces', c.profile.replaces);
+    if (c.profile.replacedBy) addKv('Replaced by', c.profile.replacedBy);
+    if (c.profile.override) addKv('Print override', c.profile.override);
+  }
   info.appendChild(kv);
+
+  if (dialogUseProxy && c.profile && c.profile.variants && c.profile.variants.length) {
+    info.appendChild(el('div', 'sub', 'MPC variants — ' + (c.profile.source || 'selected source')));
+    const wrap = el('div', 'variant-list');
+    for (const v of c.profile.variants) {
+      const a = el('a', 'variant' + (v.chosen ? ' chosen' : ''));
+      a.href = v.image;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const img = el('img');
+      img.loading = 'lazy';
+      img.alt = (c.profile.source || '') + ' ' + (v.suffix || '(unsuffixed)');
+      img.src = v.image;
+      a.appendChild(img);
+      a.appendChild(el('span', 'variant-label', (v.suffix || '(unsuffixed)') + (v.chosen ? ' ✓' : '')));
+      a.title = (v.suffix || '(unsuffixed)') + (v.chosen ? ' (selected)' : '') + ' · ' + v.dpi + ' DPI' + (v.tags?.length ? ' · ' + v.tags.join(', ') : '');
+      wrap.appendChild(a);
+    }
+    info.appendChild(wrap);
+  }
 
   if (d?.tags?.length) {
     info.appendChild(el('div', 'sub', 'Scryfall tags (' + d.tags.length + ')'));
@@ -1129,10 +1375,11 @@ function renderDialog() {
   dialogBody.appendChild(info);
 }
 
-function openCard(list, index) {
+function openCard(list, index, useProxy = false) {
   if (!list || !list.length) return;
   dialogList = list;
   dialogIndex = ((index % list.length) + list.length) % list.length;
+  dialogUseProxy = useProxy;
   renderDialog();
   if (!dialog.open) dialog.showModal();
 }
@@ -1161,6 +1408,7 @@ function render() {
   if (state.tab === 'Mainboard') { renderMainboard(); return; }
   if (state.tab === 'Missed') { renderMissed(); return; }
   if (state.tab === 'Lands') { renderLands(); return; }
+  if (state.tab === 'Print profile') { renderPrintProfile(); return; }
   renderOverrides();
 }
 
