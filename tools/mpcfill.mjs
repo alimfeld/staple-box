@@ -56,7 +56,11 @@ if (profile?.errors?.length) {
 }
 
 const selectedKeys = profile ? new Set(profile.selectedKeys) : null;
-const main = mainboardRows(rows).filter((r) => !selectedKeys || selectedKeys.has(norm(r.name))).slice().sort(cmp);
+const selectedMain = mainboardRows(rows).filter((r) => !selectedKeys || selectedKeys.has(norm(r.name))).slice().sort(cmp);
+const statusOf = (r) => profile?.cardProfiles.get(norm(r.name))?.status;
+const main = profile
+  ? [...selectedMain.filter((r) => statusOf(r) !== 'replacement'), ...selectedMain.filter((r) => statusOf(r) === 'replacement')]
+  : selectedMain;
 const station = rows.filter((r) => r.board !== 'mainboard');
 
 function line(r, n) {

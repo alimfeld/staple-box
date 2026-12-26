@@ -474,6 +474,12 @@ function subgroupRank(category, subgroup) {
   const i = CARD_TYPES.indexOf(subgroup);
   return i >= 0 ? i : 50;
 }
+function compareMainboard(a, b) {
+  return CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
+    subgroupRank(a.category, a.subgroup) - subgroupRank(b.category, b.subgroup) ||
+    a.subgroup.localeCompare(b.subgroup) ||
+    a.cmc - b.cmc || a.name.localeCompare(b.name);
+}
 const BAR_METRICS = [
   { key: 'staple', label: 'Staple', fmt: (v) => v.toFixed(2) + '%' },
   { key: 'elo', label: 'Power', fmt: (v) => String(v) },
@@ -706,11 +712,7 @@ function renderMainboard() {
   }
   root.appendChild(bar);
   if (sub === STATS_SUB) { renderStats(); return; }
-  const list = CARDS.filter((c) => state.slices.has(c.slice) && (sub === 'All' || c.category === sub) && textMatch(c) && warnMatch(c)).slice().sort((a, b) =>
-    CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
-    subgroupRank(a.category, a.subgroup) - subgroupRank(b.category, b.subgroup) ||
-    a.subgroup.localeCompare(b.subgroup) ||
-    a.cmc - b.cmc || a.name.localeCompare(b.name));
+  const list = CARDS.filter((c) => state.slices.has(c.slice) && (sub === 'All' || c.category === sub) && textMatch(c) && warnMatch(c)).slice().sort(compareMainboard);
   if (!list.length) { root.appendChild(el('div', 'empty', 'No cards match.')); return; }
   for (const cat of CATEGORIES) {
     const group = list.filter((c) => c.category === cat);
@@ -1182,14 +1184,19 @@ function renderPrintProfile() {
 
   const sub = state.profileSub;
   const printed = CARDS.filter((c) => ['printed', 'replacement'].includes(c.profile?.status) && statusMatch(c, sub) && textMatch(c));
+  const sortedPrinted = printed.slice().sort(compareMainboard);
+  const orderedPrinted = [
+    ...sortedPrinted.filter((c) => c.profile?.status !== 'replacement'),
+    ...sortedPrinted.filter((c) => c.profile?.status === 'replacement'),
+  ];
   const missed = CARDS.filter((c) => c.profile?.status === 'missed' && statusMatch(c, sub) && textMatch(c));
   if (sub !== 'Excluded / missed') {
     const heading = sub === 'All' ? 'Print list' : sub === 'Included' ? 'Included cards' : sub === 'Fallback' ? 'Fallback cards' : 'Replacement cards';
-    sec.appendChild(el('h3', null, heading + ' — ' + printed.length));
-    if (!printed.length) sec.appendChild(el('div', 'empty', 'No cards match.'));
+    sec.appendChild(el('h3', null, heading + ' — ' + orderedPrinted.length));
+    if (!orderedPrinted.length) sec.appendChild(el('div', 'empty', 'No cards match.'));
     else {
       const grid = el('div', 'grid');
-      for (const c of printed) renderCard(c, grid, printed, printed.indexOf(c), true);
+      for (const c of orderedPrinted) renderCard(c, grid, orderedPrinted, orderedPrinted.indexOf(c), true);
       sec.appendChild(grid);
     }
   }
