@@ -153,17 +153,14 @@
 1x Balmor, Battlemage Captain@1eszEkcSzjaZN9p46ihF_sIF0lNFiHB49
 1x Fire Ice@1pGN_80YCbK7Vy5VvvaP7ApMKEkvtE_UF
 1x Izzet Charm@1mzhSdT6vKNFaQqb81A41aEuG9CGFlskw
-1x Jilt@1hMcjE8kZwRQ96gnONKN8ehPvgWjzkWSu
 1x Electrolyze@1YSdr-NlHlUWKEA4P4yks6gK4rg0sn3Zf
 1x Putrid Leech@1DMs8nvQhjbsAoTd4S6VeqDsW-5sBGVfX
-1x Consume Strength@1hKwWpGX4cPkHRL5CyHW2Xi61bq4MPJTx
 1x Putrefy@1sHic24-RL0OcJS3Vto-1jY8tQMshKvvt
 1x Boros Charm@16DmMN5ieEQhvgb0FvEZT-_w9sxp0pQdF
 1x Lightning Helix@1x3_TBEid_mPUCU1KxuReb0W5bvZXhXn3
 1x Simic Charm@1R_-YAahv0zkqU7CiTXTTSaIfR0ZnN4i8
 1x Shardless Agent@1bWImV0P4ZkPu3XnAVA164uupLTkbOd2p
 1x Mystic Snake@1qLR07dMHZNzuIgbR6BXIYl_48L1h0LWg
-1x Thornscape Apprentice@1f2MPTC1vBGcwb1BahyyNtz-Zad5tPlsO
 1x Naya Charm@1MM_u9lDOne5pM44nboTfJIJq0ryhP1eA
 1x Thornscape Battlemage@1PQzbEgDYwvwXknYJLdoTQwVAh2SkxmyU
 1x Sultai Charm@1kmT4GB_p6fm_XfgUExhjoqDEyseLzX1W
@@ -222,7 +219,6 @@
 1x Syncopate@1YtDWS13StGItm2GVbAFp8UC1mX0NqYUc
 1x Thought Scour@1H52w86HEb2LqDhkSK0HRjw1gcD5nerS6
 1x Censor@1w5LcH3A9rIs9KglxaN33ZmIuOVZfDnjG
-1x Evasive Action@1hJX-D0sZRu3-HhoXUQjh6MAfi0U2D8IQ
 1x Miscalculation@1vafCxm8drcTeU--_AY1Z1t_A4B_Ol6k4
 1x Remove Soul@1UdlayVWFiH9iGkb5Qw3fLAa8T1VkriAY
 1x Run Away Together@1UgnTHR4l9lzflDunHRof6wt74QVZSBqp
@@ -236,6 +232,7 @@
 1x Divination@1zWhnkkRXq2nW8W_nMJB4rddLmGrY9Uzs
 1x Deep Analysis@1kx7qRuaDWf0dbHJXqdM85nGUkWHuqUvX
 1x Treasure Cruise@18tkFL1I6koAQM1pBdBIXfRwEjKHuPzQ5
+1x Curiosity@1PqN60x13hbnOotUnbDcLgGkPbwwPqXcT
 1x Witness Protection@1321c0eY47sCMv5SA5ea3tYn7MU_i8T50
 1x Control Magic@1jIVDiaecoW9cU3BbTh69l9LTJWQ2t4av
 1x Dockside Chef@13D1BNXad21uRy6_Vo5804gC9jV-fPlkf
@@ -336,15 +333,12 @@
 1x Trygon Predator@1b67O1JgrxfEBkLi6tUEaO-L-WrIRaQUF
 1x Colossal Skyturtle@16XpjQuBxNt6Y3SV0BYqOVQ7O0SPT12T_
 1x Bant Charm@1TlIMXk5kPa8EiDIbdl-of2h1ZW-hrhXd
-1x Stormscape Apprentice@1dtPvL9bih_ZgG7DjBwS_4gwgTeW7zeOz
 1x Dromar's Charm@1nUDfTB-jR2P_B3PzOIt6srP8bOS240No
 1x Grixis Charm@1iARW7-cegBsd_ea1e7vl_aShiE8DRai4
-1x Darigaaz's Charm@1g_VmnFIOBritLjnI67u5svEF3EwnQkb6
 1x Woolly Thoctar@19aAu3SLypuPVD2Q8cyp1PDDUdoTZ5FAr
 1x Siege Rhino@1bMkJuvKIXGKInICKERRIcRjwnrtRR11V
 1x Jeskai Charm@1HAUC4F6bKj1XWF9bXG1JTJtsz2gQKGCZ
 1x Mantis Rider@1Zo0D2W9Rq6KvTU9vy0LTuLO5zTzXU9RK
-1x Lightning Angel@1gx7VJt3pEDEC2qAW3ABINXcVXI5ZISeM
 1x Signal Pest@1M5Ntx0r5j7oixQ5J8nyt4upoLeUSS3wl
 1x Peace Strider@10hSOLodw8qt8eW9FvHZLQeLAesqnQ8Iz
 1x Pierce Strider@1GFkV1t1C7_ppUX9IthWW_ErVQiUv1-3H
@@ -352,12 +346,18 @@
 1x Skullclamp@1j2GjNDBsJ4HpiI4w2RhUD4qO_V9BpusD
 1x Mind Stone@19jPjmwIXIm5JMgWMKnhJEWfyzyZU815a
 1x Smuggler's Copter@1zj-J3VPMeOTkZRoBKUUaLuL1zDTQMo4x
-1x Vulshok Morningstar@1sG2qyTezrC639NbZSPZxiWETxOkovUuW
 1x Grafted Wargear@1AES_WCqy6CqJWM7SA4je9KpJx9hfu2F4
 1x Nevinyrral's Disk@1PfllfdR86rPrEqtk5UXxqO00mczPqvdL
 1x Slaughter the Strong@1mmt6uhHInDMi1cJpSKHgGHhdv-KtF_H3
-1x Brazen Borrower@1vRtbJyqexlgy3_IDxE_Nx8do-Zx0_xqT
-1x Crypt Rats@1oxeJwD-EDpzHTjXwEM_HVN6t6eR9DKIt
+1x Shore Up@1ryz0tmlxo4_4zFUsPZbjlPLHIt2dUcMt
+1x Collective Brutality@1pEW0FMcOAzb0BZBkqBqTfz8ny9BP73YX
+1x Supreme Verdict@1Z2RdTJTkPIbdbIxIR1NM7F4K8NeiuOi-
+1x Flamecache Gecko@1lFv3U_GZbbNlEYvuk0CMD2WYhy0bDHbG
+1x Abrupt Decay@1TFNb8CUAG0eLRh6oDF4f3iMy9KxZBrHT
+1x Boros Reckoner@1tKVe-NgUav73h8bAVJz77Bvp6eNTjzVY
+1x Frilled Mystic@1bc1OdEmQQNaWpTfzvtC_lQIDeGUC3ewn
+1x Rhox War Monk@1ZvUtrjnyd27TMibILQXdbg398oRRZFfy
+1x Skyscanner@1LPMEXwv6SlU8SX1LyEVWtUSUp90rYFdQ
 2x Plains@1c6Yzd4NSLaG7zh0J31n1luupwKnLuhqo
 2x Island@1WhdSTh3Tv48wbs8XqcfKLcIoOClClrjr
 2x Swamp@1M0BIq95MVGKboP86yItnyls32jGBU49l

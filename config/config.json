@@ -61,9 +61,6 @@
   },
   "printProfile": {
     "source": "WillieTanner",
-    "fallbackSources": [
-      "Pozzum"
-    ],
     "size": 360,
     "minDPI": 800,
     "language": "EN",

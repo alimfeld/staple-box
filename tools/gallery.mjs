@@ -484,7 +484,7 @@ for (const m of BAR_METRICS) {
   const vals = CARDS.map((c) => c.ratings && c.ratings[m.key]).filter((v) => typeof v === 'number');
   BAR_RANGE[m.key] = [Math.min(...vals), Math.max(...vals)];
 }
-const PROFILE_SUB = ['All', 'Included', 'Fallback', 'Replacements', 'Excluded / missed', STATIONS_SUB, COVERAGE_SUB];
+const PROFILE_SUB = ['All', 'Included', ...(PRINT_PROFILE?.fallbackSources?.length ? ['Fallback'] : []), 'Replacements', 'Excluded / missed', STATIONS_SUB, COVERAGE_SUB];
 const state = {
   tab: 'Mainboard',
   mainSub: 'All',
@@ -1172,7 +1172,9 @@ function renderPrintProfile() {
     kpis.appendChild(n);
   };
   kpi('Printed mainboard', PRINT_PROFILE.selectedCount);
-  kpi('Fallback cards', CARDS.filter((c) => c.profile?.fallback && ['printed', 'replacement'].includes(c.profile?.status)).length);
+  if (PRINT_PROFILE.fallbackSources?.length) {
+    kpi('Fallback cards', CARDS.filter((c) => c.profile?.fallback && ['printed', 'replacement'].includes(c.profile?.status)).length);
+  }
   kpi('Missed / uncovered', PRINT_PROFILE.missed.length, PRINT_PROFILE.missed.length ? 'warn' : '');
   kpi('Replacements', PRINT_PROFILE.replacements.length);
   kpi('Stations', STATION.length);

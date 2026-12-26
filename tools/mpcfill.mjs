@@ -72,6 +72,6 @@ function line(r, n) {
 const out = [...main.map((r) => line(r, 1)), ...station.map((r) => line(r, 2))].join('\n');
 writeFileSync(`${ROOT}cube/mpcfill.txt`, `${out}\n`);
 const fallbackCount = profile ? [...profile.cardProfiles.values()].filter((e) => e.fallback && ['printed', 'replacement'].includes(e.status)).length : 0;
-const profileNote = profile ? ` for ${profile.source} @ ${profile.size} (${profile.missed.length} uncovered/missed, ${profile.replacements.length} replacements, ${fallbackCount} fallbacks)` : '';
+const profileNote = profile ? ` for ${profile.source} @ ${profile.size} (${profile.missed.length} uncovered/missed, ${profile.replacements.length} replacements${profile.fallbackSources?.length ? `, ${fallbackCount} fallbacks` : ''})` : '';
 const refreshNote = refresh ? ', refreshed MPC caches' : '';
 console.log(`wrote ${ROOT}cube/mpcfill.txt (${main.length} mainboard${profileNote} + ${station.length} station rows x2${refreshNote})`);
