@@ -44,6 +44,8 @@ const MANA_COLORS = { W: '#d8c56e', U: '#4a90e2', B: '#6e6e8a', R: '#e05a4a', G:
 const CARD_CATEGORIES = CATEGORIES;
 const TABS = profileConfigured ? ['Mainboard', 'Missed', 'Overrides', 'Lands', 'Print profile'] : ['Mainboard', 'Missed', 'Overrides', 'Lands'];
 const STATS_SUB = 'Stats';
+const COVERAGE_SUB = 'Coverage';
+const STATIONS_SUB = 'Stations';
 const bands = sliceBands(config.sizes);
 const bandByTag = new Map(bands.map((b, i) => [b.tag, { ...b, index: i, label: `${b.start}–${b.end}` }]));
 const slices = bands.map((b) => ({ tag: b.tag, label: `${b.start}–${b.end}`, count: b.count }));
@@ -456,6 +458,8 @@ const SLICES = ${json(slices)};
 const MISSED_RULES = ${json([...new Set(missedCards.flatMap((c) => c.rules))].sort((a, b) => ['Setup', '§1', '§2', '§3'].indexOf(a) - ['Setup', '§1', '§2', '§3'].indexOf(b)))};
 const S1_SUB = ${json(S1_REASONS)};
 const STATS_SUB = ${json(STATS_SUB)};
+const COVERAGE_SUB = ${json(COVERAGE_SUB)};
+const STATIONS_SUB = ${json(STATIONS_SUB)};
 const WARNING_GROUPS = ${json(WARNING_GROUPS)};
 const WARNING_FILTERS = ${json(WARNING_FILTERS)};
 function subgroupRank(category, subgroup) {
@@ -479,7 +483,7 @@ for (const m of BAR_METRICS) {
   const vals = CARDS.map((c) => c.ratings && c.ratings[m.key]).filter((v) => typeof v === 'number');
   BAR_RANGE[m.key] = [Math.min(...vals), Math.max(...vals)];
 }
-const PROFILE_SUB = ['All', 'Included', 'Replacements', 'Excluded / missed'];
+const PROFILE_SUB = ['All', 'Included', 'Replacements', 'Excluded / missed', STATIONS_SUB, COVERAGE_SUB];
 const state = {
   tab: 'Mainboard',
   mainSub: 'All',
@@ -591,7 +595,7 @@ function renderTabs() {
 function makeSubnav(parent, items, current, counts, onPick) {
   const nav = el('nav', 'subtabs');
   for (const item of items) {
-    const label = item === STATS_SUB ? item : item + ' (' + counts(item) + ')';
+    const label = item === STATS_SUB || item === COVERAGE_SUB || item === STATIONS_SUB ? item : item + ' (' + counts(item) + ')';
     const b = el('button', 'tab' + (current === item ? ' active' : ''), label);
     b.type = 'button';
     b.onclick = () => onPick(item);
@@ -1123,7 +1127,7 @@ function renderPrintProfile() {
   }
   const statusMatch = (c, item) => {
     const st = c.profile?.status;
-    if (item === 'All') return ['printed', 'replacement', 'missed'].includes(st);
+    if (item === 'All') return ['printed', 'replacement'].includes(st);
     if (item === 'Included') return st === 'printed';
     if (item === 'Replacements') return st === 'replacement';
     if (item === 'Excluded / missed') return st === 'missed';
@@ -1131,9 +1135,12 @@ function renderPrintProfile() {
   };
   const bar = el('div', 'subfilters');
   makeSubnav(bar, PROFILE_SUB, state.profileSub, (item) =>
-    CARDS.filter((c) => statusMatch(c, item) && textMatch(c)).length,
+    item === COVERAGE_SUB || item === STATIONS_SUB ? 0
+      : CARDS.filter((c) => statusMatch(c, item) && textMatch(c)).length,
     (item) => { state.profileSub = item; render(); });
   root.appendChild(bar);
+  if (state.profileSub === COVERAGE_SUB) { renderCoverage(); return; }
+  if (state.profileSub === STATIONS_SUB) { renderStations(); return; }
   sec.appendChild(el('h2', null, 'Print profile — ' + PRINT_PROFILE.source + ' @ ' + PRINT_PROFILE.size));
   const stationNote = ['basics', 'duals']
     .map((g) => g + ': ' + (PRINT_PROFILE.stationOverrides?.[g] || 'plain name'))
@@ -1173,7 +1180,7 @@ function renderPrintProfile() {
       sec.appendChild(grid);
     }
   }
-  if (sub === 'All' || sub === 'Excluded / missed') {
+  if (sub === 'Excluded / missed') {
     sec.appendChild(el('h3', null, 'Missed / excluded cards — ' + missed.length));
     if (!missed.length) sec.appendChild(el('div', 'empty', 'No missed cards.'));
     else {
@@ -1183,7 +1190,29 @@ function renderPrintProfile() {
     }
   }
 
-  sec.appendChild(el('h3', null, 'Contributor coverage ranking'));
+  root.appendChild(sec);
+}
+
+function renderStations() {
+  const sec = el('section');
+  const stations = STATION.filter((c) => c.profile && textMatch(c));
+  sec.appendChild(el('h2', null, 'Stations — ' + stations.length));
+  const stationNote = ['basics', 'duals']
+    .map((g) => g + ': ' + (PRINT_PROFILE.stationOverrides?.[g] || 'plain name'))
+    .join(' · ');
+  sec.appendChild(el('div', 'caption', stationNote));
+  if (!stations.length) sec.appendChild(el('div', 'empty', 'No stations match.'));
+  else {
+    const grid = el('div', 'grid');
+    for (const c of stations) renderCard(c, grid, stations, stations.indexOf(c), true);
+    sec.appendChild(grid);
+  }
+  root.appendChild(sec);
+}
+
+function renderCoverage() {
+  const sec = el('section');
+  sec.appendChild(el('h2', null, 'Contributor coverage ranking — ' + PRINT_PROFILE.source + ' @ ' + PRINT_PROFILE.size));
   if (PRINT_COVERAGE) {
     sec.appendChild(el('div', 'caption',
       'Covered mainboard cards per cube size · stations out of ' + STATION.length + ' · ' + PRINT_COVERAGE.language + ' · ≥' +

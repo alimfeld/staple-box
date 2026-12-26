@@ -358,11 +358,11 @@
 1x Frilled Mystic@1bc1OdEmQQNaWpTfzvtC_lQIDeGUC3ewn
 1x Rhox War Monk@1ZvUtrjnyd27TMibILQXdbg398oRRZFfy
 1x Skyscanner@1LPMEXwv6SlU8SX1LyEVWtUSUp90rYFdQ
-2x Plains@1wKGNxnC2bwZsE_tluNxftTrEXTHEKcyW
-2x Island@1XsuElra14Pfdti6YungNh9FUbwJA7w1G
-2x Swamp@1veMLF_PoiyF0QkFsos0dGPXHkcNOcQY2
-2x Mountain@1tWOIRGPfbz3pi8C_bp0TqC8BQAxdlqUk
-2x Forest@1wPXoat1ZV1DQ5tiSzlMiCM_zSg5LuP_q
+2x Plains@1c6Yzd4NSLaG7zh0J31n1luupwKnLuhqo
+2x Island@1WhdSTh3Tv48wbs8XqcfKLcIoOClClrjr
+2x Swamp@1M0BIq95MVGKboP86yItnyls32jGBU49l
+2x Mountain@1EdSHhDRHScLBCPUhpOMAwJ09FgxZ_P00
+2x Forest@1GrqEW4El52ETVKIRMI4QoDUU5IsZQJsY
 2x Coastal Tower@1e76Woc8Su5hREYr9rkK33G820qtDqtyj
 2x Salt Marsh@1eJFuwYUTMY7ke6vIo8yRasq8eIiLJiqg
 2x Urborg Volcano@1fIN3AVZY3tu8ZmoA5wjovFuSUQ-pc_kx
