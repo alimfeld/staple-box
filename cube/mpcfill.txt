@@ -99,7 +99,6 @@
 1x Pestermite@1QqhhckifCGfdYQKZZIDxPkTZR6BOahUn
 1x Prodigal Sorcerer@1uV-MAUWzti9_9DZgL4tYRxWUK53_ETgt
 1x Serendib Efreet@1DK2KzLeNJ_vw8n8PPky4vBdxy5IRw0-x
-1x Vendilion Clique@1Kp8B5QUoQFq4jvDnafgtzfdJk2CuXFqm
 1x Archaeomancer@1UcVcqrX4HK8oKmjDLIFljRte5IAk2C_M
 1x Clone@1XWCpgt_lsFmU_mZqJEnYF2-HFvp7O3hE
 1x Dungeon Geists@1vFvCeQbXhgwo-S0TRV3wFx-Get4FDOHX
@@ -142,6 +141,7 @@
 1x Run Away Together@1UgnTHR4l9lzflDunHRof6wt74QVZSBqp
 1x Startling Development@1kiDLsydNKa9FtGClHfDEMvEdmOkjxa26
 1x Think Twice@1-nMgylIWce6EZ6jyAszm0t0I0PcsDyaK
+1x Unsubstantiate@1dUCwOHncJU2hNZVjVN7xCw4wNPv4cds8
 1x Cancel@1qRC2AOg8xHsbE0kpEgveD6x0j1yS-qHp
 1x Circular Logic@1Ztf4PXM4tBATHKJMIn9I5H2w8tMGD3Qa
 1x Exclude@1wBos74_qw9cxm7npY-Qcf_tTHwq1-IrJ
@@ -166,6 +166,7 @@
 1x Aether Spellbomb@1Clj-aEiuBTWWZU3iYlzQ-ULMUp97NgLR
 1x Bubble Snare@1PjQ1VtBUNDhKm2vRltAz9hDEnXMLfTFN
 1x Control Magic@1jIVDiaecoW9cU3BbTh69l9LTJWQ2t4av
+1x Faerie Dreamthief@1M2_PPzz1suyzrAIcEKu63fDcqwFHAgB5
 1x Foulmire Knight@1eu6zJ2VCokJoaxfdCvvhUDS9ZGYTEb3X
 1x Accursed Marauder@1azxEfDTJr_E8D6OKUxztdX9mGSzuc08V
 1x Ashnod's Harvester@1GzCNW6KKvf9X2blvDTE_bGjYf50B9T8X
@@ -182,6 +183,7 @@
 1x Order of Midnight@139EYf98QzGud9Me80TfXy5yDwSMxefZN
 1x Ravenous Rats@1PZESs6Xv_sjgyC2o3tjgbvfXb3pPQXXe
 1x Reassembling Skeleton@1KKJBOm4i2bikOtO4xRrLlDGx_Iix6kX9
+1x Scrapheap Scrounger@16_ASJYADWjb9pgKfPxiYVcclXt9wSpEr
 1x Vengeful Bloodwitch@1TLJWTVOB3HYfZvlqC8v3Ydauv8TuQkMl
 1x Virus Beetle@1ROIBuy6sZLDU-gJ7EKP77fRRX_5gVOV2
 1x Bone Shredder@1Kj1hDok2GT6J8cVLHVa7pXAZjwSUqFdH
@@ -219,7 +221,6 @@
 1x Cast Down@1yT_RGN5uKOnk4RgOnZzzc0wkTjgNhq0Z
 1x Diabolic Edict@16gjzANPIxNvtLlqJvW_rg8qsZ27G_9sE
 1x Doom Blade@1JroxVcc7ewGaxht1Qv2wKTx7kBKq-_GI
-1x Eliminate@1x02oA_w0azaLG6E0ehpD-zFMNvQzJ_KU
 1x Go for the Throat@1oFHRLLPGwvuqfLtl2UWLbsvkdcUghRz0
 1x Infernal Grasp@1OfnAi3xxzRvcl6sZUbbHnCWxm3TvJeUp
 1x Last Gasp@1LqdPgy_wUaT3UiU9fznop5xCc_M2XAeV
@@ -231,7 +232,6 @@
 1x Murderous Cut@1g5f81mu1xCN2eNmwA9Kew4dJOcMkQFLw
 1x Bone Splinters@1tO4KAA4T8N1_QPE22EQ3mo0J4hM2oe5m
 1x Duress@1Nqxce15tRia16H7gzo_kzd9DIOPaTK8M
-1x Eaten Alive@1HMAl4fX__OU4aj_kW2iKhh4KZruEWw15
 1x Inquisition of Kozilek@10pVFyZjqOP_CcPLSDaRxKuzMc4MzelJJ
 1x Reanimate@1lCa07cBXcbA9Wabw2aVoJcZ7m4ec24UB
 1x Thoughtseize@1geS7CtDlN3Jhp2HA1myrlhKst8lPZP89
@@ -450,6 +450,7 @@
 1x Izzet Charm@1mzhSdT6vKNFaQqb81A41aEuG9CGFlskw
 1x Electrolyze@1YSdr-NlHlUWKEA4P4yks6gK4rg0sn3Zf
 1x Abrupt Decay@1TFNb8CUAG0eLRh6oDF4f3iMy9KxZBrHT
+1x Golgari Charm@1G1rKKwtjBLFzhslk8O9XZMLgaY4fOTBe
 1x Putrid Leech@1DMs8nvQhjbsAoTd4S6VeqDsW-5sBGVfX
 1x Tear Asunder@1aXKhNoIu_JyQ7jCFBW8fXnT8lSq3uk0a
 1x Putrefy@1sHic24-RL0OcJS3Vto-1jY8tQMshKvvt
@@ -471,7 +472,6 @@
 1x Esper Battlemage@1sJ8OwjxTBA2oan-_nlWa9ZhaUotdJePu
 1x Grixis Battlemage@16_As5R_6wPvuYS0LJz8w7afDb1k0pnHj
 1x Grixis Charm@1iARW7-cegBsd_ea1e7vl_aShiE8DRai4
-1x Maestros Charm@1FoaG9X-B9U5uOf9TuWrHMOHZQgsIY8SY
 1x Granger Guildmage@1N1Iwt3vko59mA2X9XtATEbN-aRl2QWwZ
 1x Fiery Justice@1I8hpwkfimZPtWlsC62mXmRRmc59dObW9
 1x Naya Battlemage@1FsOJjcCDSU82IdGjBcbVRBsaRDoI6gO2
@@ -489,7 +489,6 @@
 1x Gingerbrute@1f0ZRWXghyWaiMpNBc8a4YO0y6FhqrOe0
 1x Containment Construct@1CEZEPaJQCwDbs6x5JCJtzmvffWozeNpp
 1x Perilous Myr@1YrayphgBJauRNAgQ--HpeVtDJImPkziw
-1x Runed Servitor@10Lc6jzZ6n9AcfxDropsAkxRXQ_cQex3H
 1x Circuit Mender@1IqfVU7WNPVG66r0-vdJUyuxGkGvKpxuT
 1x Filigree Familiar@1XbdtxuSkz_JySGEJ_zOSAq1p9DhS5qDy
 1x Skyscanner@1LPMEXwv6SlU8SX1LyEVWtUSUp90rYFdQ
@@ -506,6 +505,7 @@
 1x Brainstone@1XbFAKBKJ2R_Wss_6KMCGdF5PNDxzq5tG
 1x Cliffhaven Kitesail@15abhXO2RVKKuTaQDFCXs5jIZAjaqVZiU
 1x Short Sword@1kJIZynwEojRkZGkXj4murlEvHo0oVQ3x
+1x Skullclamp@1j2GjNDBsJ4HpiI4w2RhUD4qO_V9BpusD
 1x Zephyr Boots@1dr6k2idZ6J-nF6C-HVQxFm1jDseM6vH7
 1x Alchemist's Vial@13HYTa6HXKl_PlYrG-tE3sIsCWv2HxoIX
 1x Mask of Memory@181GNnvpUet5FsKnMqELFZpkHgVSYhjSL
@@ -517,13 +517,13 @@
 1x Recruitment Officer@1LhaoQ7Z_rQPdsd6zXBv57tp4b2pabSDV
 1x Soul Warden@13bgVqgAp5cvNS8UP1Mehcwq36vcA8ibV
 1x Dazzling Angel@1xBqABTORN1Vs6UKAD_uUVBCfMbSvDXKO
+1x Vendilion Clique@1Kp8B5QUoQFq4jvDnafgtzfdJk2CuXFqm
 1x Boomerang@1F2GSfKRVf1duk9b8I-JTTGoHnFgVFu7Q
-1x Unsubstantiate@1dUCwOHncJU2hNZVjVN7xCw4wNPv4cds8
 1x Witness Protection@1321c0eY47sCMv5SA5ea3tYn7MU_i8T50
-1x Faerie Dreamthief@1M2_PPzz1suyzrAIcEKu63fDcqwFHAgB5
-1x Scrapheap Scrounger@16_ASJYADWjb9pgKfPxiYVcclXt9wSpEr
-1x Frenzied Goblin@1iVZrNrQCvA9LQnhraENOz5idstoEzGAM
+1x Vampire of the Dire Moon@1xa2cFVYxdeplYpqV9JCVq7ZKwBKWq5Ar
+1x Innocent Blood@1wQPAVFu5VBn4EcsjzWC1hOiJ2RtWkgSj
 1x Infuriate@1UGpVAPQ1QaBrpmzOYqqMKozY_kmnY5wd
+1x Pillar of Flame@1Ts8ZsGrOzJBHkSHwAVzkr5fy3Qj_sZh-
 1x Savage Punch@1xbJqUaoK81xDvPk3ZM5oF73Gb8-Glo2T
 1x Judge's Familiar@1KA6mCgA8ZdPikh9maz4njSbggEYjRIJb
 1x Azorius Guildmage@1GaZT8KqGCd3IIHicA0zCtx-uH0uMPT3E
@@ -533,11 +533,11 @@
 1x Claim Fame@1-QZY_gqSnaGpFhHUuGg5JgDosa9nzWly
 1x Judith, the Scourge Diva@1A4Iguyo605JhIY3jhIam0tqNRfkiPrtF
 1x Balmor, Battlemage Captain@1eszEkcSzjaZN9p46ihF_sIF0lNFiHB49
+1x Turn Burn@1_dekQ0QqlAnSweMBqT4jaJCFCtHM9HUk
 1x Enigma Drake@1Xoj_l32juzi-rMyzDxSwE2f6VANRpMn5
 1x Prophetic Bolt@15BKmKJGJpy2vEYg68XHSQF8_CBa_iUTl
-1x Golgari Charm@1G1rKKwtjBLFzhslk8O9XZMLgaY4fOTBe
 1x Stormscape Battlemage@10_FFDbDzYBmOdSwKkmHaTCgCCv_F3d68
-1x Skullclamp@1j2GjNDBsJ4HpiI4w2RhUD4qO_V9BpusD
+1x Runed Servitor@10Lc6jzZ6n9AcfxDropsAkxRXQ_cQex3H
 2x Plains@1c6Yzd4NSLaG7zh0J31n1luupwKnLuhqo
 2x Island@1WhdSTh3Tv48wbs8XqcfKLcIoOClClrjr
 2x Swamp@1M0BIq95MVGKboP86yItnyls32jGBU49l

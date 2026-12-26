@@ -32,62 +32,62 @@
   {
     "card": "Bloodchief's Thirst",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Bone Shards",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Plaguecrafter",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Hero's Downfall",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Murderous Rider // Swift End",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Bitter Triumph",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Heartfire Immolator",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Unholy Heat",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Viashino Pyromancer",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Bite Down",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Ertai Resurrected",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Rip Apart",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   },
   {
     "card": "Brain Freeze",
@@ -112,6 +112,31 @@
   {
     "card": "Hard-Hitting Question",
     "action": "exclude",
-    "reason": "Mentions planeswalkers (excluded card type)"
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
+  },
+  {
+    "card": "Eliminate",
+    "action": "exclude",
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
+  },
+  {
+    "card": "Eaten Alive",
+    "action": "exclude",
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
+  },
+  {
+    "card": "Scorching Dragonfire",
+    "action": "exclude",
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
+  },
+  {
+    "card": "Magmatic Sinkhole",
+    "action": "exclude",
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
+  },
+  {
+    "card": "Maestros Charm",
+    "action": "exclude",
+    "reason": "Mentions planeswalker in the first printing (excluded card type)"
   }
 ]
