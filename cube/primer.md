@@ -2,7 +2,7 @@
 
 The Staple Box is a singleton Battle Box for two players, designed to be bar-friendly (a "bar cube"): one shared spell-only library, no deck-building, no accessories. Each player also uses the same small set of lands outside the library, called the station. The goal is a cube that is compact, quick to set up, and easy to play anywhere.
 
-Every card in the shared library is a cube staple: a card played in many active, public Cube Cobra battle-box cubes (90–540 cards, up to 10 nonbasic mainboard lands, and battle box in keywords/tags/categories, updated in the last two years).
+Every card in the shared library is a cube staple: a card played in many active, public Cube Cobra battle-box cubes (90–720 cards, up to 10 nonbasic mainboard lands, and battle box in keywords/tags/categories, updated in the last two years).
 
 ## Rules
 

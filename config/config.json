@@ -2,7 +2,8 @@
   "sizes": [
     180,
     360,
-    540
+    540,
+    720
   ],
   "structure": {
     "creatures": {
@@ -44,7 +45,7 @@
     "maxAgeYears": 2,
     "stationLandsMax": 10,
     "minCards": 90,
-    "maxCards": 540,
+    "maxCards": 720,
     "minFollowing": 0
   },
   "station": {
@@ -65,7 +66,7 @@
   },
   "printProfile": {
     "source": "WillieTanner",
-    "size": 360,
+    "size": 540,
     "minDPI": 800,
     "language": "EN",
     "stationOverrides": {

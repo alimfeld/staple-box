@@ -1,59 +1,86 @@
 1x Benevolent Bodyguard@1ABOfl_znLlS-sU1RbALxmS2btnzK-zKP
+1x Cheeky House-Mouse@1wORMQLsIjT7FzFN74Jwdyb27uY4ikhTw
 1x Dauntless Bodyguard@1226yr5jczJLs4fr-dW0EQ9RfQ6PQDxdc
 1x Faerie Guidemother@1ffFnnvFolMfefsnsucH0n-CTpbcAiK8y
 1x Giant Killer@1CyErsyt7IPWrSJK2xa7aAEI2IKl64r4T
+1x Gideon's Lawkeeper@1xS0ntUl0Tl-qu3FfTuLekf_BSqCLz_us
 1x Healer's Hawk@19q4F1Ruiwxu5XAH2xDvNcBSbS1uXGJej
 1x Kitesail Cleric@1lXcrHzChpchXy9_rF-vB-nmhHe0XTQRs
 1x Loyal Pegasus@1aHOj1gJEKYQyqLvPc7UB0apVewFxmPSH
 1x Mother of Runes@1t_PUzMC_vCbpSagpRTqUiUCLhrfzEJmV
 1x Savannah Lions@1gYR4QjgZzzFWNhKY57a3KWTSS5OpDlOL
 1x Selfless Savior@1OGFrsPUpVNJQ3I-H-y1MaAxVLepAhYzL
+1x Shepherd of the Flock@1fOWxQAIn9cPxi4Ud6AT17AqFuOy7z7sv
+1x Adanto Vanguard@14UWnPvpaUnFeDjVnuZx26iQvpXcNmMVm
 1x Angelic Page@1lwHxyuXxDYntHD0XAp3p_iO-5oZZcBC7
+1x Ardenvale Tactician@15rNZoHqiTIXCe9cP7ldYt343AOqO1mb4
+1x Brightblade Stoat@1pfH-PDbRz6M8rpCABqBntCR0_nNopdgl
 1x Cathar Commando@1Ai0QBFbTZvNWOqas9KjY4ZL0m_OY0fqr
 1x Cavalry Drillmaster@1VajsS7iUul1hFiIbGwM95GFNb9VXwnIT
+1x Charming Prince@1BLJe1rY0f_g513ozFKqEGPRIhZIRXORc
 1x Fencing Ace@15KMgYqQkSTJErjGyjaVKTRtif9jzBUxw
+1x Helpful Hunter@12YvSwox-S39XT7Btm0yXjUmOPc0iUQov
 1x Kor Skyfisher@1CewV8G9SjJ9EQHQl_SnYNpFYE-6ptcEC
+1x Seasoned Hallowblade@1NgPp7NoljDsKB7y7ViSVdQvkRf9e5Sxu
 1x Seeker of the Way@1TNTcyL-sepXXX7MQ1EN9_AJP53ck5Oq3
+1x Selfless Spirit@1xrPuLAilanl6YE5674eGLqDYYwCJdCDc
 1x Spirited Companion@1f4OsIlOZfaebRUZXYsedm8W4bwfId1_U
 1x Sun-Blessed Healer@1nt_DPdb_8Tx2AgsbLiGxFSjakUnI3jJ6
 1x Wall of Omens@1IImYD-_etNLNEC4VeIg77fyvDlkklrbt
+1x Warren Elder@1_o_P86EitVhNpfOdlk_l38HlTtWDE-5H
 1x White Knight@1G8nFlb-0Y4nL2vc79Ev7N9kBoGF_lrp6
 1x Whitemane Lion@1gsHtcdF81PLeYMlvpQS9pUmyRAuBDezR
 1x Banisher Priest@10nBOfu8VdJo8zRZAPOy3mbW4uyDxepGg
 1x Fiend Hunter@1nxj7rAuF6VMf6b4gzr-vLsIIWNNmvj99
 1x Flickerwisp@1XA-Oip5xuPfFzGjvjLJGWxd5hQzmdDvC
 1x Inspiring Overseer@1UYk1R0SDU_dLSmG7PhgtPAXlLGcYBPmr
+1x Mentor of the Meek@15IOXzjMLYPzvNN3j0Il3ZVM1AQdyAGUS
+1x Porcelain Legionnaire@1_WW83pKjSiyWujeY9V5nmdO4dp_18XeT
+1x Shrike Force@1aYCiQVz3maBNuHRTmnNldaM4CPg0Yzbv
 1x Stonecloaker@1_2ZKVOQYXZ6XLhnABflkfJONp460_gYm
 1x Trusted Pegasus@1-MSCzNRCAW7Bbm8bYp1dgF1ezOYllGlw
 1x Restoration Angel@1L-fXOafze0OrdEIifUqhP0PnPcj32UyW
 1x Karmic Guide@1TO-VpVH9vRZcBeuKovsDdkHnLqyw6vy5
 1x Serra Angel@1Jj0B7vzj98lUjdZF7RjM4YmS_SPYFCR9
+1x Sun Titan@1ochvjes-eC-pWXu5oa7OUj4r8kQStwFc
+1x Cloudshift@13IjvortsFpgT_eiy7e9QW3H6GJyLzke0
 1x Condemn@1o_zC5DOEzhSjTTDBWqLgWGsDmlOgf_jZ
+1x Defiant Strike@1x6Bqf_0_SON1_XRsDIerMYYb5bZzU172
+1x Elspeth's Smite@1dmr1nDJ1jZk4EcOTmiBzk2nnHhiKkQep
 1x Ephemerate@1bpmzkcByZIm3vUqkJWG5JA5KGUEvT6AK
 1x Gods Willing@1iELE8HX2uyd3DkwlhauYc_eneqHS8LtM
 1x Swords to Plowshares@1zFFSaGASiNS13BLZSCLFFeumir8FnCgY
+1x Blessed Alliance@1ARcUjFo6PRWyyOPvRUmKqTGQ_KvoM6dM
 1x Disenchant@1Vq1oOuZ47Cn38xdIxbRYuuCowBBYsPEZ
+1x Repel Calamity@1Knje0PavhTME4p9IXfkIMAF9GGxi9eDe
 1x Reprieve@1XVvY4QJXmu7Qq2TcAKs4SdK3mIZEDO0j
 1x Shelter@1Wf3gwuo1UEJzIQh4g14oBv-YgoAJ_p51
 1x Valorous Stance@1Qpba2yq9jm6QCqGomJDjrsBjrFgz7dKB
 1x You Hear Something on Watch@15p4dLYSviVgNLy5BDRi-0JKckN0nwNXd
+1x Helping Hand@1IbzLuEcnnFX3c5C-LNpkcpSDjOmdaxMc
 1x Oust@1HwkYU6NV_V788iGsClIIraXjLq-tMFRz
 1x Prismatic Ending@1jbKpSq-m0yRigCYgai6oLJ0Q5oiueQ3W
+1x Sevinne's Reclamation@1Z_omn5hVJNHKGfAB4QWQx3l3QnhU-TOA
 1x Slaughter the Strong@1mmt6uhHInDMi1cJpSKHgGHhdv-KtF_H3
 1x Day of Judgment@1URvpiti4OxhIWoDZZJc8cQMUebF8QieW
 1x Wrath of God@15rg93zmWYAH1ld_2ypl3TJBt3tqkdW5s
+1x Rout@1G2N49NlmniBSe5d712HQrBhUfopN23c1
+1x Akroma's Vengeance@1UIvG2IwACY2Sdo8ShQP2cTKK1uux-Ibo
 1x +2 Mace@11fu-4eI6xfz-P-BlNAkl765u1EXC6Nvq
 1x Dancing Sword@1PiJXTUK0v0XJiL_M7hj5kJjtsv6Ek9FY
 1x Gryff's Boon@1ftJLCJ1sotZfN45HU1SBQuHcMapqQ8aF
 1x Sentinel's Eyes@1Cdxz-UDAtcp3MS1tYx-MunjkPDu3sF6Y
+1x Journey to Nowhere@1E1bKzzkTno3pb6C2y07paQhlLS0T2Qau
 1x Pacifism@1QQKvwrYQASbSjVegMXy5ize1fgOERgck
 1x Spirit Mantle@1H9oV-a29w_9Jlt8iPfwUtyyW-UohAghk
 1x Banishing Light@1qNVhEIM76E4X-xObmRDhokHT8ed6oJXz
+1x Glorious Anthem@1b5l09LKmGyQoKqYeDSj2kOQj7VF5xn8N
 1x Oblivion Ring@1nqufm3Ov1o-OS8sv7qENGmyGOP0bqIdC
 1x Touch the Spirit Realm@1qmHzC5f91n4CoNys5i3GifZ0XkqNguiF
 1x Cast Out@1e_5j1o0ahdngBLQ8cnP7sIAHozcoeKkx
 1x Faith's Fetters@1xYM7ShLEza2Qch4q176R2x5Q95uTOJmf
 1x Combat Courier@1SwHoQDA0Isl6jdwlqexBpsAGKwvmV9_h
+1x Siren Stormtamer@1-uEANBBDqpzcR0QpL-JrZOJsf16l_-MK
 1x Spectral Sailor@1psf58r441CNtVpPm9VZuh3S3GwOKh2qv
 1x Wingcrafter@1ke8xUCS50ZDYVBYM_wIg0gk6Md-ApnZq
 1x Brazen Borrower@1vRtbJyqexlgy3_IDxE_Nx8do-Zx0_xqT
@@ -62,20 +89,33 @@
 1x Looter il-Kor@1Z0o-3eRNF6S_tB8OiPEtW26P5krNQsyC
 1x Merfolk Looter@1CqRCnC0WjfSw53CPesYoj0zf0cBfkbHG
 1x Moon-Circuit Hacker@1Ba759YdTLoQa0V-Ve6YkySVw3_FZRVK0
+1x Plumecreed Escort@1jQ-XKzFWR2ZpmI9bhi6VXwTzYOUfxdm0
 1x Shipwreck Looter@1Wag7vZo9Qv1kTm4lrRN53yf7BSjZsfe_
 1x Shoreline Looter@1kGaTgknR8bgxXHqrw6KfKUpmjXIG9q8h
 1x Snapcaster Mage@1CsFnZVu2lZHOzfhiooWgeisIXQ5a_yJL
+1x Frost Lynx@1oEXtyGq8FsVaxhELEF9hhSerFWYUVrIi
 1x Frost Trickster@1cYaaLZYCSwFhQ8vUG1Rv3vhi51avb9l2
 1x Man-o'-War@1WcSdtfSUsAhojAADrFW-39U6_b-4ni1G
 1x Pestermite@1QqhhckifCGfdYQKZZIDxPkTZR6BOahUn
 1x Prodigal Sorcerer@1uV-MAUWzti9_9DZgL4tYRxWUK53_ETgt
+1x Serendib Efreet@1DK2KzLeNJ_vw8n8PPky4vBdxy5IRw0-x
+1x Vendilion Clique@1Kp8B5QUoQFq4jvDnafgtzfdJk2CuXFqm
 1x Archaeomancer@1UcVcqrX4HK8oKmjDLIFljRte5IAk2C_M
 1x Clone@1XWCpgt_lsFmU_mZqJEnYF2-HFvp7O3hE
 1x Dungeon Geists@1vFvCeQbXhgwo-S0TRV3wFx-Get4FDOHX
 1x Mist Raven@1R5zbjffj5Ks_-a3UU0hbJ4Y13zBu0fkE
+1x Ninja of the Deep Hours@1Q3Om_Pp-sF79ezT-e1aU-SWoDDjjwTrd
+1x Sower of Temptation@1xxs4tPSmauKpZfJebcABsdm3yj9pB9lp
+1x Thieving Magpie@1BOdjmZVvVPsp9WG3UJ6frWxxouriwMZO
+1x Venser, Shaper Savant@1pcNRhZOzlp-DdqxWMx8QkXBH0quemRBI
+1x Air Elemental@1FXxIavQPbQA0qk6-l5v3WJGam7RbFhD0
 1x Mulldrifter@1NqWfqxXFw9KWc84CaWr_XR7kMI3-Y_fi
+1x Sage of the Falls@1PQfT5zl8m5UFxjbAroGGtmkiZt28xW0w
+1x Shipwreck Dowser@10UsgQlJuczpz5CgguwWb05DdVQoHsG-W
 1x Mahamoti Djinn@1GCiMgI2CxKtJ7cnxK_pSvQyVTI-ETbwE
+1x Mirrorshell Crab@1M2o19k2bM1WcTsQT0o4VN8wca6kakWmw
 1x Brainstorm@19fLcjJVgAtZz2yMSrzp7mFcUbPuANlG-
+1x Condescend@1Q1JmNk2bq9qPn2lUXPsl53-z4OXGv78v
 1x Consider@15ff1gm2_1le5SigvDugGvsFTv_3tvG7k
 1x Opt@1gH7AGuLE3Dc_hGConuF7J8uJQAtQptn5
 1x Shore Up@1ryz0tmlxo4_4zFUsPZbjlPLHIt2dUcMt
@@ -83,9 +123,13 @@
 1x Syncopate@1YtDWS13StGItm2GVbAFp8UC1mX0NqYUc
 1x Twisted Image@1OYom5frwXhblJkhNPiV2C0h9y885zICv
 1x Unsummon@1L4OnLNGKofDDZ5c79qtQvFYGb-q-V4Az
+1x Vapor Snag@1inEI-PjOsRVvpAyyOEMSqPEJdsVAf00M
+1x Blink of an Eye@1C6zstAvwqbb7WKz7VG_O234qE4w64QEJ
 1x Censor@1w5LcH3A9rIs9KglxaN33ZmIuOVZfDnjG
 1x Counterspell@13LuR0uZfjyqftxJeh_z32jYuts5wYDP9
+1x Disdainful Stroke@1VL-Q_v_k3ySwxBVCaVGXSk5J0a9fVL9P
 1x Essence Scatter@174VoV1n7nsHB98xdlcDEdl5p8zPuUEuk
+1x Impulse@1AaL6SroeyFsFBUBlkFEarbEe6J8GxYl6
 1x Into the Roil@1YL-cqJNjDTInTaOaoX6wYEgLTA2766HT
 1x Mana Leak@1kxTrpRlKpJ5xy7F7f7714GT8HQ1nb7YN
 1x Memory Lapse@1YC0tqxgJ-eR45vpoDUTFA4jtieccO6oi
@@ -94,33 +138,52 @@
 1x Peel from Reality@1ozUFuKM7OtNC1ex51BKRBJYZePDwJVoZ
 1x Radical Idea@1s5hY8osqKcYRk2tRpCGJGQ8uLbCIA7HW
 1x Remand@1AnQL__Bx6FA9rlmjsDC3h5hNYBjwZpox
+1x Remove Soul@1UdlayVWFiH9iGkb5Qw3fLAa8T1VkriAY
 1x Run Away Together@1UgnTHR4l9lzflDunHRof6wt74QVZSBqp
 1x Startling Development@1kiDLsydNKa9FtGClHfDEMvEdmOkjxa26
 1x Think Twice@1-nMgylIWce6EZ6jyAszm0t0I0PcsDyaK
 1x Cancel@1qRC2AOg8xHsbE0kpEgveD6x0j1yS-qHp
+1x Circular Logic@1Ztf4PXM4tBATHKJMIn9I5H2w8tMGD3Qa
 1x Exclude@1wBos74_qw9cxm7npY-Qcf_tTHwq1-IrJ
+1x Frantic Search@1gI5QPtzNQsa9Cj_NGb47VjE34khUnP2P
 1x Neutralize@18Mnp4JSahznLXzrN8HLvNc31frP4AKQ9
 1x Refute@1ADtb5GUWEQ0KBar3kl82f2q8HujJMWoD
 1x Repulse@18DeGogMyh_Cc_SIKNRigH2z-CQJnN8UQ
+1x Supreme Will@1xmQ5v-FbDu_TweSevtIaBvWx1wrw4jPK
 1x Thirst for Knowledge@1kdW5vzvyULX5Arcop4dT9bz-ywFRyDZj
 1x You Find the Villains' Lair@1v41YM9M6CBrohVDKjdF4XOylMqR_3Ewv
 1x Fact or Fiction@11jsi2C2tXK9Yd4iNV-DHaFrLS2XlnT6-
+1x Hieroglyphic Illumination@14msQO5iiy6j7HEhbR6N-bxSAQ4YXatS4
+1x Gitaxian Probe@1Axc8UHkhgudFMhQsZ-funyH-eJLLfBTG
 1x Preordain@1ZRSNpydpd-9gMKOr4MNoFd3oiIJKUVXJ
 1x Serum Visions@1E7DxiVkVjp02X441TcBho3Nccva3MdqQ
+1x Silent Departure@19Ito1H8pH9aLLGvpdAq2bBTj2ycwFoO4
+1x Sleight of Hand@1lg_KdfzjOX4Cqh2kkpc_UN-P1nSxdlX2
 1x Chart a Course@1wEqU1hlaXyhD3wr5Q65LNTEiH4r7X-ZP
 1x Divination@1zWhnkkRXq2nW8W_nMJB4rddLmGrY9Uzs
 1x Deep Analysis@1kx7qRuaDWf0dbHJXqdM85nGUkWHuqUvX
+1x Treasure Cruise@18tkFL1I6koAQM1pBdBIXfRwEjKHuPzQ5
+1x Aether Spellbomb@1Clj-aEiuBTWWZU3iYlzQ-ULMUp97NgLR
 1x Bubble Snare@1PjQ1VtBUNDhKm2vRltAz9hDEnXMLfTFN
 1x Control Magic@1jIVDiaecoW9cU3BbTh69l9LTJWQ2t4av
 1x Foulmire Knight@1eu6zJ2VCokJoaxfdCvvhUDS9ZGYTEb3X
 1x Accursed Marauder@1azxEfDTJr_E8D6OKUxztdX9mGSzuc08V
+1x Ashnod's Harvester@1GzCNW6KKvf9X2blvDTE_bGjYf50B9T8X
+1x Black Knight@1PYotC-08ZyEJugKq-_YvZ5Is9-HuQy1c
+1x Blood Artist@1176zbRfaRwtIu7Ua6V8tfxounbAO3HI9
+1x Bonebind Orator@1GSibOPy9Kg9cGEfQUTySALmOUtXLdR8m
 1x Brain Maggot@1UgAtwULQBg532xNwTQyTL1pr4RWWf9Vq
+1x Burglar Rat@1zOV8fBj5zQ1oJff_MF3uYSHQAIDmnE5c
 1x Child of Night@1NjUq7CZF_h1ZpbtfH5BSoJVvzwJH7Xuk
 1x Deep-Cavern Bat@1KvVdrHBOGYPuZyaTpKS4iNrP0QFnzk3_
 1x Kitesail Freebooter@1XIl8ep5boAEBvFwSRIMvQqwbTpqfj_f9
+1x Knight of Dusk's Shadow@1alz3cpARlkuEvaQE5u70N3l3JJhM4nc8
+1x Mire Triton@1DZ_sOsZF3oU7sJX9c-A2J5mMU1SPHWmX
 1x Order of Midnight@139EYf98QzGud9Me80TfXy5yDwSMxefZN
 1x Ravenous Rats@1PZESs6Xv_sjgyC2o3tjgbvfXb3pPQXXe
 1x Reassembling Skeleton@1KKJBOm4i2bikOtO4xRrLlDGx_Iix6kX9
+1x Vengeful Bloodwitch@1TLJWTVOB3HYfZvlqC8v3Ydauv8TuQkMl
+1x Virus Beetle@1ROIBuy6sZLDU-gJ7EKP77fRRX_5gVOV2
 1x Bone Shredder@1Kj1hDok2GT6J8cVLHVa7pXAZjwSUqFdH
 1x Doomed Necromancer@1hmgLU2-B4FvonEAqmHGXp6qhQKtCWBra
 1x Fleshbag Marauder@1HZJYT7A6xnpfXuL1ZU40CXsHUXX6foQF
@@ -128,43 +191,65 @@
 1x Hypnotic Specter@1W8rDj6FhT7VbGiNu92hq1H731hL2I2mC
 1x Nantuko Husk@1_W0bjqb-JV95qQzDwYSIEelffeW4aQxg
 1x Phyrexian Rager@1zlvmO4Ojrmja3y4UXWtDdybMB5rzllKW
+1x Royal Assassin@1BU7WY2cejpvRrJngnf2JABMQHAwbAOzS
+1x Thought-Stalker Warlock@1ooUsGALQ3JH2fDZE6jnXmI3WNmLxAvEF
+1x Undead Gladiator@1QcaiwqUe0fy-dFE4_StGLdZjLx1eoSJX
 1x Vampire Nighthawk@1OsRtz43l2QDJ8aXZ2QRimVpdnwe9L1TO
 1x Bone Picker@1z_3O8511znofPNgduPea57dsL8BKrXJ4
+1x Downwind Ambusher@1BJEKhADhGy-U32uqmhd41fQQvY6QgMp3
+1x Entomber Exarch@1yjPwvwOQuWgdxjgBehqQa1KdSFGPi5mg
+1x Falkenrath Noble@1PMHW_bS3t7xBEYpjfmaNhbkpvrtHXtwD
 1x Gravedigger@11-J1keWfWvc3nqfjrrmFUaBv3C2BINv6
 1x Manticore@19kiFC3i80hbEQIcExvPYyeHKv2HgeoSu
 1x Nekrataal@1ETXCmJYwAto9YDuRQeSGw0zNGnAK0RmO
 1x Ravenous Chupacabra@1m85HfF88gdazpiqmDDcow8RUk_8upIcp
+1x Skeleton Archer@1cDZyf8GdH2FpmlYked0Llvcvgh_syl78
 1x Thallid Soothsayer@1uy67oRkNW6VzQOyGBgqwJ6_4xgA2fwJs
 1x Shriekmaw@1PqhCwLUyEGxRyNz5cyUCKKi9-HKf8O7a
 1x Gurmag Angler@1AccYVsEV_yhIIa_pqMHgqFqyzGyfSAam
 1x Cut Down@1HLzu8BNUAVu1KrOvusktMLIFTp-oG2nG
+1x Dark Ritual@1-tILuA8wtrBtkjWrMhDMF6XgOzqeztzf
 1x Disfigure@1iw_BKekES2fk8TK70EBPeOtctr-cxrK_
 1x Fatal Push@1UW7wKfh538etPOJZuitOZds-6SAXqEnx
+1x Skulduggery@1-47Zvz_0YyWEQr24uuwfaNn28iWpj-cP
 1x Supernatural Stamina@1R398aQ62w3bKdraU1UCke-YS3cjjAWcB
 1x Tragic Slip@13dd6hhYRx3RMMsteZaXyWx2lsEpIMLDO
 1x Ulcerate@1s1ePDhva0748JzHPW3gRhlDl6SzKo1cS
 1x Village Rites@11Ee3sXXI35q1zs0X4VfU6CM8Sd_77mdq
+1x Cast Down@1yT_RGN5uKOnk4RgOnZzzc0wkTjgNhq0Z
+1x Diabolic Edict@16gjzANPIxNvtLlqJvW_rg8qsZ27G_9sE
 1x Doom Blade@1JroxVcc7ewGaxht1Qv2wKTx7kBKq-_GI
+1x Eliminate@1x02oA_w0azaLG6E0ehpD-zFMNvQzJ_KU
 1x Go for the Throat@1oFHRLLPGwvuqfLtl2UWLbsvkdcUghRz0
 1x Infernal Grasp@1OfnAi3xxzRvcl6sZUbbHnCWxm3TvJeUp
 1x Last Gasp@1LqdPgy_wUaT3UiU9fznop5xCc_M2XAeV
 1x Terror@1MOSbg4OjAQPKjRMvUyfMQNsZ08_vsqba
+1x Ultimate Price@1CBR06-Tj4dFRKEn3GVaCn0K59LPRqZsy
 1x Vicious Offering@1icWB1Zdjpf1c6HQe_5DJnAZGUIBTxlry
 1x Dismember@10ZXaRkMYva1e7Of3gsgzZAtAOex5Ga7v
 1x Murder@1OxWbpvO1NGaLjUKyoin8C7mR0YxVETUL
 1x Murderous Cut@1g5f81mu1xCN2eNmwA9Kew4dJOcMkQFLw
 1x Bone Splinters@1tO4KAA4T8N1_QPE22EQ3mo0J4hM2oe5m
 1x Duress@1Nqxce15tRia16H7gzo_kzd9DIOPaTK8M
+1x Eaten Alive@1HMAl4fX__OU4aj_kW2iKhh4KZruEWw15
+1x Inquisition of Kozilek@10pVFyZjqOP_CcPLSDaRxKuzMc4MzelJJ
 1x Reanimate@1lCa07cBXcbA9Wabw2aVoJcZ7m4ec24UB
+1x Thoughtseize@1geS7CtDlN3Jhp2HA1myrlhKst8lPZP89
 1x Unearth@1gLBTx-KGB8cxYk_H8z5Buo65ULkF_Eat
 1x Chainer's Edict@1Pyo0gLoBXkaa962ob3OBR0M-DvhFHHTb
+1x Collective Brutality@1pEW0FMcOAzb0BZBkqBqTfz8ny9BP73YX
 1x Feed the Swarm@1lb0A_jl9G6xiiNAFHVforUEo--LTKNSc
 1x Fell@1QNTWWd-j-mBfI2gwQRp2tRbZspiTbm7q
+1x Macabre Waltz@1YcyBDqHiKA3jGghOkMLbUVyeYF4-lfTA
 1x Murderous Compulsion@1Chu_xfUA5JzaXIEkAY7lUiMe6tM0om5Z
+1x Night's Whisper@1LOtqmxROmmXwJAqbpALLQQjhqMlH2eT6
 1x Sign in Blood@1lOYB4_nhMQbVQfOp4mVge-EmgD8GCE47
 1x Ichor Slick@1kyxK7TpPdrcEBwk5ZdqinnH_yc4ut4wY
+1x Victimize@1rhwsXz209WuVXgL1Wr-NJv1upuT-bskA
 1x Wander in Death@1WCvKL4iBD8f4e97Yusedmm0uZfR0OE8V
+1x Damnation@17t215wKWKDcTRnMjXkbrefOBv7yxbj-B
 1x Dread Return@13NBoO8UfBa71l4ukshGw_1fsmkS8I511
+1x Languish@1s_XCz7mXaThwb6WPfFDSpcZvzmbQaj1x
 1x Zombify@1tclbzHGR_OYR5xyxjHR9CKyS0jSKsKD2
 1x Dead Weight@1xTHTT-ZpkEy1SGMKO1xVA-Fy4GRfGNBR
 1x Animate Dead@14iH3nXLx1eC6AKUnhZV3F4VMJdpRj1q-
@@ -172,29 +257,45 @@
 1x Blazing Rootwalla@1OEFUp7GHDjHnNq4NnkqiWDZXbIzYsLCu
 1x Dragon's Rage Channeler@11IwAA2BH-Jog8w2olLpMw37hsjKDsOld
 1x Fanatical Firebrand@14yIzuVdEpBsb2Ri-k5Kyqp634wPUR-XM
+1x Goblin Arsonist@1lOrppGABJLndys5Z0e9QYDITVXdbadPW
 1x Grim Lavamancer@1Pss8HYG2zDfi7EhzoYr-MQaR7w_IEsyb
 1x Kird Ape@11wzUY7erwNmV4ddc1a7lk-P7K9eYXr81
 1x Merchant of the Vale@197SySuWTYDO37_6OKimaWS1wEZcojkGK
+1x Mogg Fanatic@1oxT36Z2Gw0UQtijLraYzmhA2ryEKKI3B
 1x Monastery Swiftspear@1kN9pxxLmDH5zF92PemXMNzbM8e7OazcJ
 1x Rabbit Battery@1ZToSmidd4y_gQPiE5l4mD7SZMuOXRzhw
+1x Reinforced Ronin@1PrMkmvGBnyWCvGKwMAqTBj78NXP2d5Wu
 1x Rimrock Knight@1r82kqFgNQzH41eh3solAKH1l1tSlF2GZ
 1x Abbot of Keral Keep@1EAH6wqpYkdoh-mz-vnH9ZXO5cBGWTkku
 1x Bonecrusher Giant@1Mo_xMBNeQOez57DUO4KZ1e1NkgzSl1vf
 1x Burning-Fist Minotaur@1JnJb1GCe-K-X9M2EkzRgd0qZqGIgtYDN
+1x Dire Fleet Daredevil@1VtEZ_qdiObPEaARyZbOmczG4QeqzGAeW
 1x Dismissive Pyromancer@1X5XLp07GstU0SkJrwpwvx5_pbetULnET
 1x Firebrand Archer@1XXC1JD4UiAI6TMUBRKA-GNgfQiGOIWs2
 1x Fireslinger@1W01hukHDEC_2FygAJSzkVY-YPP0LPNks
 1x Goblin Cratermaker@1ixu83ZwDhBu5DHOTZz0Ovk_5NUEpN1L0
+1x Humble Defector@1XeNBLWAetD6PXE85rSgVCyYikUINA6LY
+1x Irreverent Gremlin@171WSGivWkgjDic7ziyD71DSs4hYbcS2J
+1x Kiln Fiend@1HiLFAxjNUGtchGxyiU04-jVztuH8pDKE
+1x Lizard Blades@1qW0WIseBINSiqy4_nqXJe3RwnN73XG0F
 1x Scrapwork Mutt@1cHLm5ArbMHHa8uZ1qCK7MuVc6omaVF6e
+1x Ahn-Crop Crasher@125OTyrp_76Ms7GHD-tZQx7BvNhxlo32j
 1x Boggart Brute@1DVQL-ehUj-ZJImXC5vm-qxOs1YPjZqWq
+1x Dualcaster Mage@1T6g9ONsxqtRqM3pxt7EyNcR2zgq-A_1R
 1x Goblin Smuggler@19xICsnw1qNyCknHHNH5iddZLJ61Tf5-j
 1x Guttersnipe@1dj0CmzeAPrFdcj701dP-JDW5T0gRvL1R
 1x Khenra Scrapper@1O4_xwVaiwyEZWoTyiro8QwTpbjXL0_3H
+1x Molten Gatekeeper@1J4ZlhmPkAVt8nylwhxmyvdPi35Lo7Z0i
+1x Stromkirk Occultist@1bL2-W6T1FxUEOo7B_JxMDYO_XHOkg1WO
 1x Enthralling Victor@1HUhH6WFWIJbLaZ0vaf-maZw18iOcBqEr
 1x Flametongue Kavu@1864zUUj3pwZaa0HcLFhb4imhED73PtnM
 1x Twinshot Sniper@14mAJbq8WNbHB_IWh7KaauAcjPzsFcXyk
 1x Charging Monstrosaur@1RnHLFezsyQQ8K8L71TLSM-1tXwuMLdOb
+1x Goblin Dark-Dwellers@1g08qZXI561ZI9Y7LplFiOUmmFPwaRG_g
+1x Zealous Conscripts@16JoeqOYMXuYsE3cf7wlJpMOolhQkNU06
 1x Shivan Dragon@1bsb0I5jOYbWKmOgdoPeIGnXfOkbnhjGN
+1x Volcanic Dragon@1TZ1UX-OGhe8jNdvxVugivmVsOdSOO8cP
+1x Brute Force@17LhI5Omjw6yaHZBGRR74UBovLLW9bX1W
 1x Burst Lightning@1xxCrOGGCHzdq-SabO63KV6IVBTl4eES5
 1x Lightning Axe@1XOelhS-JXDaH6oughxOYANyBdz7YRrsc
 1x Lightning Bolt@1EiZvcF_OxrTh_LlfvJpDkhE7UpwCh5AE
@@ -206,158 +307,237 @@
 1x Incinerate@1yBPs9EdW8WTqTrZ-sU2MRukVNFJif-mQ
 1x Lightning Strike@1LDZr3saO_BvRcwzN60LcQKb38AvNj3BP
 1x Magma Jet@1UGLh5GTr8MyIYx4e1FbyJNgfFXWUV5hm
+1x Searing Spear@1Dr0S0F6PsbF4oZadpXLVL8aL4glozIg9
+1x Starstorm@1F3Ey3CBU0ZiLZQCU79wgwckUC7KWFXnU
+1x Sure Strike@17_x5XWwm74Zq8jzNkAxtyMAI6YpaL0Tn
 1x Thrill of Possibility@1J_gLdZJaNx6tdu1B8CbFv3RWA-xwyDCH
 1x Fiery Temper@1QTS7j1iOJEpmVRH831_Fds7pslr6P_vD
+1x Staggershock@1AE9BBJHk8YrsGCJOT9kjjMMWNAezU-0w
 1x Stoke the Flames@1UUyKayHQqe6GmRe31ikrm28kFZExCcXN
 1x Chain Lightning@1NYW4GAJelZfKmynwe5s-Wzm1N4F5c2NZ
 1x Faithless Looting@1EWHDukCMd_NXxBJVbJHS_AGsC6u0lNQb
 1x Fireball@1uxkFJd-GYh4wXmejixLgumXlFGIQ_giO
 1x Firebolt@1ADJwfQC34NZgAIwK3Eib03s9IZI1eP35
 1x Flame Slash@1eToH2CMSNz21oMAVgNu47uASj8UT8JME
+1x Reckless Charge@1bEFugOQgVHaxdN48vcJl67sOZ5sA6s5y
 1x Go for Blood@1BczJKjoFqSKGMHp-uLeX6w2uDXEXu23p
 1x Kaleidoscorch@1mwCQGV6rxj_rLyBlX9zpcMIoKXGl5Vzf
 1x Pyroclasm@1Ktju59QYmRKFKbbTtORfi9VEmIFTrCOc
+1x Roil Eruption@1zqfZuniK3FpIORp2WMOQr4k5INqEGfLi
 1x Tribal Flames@1ZVwUgISGafctHYAgiG3MIiCErkVWY9PX
 1x Act of Treason@1Q6GvTFQDJi3f5onvty0OQVja3PFe2h1p
 1x Arc Lightning@1p7qVIlfL08cTRavNmGpVFvuY3bV8ghuC
+1x Light Up the Stage@1TVi8wndG6Un4XpUQxBTAzSHYeL6SHNmj
 1x Radiant Flames@1QxLfCIi-dLikpFE6hSlmbYhVpHl8vvIx
 1x Alchemist's Greeting@1zyjWYp11L5llgRCnPkmarFGSZWNnfOXk
+1x Slice and Dice@1SNCfOFgA9yuXBJd-wpKByLcpa40aS9T_
 1x Pyrite Spellbomb@1JA6nAuynufEx5Or1riX0yWKhms0BlgBY
 1x Seal of Fire@1cGQ0fpjR8eHWYI835SVljUs6b9my_suH
 1x Almighty Brushwagg@1DnkP1PTa410QSz0-dH8enNfxpquS1lfn
 1x Basking Rootwalla@1zfysAnUOjDxYi3Ou6GF7meyP3SG46uZW
 1x Birds of Paradise@1gEc0rO1GI0z43CtpgnvbVDRAFy16TRoP
 1x Dragon Sniper@1UwxSrL7K18jHqDdYEYZiN0pzbKPkeQ26
+1x Gnarlwood Dryad@1Y1kJdcw4Fuj7xsY7HOHa5XX4W9Bctjqk
 1x Llanowar Elves@1nNVrhSNWSjH5VpTVU1HFHl_Wa0oDVlYs
 1x Nimble Mongoose@1aUs1Mh2moX5XDL0uEHK1XjEoHfm76Nm7
 1x Ulvenwald Tracker@1mlenmI6RqcyqI6Vt_uQ3wKit1MI5Rcka
 1x Wasteland Viper@13-UofRhA3Fdti0BqxN5prZDMhiORGoRx
 1x Wild Nacatl@1q-_lpJOEj4GEGzqjTaf24KjVr9atVeos
+1x Aloe Alchemist@1K_HLS-GOK4YF42VE0_AEEA-GikAsKLyZ
 1x Ambush Viper@13I_7pcqOmG5frDj9qHnlAiTPlm5Rrmi2
 1x Elvish Visionary@1kK3RaQfuqb4undNrhYiI1OIlygMrgd2J
 1x Kraul Harpooner@1z84drSuJ-qY6pl9Wt3B9QkL89V7F-b82
+1x Leafcrown Dryad@116dNhUPhoa25FTRKCOCe2rVlA0dYl_2L
 1x Nishoba Brawler@1kPkQsL6rCaiUmvNbCpqoOFMeqo9G3SVy
+1x Noose Constrictor@1-NZMqay4rr6IgdTXnINa4EfoGz56rJoj
 1x River Boa@1k0TU56iLf6-RaBMWc2Mhsq-BZSBEcmml
 1x Thornweald Archer@1zdUEw2QvlLsPTUK8Qsrh3L5HCzWCla71
 1x Treetop Ambusher@19UB5tFNFswktJAmLmqWBOVsDQVtZL3F0
 1x Wall of Blossoms@1VzYYN1Oy0xLEkZgiKvlbz9q49CZHN_P5
+1x Werebear@16nOhZN5rLanN8DsoeLnbuO234Djrjokg
 1x Wild Mongrel@1ZqWTtk8c2JbNbjnXh9TmvqtYgz-sbhxJ
 1x Arlinn's Wolf@1GN6pSlM0UTCQIt2eEDkIt9ATBy5ohL7q
+1x Beast-Kin Ranger@1bUGVzwzati9jLISXhb35-_R6aWQM1T0W
+1x Boon Satyr@1XItmsj7HEZoYrj3XZq9olScSGBpL5bzo
 1x Eternal Witness@1OTyTR5sbDcm7m_7ItAyuKsx2Vw0ZmmR2
 1x Reclamation Sage@1au2Foc2BxpBvdJMbLS0G0pmVEDhN8LSZ
 1x Stickytongue Sentinel@1Joxv22OykbA8IJMZkSpN8MUiagBQpLfC
 1x Thrashing Brontodon@1qbHXE_uYOtPLVpU6EEGjoGCGcF74AORC
 1x Briarhorn@1boBEzhgiYqfEPEOOQkBazrqtEeIgLL4x
 1x Briarpack Alpha@1Z8-0L8Lp1M0-1vfw6hjU73lPjDJCaXJq
+1x Elvish Regrower@1cx55t14C4bVaQ_9F34xo0p4wbipuX1kN
 1x Giant Spider@1naTvDbpgHdHwvPoxr6VABh0er5vumjSG
 1x Wildheart Invoker@1zcSIS7Vn_hpPozqm80a8qbfRk3-4nf2-
+1x Owlbear@1k6jU1ayZjNf8T9uiZQRrdIVcnutiZVXn
+1x Somberwald Stag@1Gbo1OUAHG-2XxrwiRysP_VFnrOiNTTac
 1x Stingerfling Spider@1-NoLlKDtTD6BlK2uFT00GnAnnVkD1dX5
+1x Tajuru Pathwarden@13Y41rSK3SxA92ninrK1KZXmDVtmMKQm6
 1x Affectionate Indrik@1iH_irgdLhkJnNJOa9i1jwM3kjE5T8_3l
 1x Colossal Dreadmaw@1SLTy2WjIxtJH2lpRzY62gm9tShj4ldFv
+1x Galewind Moose@1WpZPIMB-gC4U6KaFc1AiLmsx315dH-zz
+1x Hooting Mandrills@1XEEKgJ76sNFO12Upoc7apyMAtoSeQNdZ
 1x Pelakka Wurm@14ntj1NQ9Wk4lWZwUAjVGtkGClei5coKC
 1x Berserk@1FhmgUv6Ty_vCeIBYNQnbrIGfIQS3JTmx
 1x Blossoming Defense@1sCwLa_jfXCHTW5ePM-SVrO0BzYoJPA3O
 1x Fog@19VoJYxDupL1dpHJgSH56q37ooxO3tqUe
+1x Gaea's Might@1ZiZHn1t0-c4FJM_XbuRB9uf376Obo85W
 1x Giant Growth@1-kTA7JNUC_BbzYb0RRw8Qp-bJ78Dh_SS
+1x Reclaim@1qKt2GfVLpE1OvZ-0ksy1fDUHe7MDWeFu
+1x Vines of Vastwood@18r3BkHd_0d8OL7hh2-BDJ7Phj5ENjVk0
 1x Naturalize@1g_0X-N0ZL_jeOWCgCynitUZ_Qa8vq4Hh
 1x Ram Through@1zlyP9FUnstjor51kSla8MlRxisg6qAv3
+1x Return to Nature@1Xk9ktlSwCyEUdWoZnLtepNdBDjMkHTNv
+1x Sylvan Might@10i2TfNjzyKiLiVlB4g1XIFsgaaIC5mZU
 1x Titanic Growth@1vwh_BsCYWL1w5Quqk8JT8HcDgyd1VpKq
 1x Verdant Rebirth@1ZpHWFWTn4T6gELGTHcNeR3BhwGdNnGki
+1x Wilt@1xW4Gf3gOWQRIzXgf0D__FYjEQtTcaVG-
 1x Band Together@1ujCNHL0APwa9dbm6NoFDRm46Z0fWvE14
 1x Broken Wings@1vfDItCxpXBJvsRmvdNPySQ-rhDYmd0SB
+1x Pick Your Poison@1nlJSfiEqnuOT2G3moNmCYXL4TT4cn1gB
 1x Prey Upon@10UCDAi6NEMx9EH3swD9tm4_c1fs9oVw4
+1x Epic Confrontation@11TsjMSQ_qlqfWVXlNKG82G7ha-rQaz6r
+1x Explore@15ip6qF1kuVcNZIK8UhOtJ5y21_piuJiz
 1x Rabid Bite@1aZ97XqrwPUODjuP0KXxYtFOfmg3LM3_U
 1x Regrowth@1qFWi07qp-ipla_WfOIuvz7gGZfgHo_cA
+1x Harmonize@1u9usBGVhjiIZoA37Lu7FQPVlH1M-B_jt
+1x Overrun@1W-dr4he4YbCUtJY0N_F5y8aGmJcfC2iP
+1x Audacity@1SOR3PkiWNTAZE7MyGuiTmmsUs07uyGtb
 1x Rancor@11aUXTib05Q1thUrZT7y6ZLWzbRPhFUyy
 1x Kenrith's Transformation@1EeJYb8VMA43ODMfhkC8ZUIpNFVerKJyG
 1x Rune of Might@1BdBus8ql4zfKvczZRT4S6KGBOq-Ome6K
 1x Feral Invocation@182X7ufx1YNNcsjdD0vhP9Ogg7f_HfGRc
+1x Garruk's Uprising@1JhWcQ8WfkBjiKCDBVYdLEy7c9HYDPyYK
 1x Azorius Charm@16q-NWWwf-ovqg-6A2u0ice7Z8OYAJLvw
+1x Faithful Mending@1rlulOcourQ36ld86_KkYKanyXxnfGtis
 1x Momentary Blink@1a59C7kLJluH9B-aVklo_axEa7rTeq11X
 1x Absorb@1AtrnY-m6IQhXTQZRaUlBe-sRgLtiqr9i
 1x Reflector Mage@1IuJW0yv3SxlvSgfTNIqWAdicnwj8Pg6t
 1x Spell Queller@1aKYK9bcnxdX-PBRbpnEclBF8hZa28WKl
 1x Ojutai's Command@1DCbWkbvJQoD3_6cJRm1C2rO5BpfeVvVL
+1x Supreme Verdict@1Z2RdTJTkPIbdbIxIR1NM7F4K8NeiuOi-
+1x Cloudblazer@1OCApLireAH2RQwj2AzWIJ3jtx48AuVeQ
 1x Agony Warp@11OpQNig0q_cGcv695O3yQ31wjNhEOnUi
 1x Baleful Strix@1B2y3eJpzStLYofceNxc-OiaYr1184Oac
+1x Drown in the Loch@1R7ZNQ7rB5VmCOhm-JDzNASOiupNL159j
 1x Far Away@1JI2hLB0k7MqT65K_hahnDf_UEI9so7YZ
+1x Dreadwing Scavenger@1ABuW9qM2iucyfqJ4cDaIAxouR-aOtW7Q
 1x Forbidden Alchemy@1LDf0-PdYqcAjj42B8MIWCgodACq5fPgX
 1x Soul Manipulation@1hMZcoEhiqNue92OvDrVDW8WL3dMrAsH8
+1x Hostage Taker@1fz-PL15jt8CfpTlmyPu2IdictacvY3ZK
 1x Terminate@1nTiPZ9GrmWw-JDYOyj6jqlKx4ig5Hll5
 1x Balduvian Atrocity@1MpStMiBo_yD2D6jLsXHyJFoEGKGTzdhb
+1x Blightning@1o_0OkISVZ1VqE4xrlfExKUw5rO0h7g45
 1x Kolaghan's Command@1Ptvjb5y_VGxoybqwhQNVq_u7YD3jtPxV
+1x Flinthoof Boar@1mHnoSeoXHqqeb-ypqNhW6gLQQtwC_ngU
+1x Savage Twister@19g_jWPL3Hle9gQBJTG2XRnAGd9cM72Tl
 1x Territorial Kavu@18DABXYhw9bjQXRNMZe8Jxdk02ay55KDX
 1x Yavimaya Iconoclast@1K5fi_dKKskgcrFp7ltIMGX9h7BFSY5tp
 1x Fires of Yavimaya@1fG1wKcpd22oAAzRJs21yPL6CMe8sfNH1
 1x Bloodbraid Elf@1omUfjMDE2PlynDZY-HjHSHPn5QdbSzg_
 1x Ghor-Clan Rampager@1Alj_lE1312Dpx72JDVEggMK2FSi8DQQ3
 1x Qasali Pridemage@1ZC4gq0kKiR_5dITUbbuDu7mu4_r23Nt8
+1x Armadillo Cloak@1I8sIzVwZxysNTOly9gq_2hhnvSoqsm8c
+1x Benalish Sleeper@1ZOnVC7muwoEURlE2JXv2EWWVXVFoJhPl
+1x Consecrate Consume@1EU1breGjliY9O3jtqCbeic66Mil8dg6j
+1x Damn@1a9yLKqmEfRG_-QHGsEi92-_xVcJQ3WiE
 1x Phyrexian Missionary@1NZ0y7_MV4c45zx_cuAMLR1ra-4kN0vFq
 1x Shrouded Shepherd@1XA6DDKnpS99a0J1cbP8vbcKC0ihrUmUd
 1x Tidehollow Sculler@1F73YTfd1HelgzohUnLcubAlzmMy3BwIE
+1x Zealous Persecution@1PSospJ4BU8LN6hLdx7777nIhW7F1xlPU
 1x Mortify@12Xndg3MImgpGno_r65JkQjkrjZDSN2Yg
 1x Unburial Rites@1p2W1PWGYDOol7BCr4EZ0fJnf1ZrEiV6V
 1x Fire Ice@1pGN_80YCbK7Vy5VvvaP7ApMKEkvtE_UF
 1x Izzet Charm@1mzhSdT6vKNFaQqb81A41aEuG9CGFlskw
 1x Electrolyze@1YSdr-NlHlUWKEA4P4yks6gK4rg0sn3Zf
+1x Abrupt Decay@1TFNb8CUAG0eLRh6oDF4f3iMy9KxZBrHT
 1x Putrid Leech@1DMs8nvQhjbsAoTd4S6VeqDsW-5sBGVfX
 1x Tear Asunder@1aXKhNoIu_JyQ7jCFBW8fXnT8lSq3uk0a
 1x Putrefy@1sHic24-RL0OcJS3Vto-1jY8tQMshKvvt
 1x Boros Charm@16DmMN5ieEQhvgb0FvEZT-_w9sxp0pQdF
 1x Lightning Helix@1x3_TBEid_mPUCU1KxuReb0W5bvZXhXn3
 1x Skyknight Legionnaire@1t77J1i0uith9ZCvbW4FUx8CI-yTJennx
+1x Warleader's Helix@1CtN1T5XgkEEjkSgNSTLiehXW54X-KhNX
 1x Applied Biomancy@1-OVbmzb1hOBKeyr-JArOYXUqoZA1O1zs
+1x Decisive Denial@1fP-dkMB4dHCZSQZdQdNoa2-1LH8UXAaT
 1x Simic Charm@1R_-YAahv0zkqU7CiTXTTSaIfR0ZnN4i8
 1x Shardless Agent@1bWImV0P4ZkPu3XnAVA164uupLTkbOd2p
+1x Trygon Predator@1b67O1JgrxfEBkLi6tUEaO-L-WrIRaQUF
 1x Mystic Snake@1qLR07dMHZNzuIgbR6BXIYl_48L1h0LWg
 1x Colossal Skyturtle@16XpjQuBxNt6Y3SV0BYqOVQ7O0SPT12T_
 1x Bant Battlemage@1oOmmlzkv5brTQVROuNOK4YwYREzcET4Q
 1x Bant Charm@1TlIMXk5kPa8EiDIbdl-of2h1ZW-hrhXd
+1x Rhox War Monk@1ZvUtrjnyd27TMibILQXdbg398oRRZFfy
+1x Dromar's Charm@1nUDfTB-jR2P_B3PzOIt6srP8bOS240No
 1x Esper Battlemage@1sJ8OwjxTBA2oan-_nlWa9ZhaUotdJePu
 1x Grixis Battlemage@16_As5R_6wPvuYS0LJz8w7afDb1k0pnHj
+1x Grixis Charm@1iARW7-cegBsd_ea1e7vl_aShiE8DRai4
+1x Maestros Charm@1FoaG9X-B9U5uOf9TuWrHMOHZQgsIY8SY
 1x Granger Guildmage@1N1Iwt3vko59mA2X9XtATEbN-aRl2QWwZ
+1x Fiery Justice@1I8hpwkfimZPtWlsC62mXmRRmc59dObW9
 1x Naya Battlemage@1FsOJjcCDSU82IdGjBcbVRBsaRDoI6gO2
 1x Naya Charm@1MM_u9lDOne5pM44nboTfJIJq0ryhP1eA
 1x Thornscape Battlemage@1PQzbEgDYwvwXknYJLdoTQwVAh2SkxmyU
+1x Woolly Thoctar@19aAu3SLypuPVD2Q8cyp1PDDUdoTZ5FAr
 1x Siege Rhino@1bMkJuvKIXGKInICKERRIcRjwnrtRR11V
 1x Jeskai Charm@1HAUC4F6bKj1XWF9bXG1JTJtsz2gQKGCZ
+1x Mantis Rider@1Zo0D2W9Rq6KvTU9vy0LTuLO5zTzXU9RK
 1x Sultai Charm@1kmT4GB_p6fm_XfgUExhjoqDEyseLzX1W
+1x Crackling Doom@1q1YHkyC4vEDmo0n0JHixIh4Kmo85PHG_
 1x Temur Charm@1i9gDQou-_dFK52RsVWa6BOcDiTGhoXcv
+1x Fusion Elemental@11GlH37oAP5swtTpjmEY_xdESAlyecZr8
 1x Ornithopter@1MMrAZ3SS2AA64c3GzBnUPsWaZJE-Lc8r
 1x Gingerbrute@1f0ZRWXghyWaiMpNBc8a4YO0y6FhqrOe0
 1x Containment Construct@1CEZEPaJQCwDbs6x5JCJtzmvffWozeNpp
 1x Perilous Myr@1YrayphgBJauRNAgQ--HpeVtDJImPkziw
+1x Runed Servitor@10Lc6jzZ6n9AcfxDropsAkxRXQ_cQex3H
 1x Circuit Mender@1IqfVU7WNPVG66r0-vdJUyuxGkGvKpxuT
 1x Filigree Familiar@1XbdtxuSkz_JySGEJ_zOSAq1p9DhS5qDy
 1x Skyscanner@1LPMEXwv6SlU8SX1LyEVWtUSUp90rYFdQ
 1x Juggernaut@1o95yn4y_UkekCx2eYyvl_wVJCacoQOzG
+1x Peace Strider@10hSOLodw8qt8eW9FvHZLQeLAesqnQ8Iz
 1x Pierce Strider@1GFkV1t1C7_ppUX9IthWW_ErVQiUv1-3H
 1x Snare Thopter@1WA2vvv5J3gW5d3T2QQFL0AVqBD4yWtct
 1x Treasure Keeper@1g1_pagw1FJ6OxICzfTWAkefk-GwWZMwO
+1x Duplicant@1HjScwJRNs4IzmC2a4iluzvsk5ElhSe_N
+1x Steel Hellkite@1HD_ywIQ3M6uQEx5nx19ud7veRdxNaLCb
 1x Meteor Golem@1gusVxTXpjmGDlmsi1jbc-rKOUubv6gfR
+1x Basilisk Collar@1IXkxW17Ssmtq5ncLiCNfDpl1K2o30C7G
 1x Bonesplitter@16FTZv7ELpAN-23bsi9ARj7Z0KhzNEinX
 1x Brainstone@1XbFAKBKJ2R_Wss_6KMCGdF5PNDxzq5tG
+1x Cliffhaven Kitesail@15abhXO2RVKKuTaQDFCXs5jIZAjaqVZiU
 1x Short Sword@1kJIZynwEojRkZGkXj4murlEvHo0oVQ3x
 1x Zephyr Boots@1dr6k2idZ6J-nF6C-HVQxFm1jDseM6vH7
 1x Alchemist's Vial@13HYTa6HXKl_PlYrG-tE3sIsCWv2HxoIX
+1x Mask of Memory@181GNnvpUet5FsKnMqELFZpkHgVSYhjSL
+1x Short Bow@1IojKMfIr9AFaaPd1mNsb5j5975YBVtCq
 1x Smuggler's Copter@1zj-J3VPMeOTkZRoBKUUaLuL1zDTQMo4x
+1x Loxodon Warhammer@1h5H2RsMfPF0e2ktph_gjuF2uhI_29VB7
 1x Icy Manipulator@1kfmikYmcwc4PjCeKSAx8TAtv3k5G-5vt
 1x Nevinyrral's Disk@1PfllfdR86rPrEqtk5UXxqO00mczPqvdL
-1x Ardenvale Tactician@15rNZoHqiTIXCe9cP7ldYt343AOqO1mb4
-1x Charming Prince@1BLJe1rY0f_g513ozFKqEGPRIhZIRXORc
-1x Shrike Force@1aYCiQVz3maBNuHRTmnNldaM4CPg0Yzbv
-1x Glorious Anthem@1b5l09LKmGyQoKqYeDSj2kOQj7VF5xn8N
-1x Venser, Shaper Savant@1pcNRhZOzlp-DdqxWMx8QkXBH0quemRBI
-1x Black Knight@1PYotC-08ZyEJugKq-_YvZ5Is9-HuQy1c
-1x Skeleton Archer@1cDZyf8GdH2FpmlYked0Llvcvgh_syl78
-1x Macabre Waltz@1YcyBDqHiKA3jGghOkMLbUVyeYF4-lfTA
-1x Goblin Arsonist@1lOrppGABJLndys5Z0e9QYDITVXdbadPW
-1x Dire Fleet Daredevil@1VtEZ_qdiObPEaARyZbOmczG4QeqzGAeW
-1x Volcanic Dragon@1TZ1UX-OGhe8jNdvxVugivmVsOdSOO8cP
-1x Overrun@1W-dr4he4YbCUtJY0N_F5y8aGmJcfC2iP
-1x Audacity@1SOR3PkiWNTAZE7MyGuiTmmsUs07uyGtb
-1x Benalish Sleeper@1ZOnVC7muwoEURlE2JXv2EWWVXVFoJhPl
-1x Damn@1a9yLKqmEfRG_-QHGsEi92-_xVcJQ3WiE
+1x Recruitment Officer@1LhaoQ7Z_rQPdsd6zXBv57tp4b2pabSDV
+1x Soul Warden@13bgVqgAp5cvNS8UP1Mehcwq36vcA8ibV
+1x Dazzling Angel@1xBqABTORN1Vs6UKAD_uUVBCfMbSvDXKO
+1x Boomerang@1F2GSfKRVf1duk9b8I-JTTGoHnFgVFu7Q
+1x Unsubstantiate@1dUCwOHncJU2hNZVjVN7xCw4wNPv4cds8
+1x Witness Protection@1321c0eY47sCMv5SA5ea3tYn7MU_i8T50
+1x Faerie Dreamthief@1M2_PPzz1suyzrAIcEKu63fDcqwFHAgB5
+1x Scrapheap Scrounger@16_ASJYADWjb9pgKfPxiYVcclXt9wSpEr
+1x Frenzied Goblin@1iVZrNrQCvA9LQnhraENOz5idstoEzGAM
+1x Infuriate@1UGpVAPQ1QaBrpmzOYqqMKozY_kmnY5wd
+1x Savage Punch@1xbJqUaoK81xDvPk3ZM5oF73Gb8-Glo2T
+1x Judge's Familiar@1KA6mCgA8ZdPikh9maz4njSbggEYjRIJb
+1x Azorius Guildmage@1GaZT8KqGCd3IIHicA0zCtx-uH0uMPT3E
+1x Lyev Skyknight@1Gcd0OoE7YKnh58phlMCHT2nvzMNO5fzv
+1x Tyrant's Scorn@13QQ3smybEnpAgVnHX1pfeomBF9MQ2JYz
+1x Halo Forager@19lJAR7cUJt3o9gf8Of_47XQ3MirQGGpJ
+1x Claim Fame@1-QZY_gqSnaGpFhHUuGg5JgDosa9nzWly
+1x Judith, the Scourge Diva@1A4Iguyo605JhIY3jhIam0tqNRfkiPrtF
+1x Balmor, Battlemage Captain@1eszEkcSzjaZN9p46ihF_sIF0lNFiHB49
+1x Enigma Drake@1Xoj_l32juzi-rMyzDxSwE2f6VANRpMn5
+1x Prophetic Bolt@15BKmKJGJpy2vEYg68XHSQF8_CBa_iUTl
+1x Golgari Charm@1G1rKKwtjBLFzhslk8O9XZMLgaY4fOTBe
+1x Stormscape Battlemage@10_FFDbDzYBmOdSwKkmHaTCgCCv_F3d68
+1x Skullclamp@1j2GjNDBsJ4HpiI4w2RhUD4qO_V9BpusD
 2x Plains@1c6Yzd4NSLaG7zh0J31n1luupwKnLuhqo
 2x Island@1WhdSTh3Tv48wbs8XqcfKLcIoOClClrjr
 2x Swamp@1M0BIq95MVGKboP86yItnyls32jGBU49l
