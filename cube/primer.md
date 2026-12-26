@@ -2,7 +2,7 @@
 
 The Staple Box is a singleton Battle Box for two players, designed to be bar-friendly (a "bar cube"): one shared spell-only library, no deck-building, no accessories. Each player also uses the same small set of lands outside the library, called the station. The goal is a cube that is compact, quick to set up, and easy to play anywhere.
 
-Every card in the shared library is a cube staple: a card played in many active, landless, public Cube Cobra cubes (90–540 cards, no lands in the mainboard, at least one follower, updated in the last two years).
+Every card in the shared library is a cube staple: a card played in many active, public Cube Cobra battle-box cubes (90–540 cards, up to 10 nonbasic mainboard lands, and battle box in keywords/tags/categories, updated in the last two years).
 
 ## Rules
 
@@ -30,7 +30,7 @@ Cards that name a land on the battlefield to destroy, exile or sacrifice it are 
 
 ## Card selection
 
-Cards are picked by popularity: a card ranks higher the more active, landless, public Cube Cobra cubes play it. Popularity alone doesn't guarantee a slot. A card is left out if it breaks the rules above, even if it is very popular. That is why you won't find cards that need tokens, counters or other accessories, search or shuffle the library, destroy lands, or need four or more mana of one color. Cards that only mention something absent are still fine.
+Cards are picked by popularity: a card ranks higher the more active, public Cube Cobra battle-box cubes play it. Popularity alone doesn't guarantee a slot. A card is left out if it breaks the rules above, even if it is very popular. That is why you won't find cards that need tokens, counters or other accessories, search or shuffle the library, destroy lands, or need four or more mana of one color. Cards that only mention something absent are still fine.
 
 The next step is a set of judgement calls. These guiding principles can override popularity and keep a card that passes the rules out of the cube:
 

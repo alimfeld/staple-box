@@ -10,9 +10,11 @@ import {
   cubeIncludedInPopularity, cubeFilterNote,
 } from './lib.mjs';
 import { TAG_SIGNAL_GROUPS } from './rules.mjs';
+import { classifyCubeForPopularity, extractCubeMetadata } from './battlebox.mjs';
 
 const UA = 'staple-box-tool/1.0';
 const CUBE = 'https://cubecobra-public.s3.amazonaws.com/export/';
+const CUBE_METADATA = 'https://cubecobra.com/cube/api/cubemetadata/';
 const SCRY = 'https://api.scryfall.com/bulk-data';
 const RAW = join(ROOT, '.cache', 'raw');
 const RAW_META = join(RAW, 'meta.json');
@@ -43,6 +45,44 @@ async function downloadTo(url, dest) {
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   await pipeline(Readable.fromWeb(res.body), createWriteStream(dest));
   return res.headers;
+}
+
+async function fetchCubeMetadata(cube) {
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(`${CUBE_METADATA}${encodeURIComponent(cube.id)}`, {
+        method: 'POST',
+        headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
+        body: '{}',
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      const json = await res.json();
+      if (!json?.cube) throw new Error('missing cube metadata');
+      return extractCubeMetadata(json.cube);
+    } catch (e) {
+      lastErr = e;
+      if (lastErr.status === 404) break;
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
+
+async function mapLimit(items, limit, fn) {
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const item = items[next++];
+      await fn(item);
+    }
+  });
+  await Promise.all(workers);
 }
 
 async function main() {
@@ -105,9 +145,14 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
   const now = Date.now();
   const maxAgeMs = config.cube.maxAgeYears * 365.25 * 24 * 3600 * 1000;
   const cutoff = now - maxAgeMs;
+  const stationLandsMax = config.cube.stationLandsMax ?? 0;
   const landIds = new Set(Object.entries(simpleDict).filter(([, v]) => /\bland\b/i.test(v.type || '')).map(([id]) => id));
-  const counts = {};
-  let activeCubes = 0;
+  const nonbasicLandIds = new Set(Object.entries(simpleDict)
+    .filter(([, v]) => /\bland\b/i.test(v.type || '') && !/\bbasic\s+land\b/i.test(v.type || ''))
+    .map(([id]) => id));
+  let baseMatchedCubes = 0;
+  let landExcludedCubes = 0;
+  const candidates = [];
   for (const cube of cubes) {
     const updated = Number(cube.date_last_updated);
     if (!Number.isFinite(updated) || updated < cutoff) continue;
@@ -116,11 +161,70 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
       const oid = idxMap[idx];
       if (oid) seen.add(oid);
     }
-    if (!cubeIncludedInPopularity(config.cube, seen, landIds, Array.isArray(cube.following) ? cube.following.length : 0)) continue;
-    activeCubes++;
-    for (const oid of seen) counts[oid] = (counts[oid] || 0) + 1;
+    if (!cubeIncludedInPopularity(config.cube, seen, Array.isArray(cube.following) ? cube.following.length : 0)) continue;
+    baseMatchedCubes++;
+    let nonbasicLands = 0;
+    for (const oid of seen) if (nonbasicLandIds.has(oid)) nonbasicLands++;
+    if (nonbasicLands > stationLandsMax) { landExcludedCubes++; continue; }
+    candidates.push({ cube, seen, nonbasicLands });
   }
-  if (!activeCubes) throw new Error('no active cubes matched the config filters');
+  if (!candidates.length) throw new Error('no active cubes matched the config filters');
+
+  // Cube metadata is cached per cube and only refreshed when the public export says it changed.
+  let metaEntries = {};
+  if (existsSync(PATHS.cubeMeta)) {
+    try {
+      const cached = JSON.parse(readFileSync(PATHS.cubeMeta, 'utf8'));
+      if (cached?.entries && typeof cached.entries === 'object' && !Array.isArray(cached.entries)) metaEntries = cached.entries;
+    } catch { /* rebuild below */ }
+  }
+  const toFetch = candidates.filter(({ cube }) => metaEntries[cube.id]?.date !== cube.date_last_updated);
+  if (toFetch.length) console.log(`fetching Cube Cobra metadata for ${toFetch.length} candidate cubes (${candidates.length - toFetch.length} cached)...`);
+  let fetchedMeta = 0;
+  let staleMeta = 0;
+  const metaFailures = [];
+  const saveMeta = () => writeJson(PATHS.cubeMeta, { generatedAt: new Date().toISOString(), entries: metaEntries });
+  await mapLimit(toFetch, 10, async ({ cube }) => {
+    try {
+      metaEntries[cube.id] = { date: cube.date_last_updated, meta: await fetchCubeMetadata(cube) };
+      fetchedMeta++;
+      if (fetchedMeta % 100 === 0) saveMeta();
+    } catch (e) {
+      if (e.status === 404) {
+        metaEntries[cube.id] = { date: cube.date_last_updated, unavailable: true };
+        fetchedMeta++;
+        if (fetchedMeta % 100 === 0) saveMeta();
+        return;
+      }
+      if (metaEntries[cube.id]?.meta) {
+        staleMeta++;
+        console.warn(`metadata refresh failed for ${cube.name} (${cube.id}); using cached metadata: ${e.message}`);
+      } else metaFailures.push(`${cube.name} (${cube.id}): ${e.message}`);
+    }
+  });
+  if (fetchedMeta) saveMeta();
+  if (metaFailures.length) {
+    throw new Error(`cube metadata fetch failed for ${metaFailures.length} cube(s):\n  ${metaFailures.slice(0, 10).join('\n  ')}${metaFailures.length > 10 ? '\n  ...' : ''}`);
+  }
+
+  const counts = {};
+  let activeCubes = 0;
+  let landlessCubes = 0;
+  let stationCubes = 0;
+  const excluded = { noSignal: 0, unavailable: 0 };
+  for (const { cube, seen, nonbasicLands } of candidates) {
+    if (metaEntries[cube.id]?.unavailable) { excluded.unavailable++; continue; }
+    const meta = metaEntries[cube.id]?.meta || null;
+    const decision = classifyCubeForPopularity({ nonbasicLands, meta, maxStationLands: stationLandsMax });
+    if (!decision.include) { excluded.noSignal++; continue; }
+    activeCubes++;
+    if (nonbasicLands === 0) landlessCubes++; else stationCubes++;
+    for (const oid of seen) {
+      if (landIds.has(oid)) continue; // lands are station/outside the shared spell library
+      counts[oid] = (counts[oid] || 0) + 1;
+    }
+  }
+  if (!activeCubes) throw new Error('no active battle-box cubes matched the config filters + metadata signals');
 
   // Cache cutoff scales with the largest cube we build: keep the top 6x its size, plus current/override names.
   const candidateLimit = Math.max(...config.sizes) * 6;
@@ -129,7 +233,8 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
     .slice(0, candidateLimit)
     .map(([id]) => id));
   const popNote = ` (${cubeFilterNote(config.cube).replace(/, $/, '')})`;
-  console.log(`active public cubes${popNote}: ${activeCubes}; cached top ${qualified.size} candidates (limit ${candidateLimit})`);
+  console.log(`active public battle-box cubes${popNote}: ${activeCubes} (${landlessCubes} landless + ${stationCubes} station-land) from ${baseMatchedCubes} base-matched / ${landExcludedCubes} over-land-limit; ${excluded.noSignal} no battle-box tag, ${excluded.unavailable} unavailable`);
+  console.log(`cached top ${qualified.size} candidates (limit ${candidateLimit})`);
 
   const kept = [];
   const foundNames = new Set();
@@ -217,6 +322,13 @@ const [idxMap, simpleDict, cubeLastModified, oracleBuf, defBuf, tagBuf] = await 
     exportAt: manifest.exportedAt ? new Date(manifest.exportedAt).toISOString() : null,
     cubeDataLastModified: cubeLastModified,
     activeCubes,
+    candidateCubes: candidates.length,
+    baseMatchedCubes,
+    landExcludedCubes,
+    landlessCubes,
+    stationCubes,
+    excludedNoSignalCubes: excluded.noSignal,
+    excludedUnavailableCubes: excluded.unavailable,
     candidateLimit,
     filters: config.cube,
     counts: sortedCounts,

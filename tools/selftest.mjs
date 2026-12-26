@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { classify, themeTags, stripReminder, TAG_SIGNAL_GROUPS, S1_REASONS } from './rules.mjs';
 import { groupOfColors, validateConfig, pairKey, tagGroupMap, tagConfigErrors, earlierPrinting, resolveFlags, comparePopularity, cubeIncludedInPopularity, normalizeGuildKey, normalizeTripleKey, percentBounds, sliceBands, structureChecks, sliceTagOf } from './lib.mjs';
+import { classifyCubeForPopularity, extractCubeMetadata, hasBattleBoxTag } from './battlebox.mjs';
 import { mpcNorm, parseVariantName, queryNameForRow, chooseVariant, isMpcImageId, sortVariants } from './mpc-lib.mjs';
 import { buildPrintProfile } from './mpc-profile.mjs';
 
@@ -350,22 +351,36 @@ assert.equal(chk('creatures').match({ t: 'Instant' }), false);
 assert.equal(chk('color W').match({}, 'W'), true);
 assert.equal(chk('color W').match({}, 'U'), false);
 
-const landlessCfg = { ...cfg, cube: { maxAgeYears: 1, landlessOnly: true, minCards: 90, minFollowing: 0 } };
-assert.deepEqual(validateConfig(landlessCfg), []);
-assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, landlessOnly: 'yes' } }).length);
+const stationCfg = { ...cfg, cube: { maxAgeYears: 1, stationLandsMax: 10, minCards: 90, minFollowing: 0 } };
+assert.deepEqual(validateConfig(stationCfg), []);
+assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, stationLandsMax: -1 } }).length);
+assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, stationLandsMax: 1.5 } }).length);
 assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, minCards: 0 } }).length);
 assert.deepEqual(validateConfig({ ...cfg, cube: { maxAgeYears: 1, minCards: 90, maxCards: 720, minFollowing: 2 } }), []);
 assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, maxCards: 0 } }).length);
 assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, minCards: 720, maxCards: 540 } }).length);
 assert.ok(validateConfig({ ...cfg, cube: { maxAgeYears: 1, minFollowing: -1 } }).length);
-const popFilter = { landlessOnly: true, minCards: 2 };
-assert.equal(cubeIncludedInPopularity(popFilter, new Set(['a', 'b']), new Set(['b'])), false);
-assert.equal(cubeIncludedInPopularity(popFilter, new Set(['a', 'b']), new Set(['c'])), true);
-assert.equal(cubeIncludedInPopularity(popFilter, new Set(['a']), new Set(['c'])), false);
-assert.equal(cubeIncludedInPopularity(cfg.cube, new Set(), new Set(['c'])), true);
-assert.equal(cubeIncludedInPopularity({ maxCards: 3 }, new Set(['a', 'b', 'c', 'd']), new Set()), false);
-assert.equal(cubeIncludedInPopularity({ minFollowing: 2 }, new Set(['a']), new Set(), 1), false);
-assert.equal(cubeIncludedInPopularity({ minFollowing: 2 }, new Set(['a']), new Set(), 2), true);
+const popFilter = { minCards: 2 };
+assert.equal(cubeIncludedInPopularity(popFilter, new Set(['a', 'b'])), true);
+assert.equal(cubeIncludedInPopularity(popFilter, new Set(['a'])), false);
+assert.equal(cubeIncludedInPopularity(cfg.cube, new Set()), true);
+assert.equal(cubeIncludedInPopularity({ maxCards: 3 }, new Set(['a', 'b', 'c', 'd'])), false);
+assert.equal(cubeIncludedInPopularity({ minFollowing: 2 }, new Set(['a']), 1), false);
+assert.equal(cubeIncludedInPopularity({ minFollowing: 2 }, new Set(['a']), 2), true);
+
+// Battle-box detection: positive-only "battle box" signal in structured metadata (checkbox/keywords/tags).
+const meta = (x) => extractCubeMetadata(x);
+assert.equal(hasBattleBoxTag(meta({ keywords: ['battle', 'box'] })), true);
+assert.equal(hasBattleBoxTag(meta({ categoryPrefixes: ['Battle Box'] })), true);
+assert.equal(hasBattleBoxTag(meta({ tags: ['bar cube', 'draft'] })), false);
+assert.equal(hasBattleBoxTag(meta({ tags: ['shared library'] })), false);
+assert.equal(classifyCubeForPopularity({ name: 'Bar Cube', nonbasicLands: 10, meta: meta({ tags: ['bar cube'] }), maxStationLands: 10 }).include, false);
+assert.equal(classifyCubeForPopularity({ name: 'Bar Cube', nonbasicLands: 10, meta: meta({ tags: ['bar cube', 'battle box'] }), maxStationLands: 10 }).include, true);
+assert.equal(classifyCubeForPopularity({ name: 'Bar Cube', nonbasicLands: 10, meta: meta({}), maxStationLands: 10 }).include, false);
+assert.equal(classifyCubeForPopularity({ name: 'Battle Box', nonbasicLands: 10, meta: null, maxStationLands: 10 }).include, false);
+assert.equal(classifyCubeForPopularity({ name: 'Battle Box', nonbasicLands: 11, meta: meta({ tags: ['battle box'] }), maxStationLands: 10 }).include, false);
+assert.equal(classifyCubeForPopularity({ name: 'Draft Cube', nonbasicLands: 0, meta: meta({}), maxStationLands: 10 }).include, false);
+
 assert.equal(normalizeGuildKey('UW'), 'WU');
 assert.equal(normalizeGuildKey('WG'), 'GW');
 assert.equal(normalizeGuildKey('WW'), null);

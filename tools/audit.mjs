@@ -86,6 +86,13 @@ export function summarizeCards(cards, cache, config, overrides) {
     colorlessCount,
     staple: {
       activeCubes: cache.stats.activeCubes,
+      landlessCubes: cache.stats.landlessCubes,
+      stationCubes: cache.stats.stationCubes,
+      candidateCubes: cache.stats.candidateCubes,
+      baseMatchedCubes: cache.stats.baseMatchedCubes,
+      landExcludedCubes: cache.stats.landExcludedCubes,
+      excludedNoSignalCubes: cache.stats.excludedNoSignalCubes,
+      excludedUnavailableCubes: cache.stats.excludedUnavailableCubes,
       candidateLimit: cache.stats.candidateLimit,
       filters: cache.stats.filters,
       filterNote: cubeFilterNote(cache.stats.filters),

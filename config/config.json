@@ -1,5 +1,9 @@
 {
-  "sizes": [180, 360, 540],
+  "sizes": [
+    180,
+    360,
+    540
+  ],
   "structure": {
     "creatures": {
       "min": 0.5,
@@ -38,10 +42,10 @@
   },
   "cube": {
     "maxAgeYears": 2,
-    "landlessOnly": true,
+    "stationLandsMax": 10,
     "minCards": 90,
     "maxCards": 540,
-    "minFollowing": 1
+    "minFollowing": 0
   },
   "station": {
     "basics": [
